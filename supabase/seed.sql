@@ -1,0 +1,1 @@
+-- T2 replaces this with teams and fixtures.

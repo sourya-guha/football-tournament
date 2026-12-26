@@ -1,6 +1,6 @@
 # Boots & Brotherhood Cup: parallel build plan
 
-Splits `TASK.md` into tracks that can be built at the same time. **Building starts only when the user says "start".**
+Splits `TASK.md` into tracks that can be built at the same time. Build started 27 Dec 2026.
 
 **Answer: 3 subagents at a time**, plus the main session, which sets up, merges and checks.
 
@@ -87,13 +87,13 @@ Each track owns its folders. No other running track may edit them.
 
 ## 4. Worktrees and commits
 
-Worktrees live beside the project, so they do not clutter it:
+Worktrees live in an ignored folder inside the project, so agents can work there without extra permission prompts and share one `node_modules`:
 
 ```
-C:\Users\soury\projects\alumni                 main
-C:\Users\soury\projects\alumni-worktrees\a     Agent A's current branch
-C:\Users\soury\projects\alumni-worktrees\b     Agent B's current branch
-C:\Users\soury\projects\alumni-worktrees\c     Agent C's current branch
+C:\Users\soury\projects\alumni                       main
+C:\Users\soury\projects\alumni\.claude\worktrees\a     Agent A's current branch
+C:\Users\soury\projects\alumni\.claude\worktrees\b     Agent B's current branch
+C:\Users\soury\projects\alumni\.claude\worktrees\c     Agent C's current branch
 ```
 
 Three folders are reused for all tracks, which saves disk space and reinstalling.

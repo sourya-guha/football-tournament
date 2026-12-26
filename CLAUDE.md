@@ -4,11 +4,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-**Spec approved, build not started. Do not begin building until the user explicitly says "start".**
+**Build in progress** (the user said "start" on 27 Dec 2026). `TASK.md` shows what is done.
 
-`SPEC.md` is the source of truth for rules, schedule, features, architecture, build order and verification. Read it before any work. `DESIGN.md` covers how: visual tokens, screens, motion, data model, match states, gamble protocol. `SPEC.md` wins if they disagree. `TASK.md` is the ordered work list: tick a task only when its "Done when" is true, and do not pass a failing gate. `GANTT.md` sets the parallel tracks, branch and worktree rules, and who may edit what.
+- `SPEC.md`: rules, schedule, features, architecture, verification. It wins if documents disagree.
+- `DESIGN.md`: visual tokens, screens, motion, data model, match states, gamble protocol.
+- `TASK.md`: ordered work list. Tick a task only when its "Done when" is true, and do not pass a failing gate.
+- `GANTT.md`: parallel tracks, branches and who may edit what.
 
-The folder holds only `SPEC.md`, `DESIGN.md`, `TASK.md`, `GANTT.md`, `media/` (the intro video and 640x640 logo) and a stub `package.json`. Its scripts (`dev`, `build`, `start`, `typecheck`) do not work yet: nothing is installed and there is no source. Replace this section with real commands, including how to run a single test, once the app is scaffolded.
+## Commands
+
+```bash
+npm run dev -- -p 3101       # port 3000 belongs to another project on this computer
+npm run build
+npm run typecheck
+npm run lint
+npm test                     # fast unit tests, no database
+npm test -- tests/unit/standings.test.ts        # one file
+npm test -- -t "three-way tie"                  # one test by name
+npm run test:db              # needs the local database; takes a lock shared by all worktrees
+npm run test:e2e -- tests/e2e/live.spec.ts --project=phone
+npm run db:start             # local Supabase in Docker, ports 54321 (API), 54322 (Postgres), 54324 (mail)
+npm run db:reset             # rebuild from supabase/migrations and seed.sql
+```
+
+Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no `node_modules` of their own and resolve to the main checkout's. Each worktree needs its own copy of `.env.local`. Next.js 16 differs from older versions; its docs are in `node_modules/next/dist/docs/`.
+
+## Architecture
+
+- **Browsers never touch the database.** RLS is on with no policies and no grants for `anon` or `authenticated`. Everything goes through server code in `src/lib/server/` using the secret key, after checking the user's role. Never import that folder from a client component.
+- **Match changes are Postgres functions** in `supabase/migrations/`, so each is one transaction. Start Match and saving a gamble lock the same match row, which is what stops late gambles.
+- **`src/lib/tournament/` is pure**: scores, stats, standings, clock, schedule and bracket are computed from events, on the server and in the console alike.
+- **`src/lib/types.ts`** is the shared contract. The meaning of each event type is documented there.
+- **Reads:** viewers poll the cached `GET /api/live`. **Writes:** server actions returning `ActionResult`. Console events queue in IndexedDB first, with IDs made in the browser.
 
 ## What this is
 

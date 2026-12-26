@@ -1,0 +1,145 @@
+/** Shared domain types. Rows are snake_case in Postgres; `src/lib/server/data.ts` maps them to these. */
+
+export type Role = "viewer" | "captain" | "organizer" | "admin";
+export type Stage = "group" | "q1" | "eliminator" | "q2" | "final";
+export type MatchStatus = "scheduled" | "first_half" | "half_time" | "second_half" | "penalties" | "finished";
+export type Position = "GK" | "DEF" | "MID" | "FWD";
+export type Pick = "win" | "loss";
+
+/**
+ * `shot` means off target. `goal` and `penalty_goal` also count as a shot and a shot on target.
+ * `own_goal` is stored against the player's own team and scored for the opponent.
+ * `sub`: playerId goes off, relatedPlayerId comes on. `possession`: teamId now has the ball.
+ * Shootout kicks never count as goals.
+ */
+export type EventType =
+  | "goal" | "penalty_goal" | "penalty_miss" | "own_goal" | "shot" | "shot_on_target" | "save" | "foul"
+  | "yellow" | "red" | "corner" | "offside" | "sub" | "possession" | "shootout_scored" | "shootout_missed";
+
+export interface Team {
+  id: number;
+  name: string;
+  shortName: string;
+  group: "A" | "B";
+  captainName: string;
+  colour: string | null;
+}
+
+export interface Player {
+  id: string;
+  teamId: number;
+  name: string;
+  photoUrl: string | null;
+  jerseyNo: number;
+  position: Position;
+  batchYear: number | null;
+}
+
+/** All instants are ISO strings. Ids 1-9 are group matches; 10 Q1, 11 eliminator, 12 Q2, 13 final. */
+export interface Match {
+  id: number;
+  stage: Stage;
+  homeTeamId: number | null;
+  awayTeamId: number | null;
+  status: MatchStatus;
+  plannedAt: string;
+  delayMin: number;
+  breakBeforeMin: number;
+  breakLabel: string | null;
+  halfLengthS: number;
+  h1StartedAt: string | null;
+  h1EndedAt: string | null;
+  h2StartedAt: string | null;
+  h2EndedAt: string | null;
+  finishedAt: string | null;
+  h1StoppageS: number;
+  h2StoppageS: number;
+  walkoverWinnerId: number | null;
+  version: number;
+}
+
+export interface LineupEntry {
+  matchId: number;
+  teamId: number;
+  playerId: string;
+  isStarter: boolean;
+  isKeeper: boolean;
+}
+
+export interface MatchEvent {
+  id: string;
+  matchId: number;
+  teamId: number;
+  type: EventType;
+  playerId: string | null;
+  relatedPlayerId: string | null;
+  half: 1 | 2;
+  /** Milliseconds since that half started. */
+  clockMs: number;
+  occurredAt: string;
+  voided: boolean;
+}
+
+/** What scoring needs. The server builds it; unopened picks are never present because nobody knows them. */
+export interface GambleRecord {
+  matchId: number;
+  teamId: number;
+  openedPick: Pick | null;
+}
+
+/** Safe to publish. */
+export interface OpenedGamble {
+  matchId: number;
+  teamId: number;
+  pick: Pick;
+  openedAt: string;
+}
+
+export interface CoinToss {
+  /** Team ids, best first. */
+  winningOrder: number[];
+}
+
+export type TieBreakReason = "head_to_head" | "goal_difference" | "goals_for" | "cards" | "coin_toss" | "unresolved";
+
+export interface StandingRow {
+  position: number;
+  teamId: number;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  cardPoints: number;
+  gamblePoints: number;
+  points: number;
+  /** Why this team sits above the next one when they are level on points; otherwise null. */
+  tieBreak: TieBreakReason | null;
+}
+
+export interface ScheduleEntry {
+  matchId: number;
+  /** Expected kickoff, or the real one once started. */
+  expectedAt: string;
+  plannedAt: string;
+}
+
+/** Body of GET /api/live. Public: no emails, user ids or unopened gambles. */
+export interface LiveSnapshot {
+  serverNow: string;
+  teams: Team[];
+  matches: Match[];
+  scores: Record<number, { home: number; away: number; shootoutHome: number; shootoutAway: number }>;
+  schedule: ScheduleEntry[];
+  standings: StandingRow[];
+  /** The live match, or the latest finished one, with names already resolved. */
+  current: {
+    matchId: number;
+    events: (MatchEvent & { playerName: string | null; relatedPlayerName: string | null })[];
+  } | null;
+  openedGambles: OpenedGamble[];
+}
+
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };

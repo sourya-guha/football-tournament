@@ -1,6 +1,6 @@
 # Boots & Brotherhood Cup: tasks
 
-Work list for `SPEC.md` (what) and `DESIGN.md` (how). **Building starts only when the user says "start".**
+Work list for `SPEC.md` (what) and `DESIGN.md` (how). Build started 27 Dec 2026.
 
 **How to use this file**
 - `[ ]` to do, `[x]` done and checked. Tick a task only when its "Done when" is true.
@@ -56,7 +56,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 ## Stage 1: Foundation (27 Dec)
 
-- [ ] **1.1 Core: Project setup.** Git with a `.gitignore` covering secrets; Next.js, TypeScript, Tailwind, Vitest, Playwright, lint.
+- [x] **1.1 Core: Project setup.** Git with a `.gitignore` covering secrets; Next.js, TypeScript, Tailwind, Vitest, Playwright, lint.
   *Done when:* dev server, build, typecheck, lint and an example test all pass.
 - [ ] **1.2 Core: Standings.** Points, gamble points, every tie-break, walkovers.
   *Done when:* tests cover two-way and three-way ties, unplayed or drawn head-to-heads, cards, coin toss and negative totals.
