@@ -77,7 +77,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 ## Stage 2: Match day core (28 Dec)
 
-- [ ] **2.1 Core: Design basics.** Colours, fonts, buttons, inputs, navigation from `DESIGN.md` sections 2 to 6.
+- [x] **2.1 Core: Design basics.** Colours, fonts, buttons, inputs, navigation from `DESIGN.md` sections 2 to 6.
   *Done when:* they work at 360 px and laptop width, with visible keyboard focus.
 - [ ] **2.2 Core: Login and roles.** Email and password, Google, admin page for assigning roles.
   *Done when:* new accounts are viewers and each role reaches only its own pages. *Needs:* U6 for Google
@@ -124,7 +124,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* a full 13-match test tournament produces the right champion.
 - [ ] **4.2 Core: Public pages.** Matches, match detail, teams, players, leaders, bracket.
   *Done when:* every page works on a phone, including when empty.
-- [ ] **4.3 Core: Match rail.** *Done when:* it shows live, finished and crowded matches clearly.
+- [x] **4.3 Core: Match rail.** *Done when:* it shows live, finished and crowded matches clearly.
 - [ ] **4.4 Core: Gamble opening animation.** The signature moment.
   *Done when:* it plays once per opening and runs smoothly on a mid-range Android phone.
 - [ ] **4.5 Core: Intro.** Compressed video, poster, skip, sound button, move into the live page.
