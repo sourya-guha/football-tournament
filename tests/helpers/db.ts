@@ -1,0 +1,53 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Pool } from "pg";
+
+/** Vitest and Playwright do not read .env.local themselves. Values already set win. */
+export function loadEnv() {
+  let text = "";
+  try { text = readFileSync(path.resolve(".env.local"), "utf8"); } catch { /* checked below */ }
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/.exec(line);
+    if (m?.[1]) process.env[m[1]] ??= m[2];
+  }
+}
+
+const isLocal = (host: string) => host === "127.0.0.1" || host === "localhost";
+
+/** Tests delete everything, so anything but the local Supabase is refused. */
+export function assertLocal(databaseUrl: string, apiUrl: string | undefined) {
+  const database = new URL(databaseUrl);
+  if (!isLocal(database.hostname) || database.port !== "54322" || database.search) {
+    throw new Error("Refusing to run: the test database must be 127.0.0.1:54322");
+  }
+  if (!apiUrl || !isLocal(new URL(apiUrl).hostname)) {
+    throw new Error("Refusing to run: NEXT_PUBLIC_SUPABASE_URL in .env.local must be the local Supabase");
+  }
+}
+
+let pool: Pool | undefined;
+export function pg(): Pool {
+  if (!pool) {
+    loadEnv();
+    const url = process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+    assertLocal(url, process.env.NEXT_PUBLIC_SUPABASE_URL);
+    pool = new Pool({ connectionString: url, max: 5, allowExitOnIdle: true });
+  }
+  return pool;
+}
+
+export async function sql<T = Record<string, unknown>>(text: string, values: unknown[] = []): Promise<T[]> {
+  return (await pg().query(text, values)).rows as T[];
+}
+
+/** Empties the tournament and puts teams and the schedule back. Accounts stay, as viewers. */
+export async function resetDb() {
+  const seed = readFileSync(path.resolve("supabase/migrations/20261227000003_teams_and_matches.sql"), "utf8");
+  await pg().query(`
+    begin;
+    truncate public.players, public.matches, public.lineups, public.match_events, public.gambles,
+      public.gamble_attempts, public.tiebreak_tosses, public.audit_log, public.processed_requests restart identity;
+    update public.profiles set role = 'viewer', team_id = null where role <> 'viewer';
+    ${seed}
+    commit;`);
+}
