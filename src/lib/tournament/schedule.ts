@@ -1,0 +1,61 @@
+import type { Match, ScheduleEntry } from "../types";
+
+const MINUTE = 60_000;
+
+/** A 13-minute-half match fills a 35-minute slot: 13 + 2 + 13 play, 2 stoppage, 5 changeover. */
+export const HALF_TIME_MIN = 2;
+export const STOPPAGE_ALLOWANCE_MIN = 2;
+export const CHANGEOVER_MIN = 5;
+/** Not in the plan; used only while a shootout is under way. */
+export const SHOOTOUT_MIN = 5;
+
+/** When a match that has kicked off ended, or should end. */
+function matchEndMs(match: Match, kickoffMs: number, nowMs: number): number {
+  if (match.status === "finished" && match.finishedAt !== null) return Date.parse(match.finishedAt);
+
+  const half = (announcedS: number) =>
+    match.halfLengthS * 1000 + Math.max((STOPPAGE_ALLOWANCE_MIN / 2) * MINUTE, announcedS * 1000);
+  const h1End = match.h1EndedAt !== null ? Date.parse(match.h1EndedAt) : kickoffMs + half(match.h1StoppageS);
+  const h2Start = match.h2StartedAt !== null ? Date.parse(match.h2StartedAt) : h1End + HALF_TIME_MIN * MINUTE;
+  let end = match.h2EndedAt !== null ? Date.parse(match.h2EndedAt) : h2Start + half(match.h2StoppageS);
+  if (match.status === "penalties") end += SHOOTOUT_MIN * MINUTE;
+
+  const live = match.status !== "scheduled" && match.status !== "finished";
+  return live ? Math.max(end, nowMs) : end;
+}
+
+/**
+ * Expected kickoffs in play order. Nothing is expected earlier than planned. Lateness carries forward,
+ * and shortening a break wins some of it back.
+ */
+export function computeSchedule(matches: Match[], nowMs: number): ScheduleEntry[] {
+  /** When the pitch is ready for the next match, before any break. */
+  let readyMs = -Infinity;
+
+  return [...matches]
+    .sort((a, b) => a.id - b.id)
+    .map((match) => {
+      const plannedMs = Date.parse(match.plannedAt);
+      const afterBreakMs = readyMs + match.breakBeforeMin * MINUTE;
+      const entry = (expectedMs: number): ScheduleEntry => ({
+        matchId: match.id,
+        expectedAt: new Date(expectedMs).toISOString(),
+        plannedAt: match.plannedAt,
+      });
+
+      const started = match.status !== "scheduled" && match.h1StartedAt !== null;
+      if (!started && match.status === "finished") {
+        // A walkover without a kickoff uses no pitch time, and may be declared long before its slot.
+        const declaredMs = match.finishedAt !== null ? Date.parse(match.finishedAt) + CHANGEOVER_MIN * MINUTE : -Infinity;
+        readyMs = Math.max(afterBreakMs, declaredMs);
+        return entry(plannedMs);
+      }
+
+      const kickoffMs =
+        started && match.h1StartedAt !== null
+          ? Date.parse(match.h1StartedAt)
+          : Math.max(Math.max(plannedMs, afterBreakMs) + match.delayMin * MINUTE, nowMs);
+      readyMs = matchEndMs(match, kickoffMs, nowMs) + CHANGEOVER_MIN * MINUTE;
+      return entry(kickoffMs);
+    });
+}
