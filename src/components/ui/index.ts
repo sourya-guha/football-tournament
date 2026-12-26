@@ -2,6 +2,7 @@ export { Button, Spinner, buttonClass, type ButtonSize, type ButtonVariant } fro
 export { cx } from "./cx";
 export { EmptyState } from "./empty-state";
 export { Field, Input, Select, type FieldControlProps } from "./field";
+export { FixtureRow } from "./fixture-row";
 export { HoldButton } from "./hold-button";
 export { Icon, iconNames, type IconName } from "./icons";
 export { EVENT_LABELS, eventMinute, formatKickoff, matchLabel, teamInitials } from "./labels";
