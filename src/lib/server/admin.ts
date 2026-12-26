@@ -54,3 +54,15 @@ export const listAudit = (user: User, input: z.input<typeof auditInput> = {}): P
     if (error) throw new Error(`Could not load the audit log: ${error.message}`);
     return data.map(({ actor, ...r }) => ({ ...r, actorId: actor }));
   });
+
+const colourInput = z.object({ teamId, colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/) });
+export const setTeamColour = (user: User, input: z.input<typeof colourInput>): Promise<ServerResult> =>
+  attempt(async () => {
+    assertRole(user, "organizer");
+    const i = colourInput.parse(input);
+    const { error } = await db().from("teams").update({ colour: i.colour }).eq("id", i.teamId);
+    if (error) throw new Error(`Could not save the colour: ${error.message}`);
+    const log = await db().from("audit_log").insert({ actor: user.id, action: "set_team_colour", target: `team:${i.teamId}`, after: { colour: i.colour } });
+    if (log.error) throw new Error(`Could not write the audit log: ${log.error.message}`);
+    return undefined;
+  });

@@ -21,7 +21,7 @@ export async function signIn(email: string): Promise<SupabaseClient> {
 /** Makes the account, or reuses the one from an earlier test, and gives it the role. Password: PASSWORD. */
 export async function createUser(role: Role = "viewer", teamId: number | null = null, name?: string): Promise<AppUser> {
   const label = name ?? (role === "captain" ? `captain${teamId}` : role);
-  const email = `${label}@test.local`;
+  const email = `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@test.local`;
   let [profile] = await sql<{ user_id: string }>("select user_id from public.profiles where email = $1", [email]);
   if (!profile) {
     pg();

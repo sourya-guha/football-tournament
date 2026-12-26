@@ -48,6 +48,7 @@ export async function resetDb() {
     truncate public.players, public.matches, public.lineups, public.match_events, public.gambles,
       public.gamble_attempts, public.tiebreak_tosses, public.audit_log, public.processed_requests restart identity;
     update public.profiles set role = 'viewer', team_id = null where role <> 'viewer';
+    update public.teams set colour = null;
     ${seed}
     commit;`);
 }
