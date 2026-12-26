@@ -64,16 +64,16 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* tests cover refresh mid-half, time past 13:00, undo, and one late match moving all later ones.
 - [x] **1.4 Core: Stats and bracket.** Team and player totals from events, playing time, own goals, red cards, Q1/Eliminator/Q2/Final.
   *Done when:* tests cover voided events, shootout kicks not counting as goals, and every knockout path.
-- [ ] **1.5 Core: Database.** All tables in `DESIGN.md` section 11, constraints, security rules.
+- [x] **1.5 Core: Database.** All tables in `DESIGN.md` section 11, constraints, security rules.
   *Done when:* it rebuilds from empty with one command. *Needs:* U4
-- [ ] **1.6 Core: Match state functions.** Start, half time, second half, full time, penalties, walkover, undo, each in one transaction.
+- [x] **1.6 Core: Match state functions.** Start, half time, second half, full time, penalties, walkover, undo, each in one transaction.
   *Done when:* two simultaneous changes cannot both succeed, and only one match can be live.
-- [ ] **1.7 Core: Seed data.** 6 teams, 9 fixtures, 4 knockout places, plus separate fake players for testing.
+- [x] **1.7 Core: Seed data.** 6 teams, 9 fixtures, 4 knockout places, plus separate fake players for testing.
   *Done when:* the schedule matches `SPEC.md` section 2.
 
 **Gate 1**
-- [ ] All unit tests pass
-- [ ] Anonymous, viewer, captain and organizer accounts fail every forbidden read and write, including an organizer reading gambles
+- [x] All unit tests pass
+- [x] Anonymous, viewer, captain and organizer accounts fail every forbidden read and write, including an organizer reading gambles
 
 ## Stage 2: Match day core (28 Dec)
 
