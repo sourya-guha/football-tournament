@@ -1,0 +1,5 @@
+/* A soft-edged outline of the crest itself, so no square edge shows on the maroon page. */
+.crest {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'%3E%3Cfilter id='b' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M320 6 390 18 462 46 452 96 556 104 570 156 604 160 616 270 600 380 556 470 592 494 574 566 484 576 392 604 320 634 248 604 156 576 66 566 48 494 84 470 40 380 24 270 36 160 70 156 84 104 188 96 178 46 250 18Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}

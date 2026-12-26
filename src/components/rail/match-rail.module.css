@@ -1,0 +1,109 @@
+/* Each band picks one set of numbers that layout.ts worked out. Thresholds match BANDS there. */
+.track {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.plane {
+  --gap: var(--gap0);
+  --home-lanes: var(--h0);
+  --away-lanes: var(--a0);
+  --time: calc(100% - var(--gap));
+  --line-y: calc(max(var(--home-lanes) * var(--lane), var(--seal-room)) + var(--line-pad));
+  position: relative;
+  width: 100%;
+  height: calc(
+    var(--line-y) + var(--line-pad) + max(var(--away-lanes) * var(--lane), var(--seal-room))
+  );
+}
+
+.chip,
+.stem {
+  /* Where this half starts, how long it is, and the exact point in time. */
+  --start: calc(var(--split) * var(--time) * var(--second) + var(--gap) * var(--second));
+  --length: calc(var(--time) * (var(--split) + (1 - 2 * var(--split)) * var(--second)));
+  --x: calc(var(--start) + var(--at) * var(--length));
+  --l: var(--l0);
+  position: absolute;
+}
+
+.chip {
+  --w: var(--w0);
+  z-index: 1;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--lane) - 4px);
+  left: clamp(var(--start), var(--x) - 13px, var(--start) + var(--length) - var(--w) * 1px);
+}
+
+.home.chip {
+  top: calc(var(--line-y) - var(--line-pad) - (var(--l) + 1) * var(--lane) + 4px);
+}
+.away.chip {
+  top: calc(var(--line-y) + var(--line-pad) + var(--l) * var(--lane));
+}
+
+.stem {
+  width: 1px;
+  left: clamp(var(--start), var(--x), var(--start) + var(--length) - 1px);
+  height: calc(var(--line-pad) + var(--l) * var(--lane) + 2px);
+}
+.home.stem {
+  bottom: calc(100% - var(--line-y));
+}
+.away.stem {
+  top: var(--line-y);
+}
+
+.half {
+  --start: calc(var(--split) * var(--time) * var(--second) + var(--gap) * var(--second));
+  --length: calc(var(--time) * (var(--split) + (1 - 2 * var(--split)) * var(--second)));
+  position: absolute;
+  top: var(--line-y);
+  left: var(--start);
+  width: var(--length);
+}
+
+.interval {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--split) * var(--time));
+  width: var(--gap);
+}
+
+.name {
+  display: none;
+}
+
+@container (min-width: 480px) {
+  .plane {
+    --gap: var(--gap1);
+    --home-lanes: var(--h1);
+    --away-lanes: var(--a1);
+  }
+  .chip,
+  .stem {
+    --l: var(--l1);
+  }
+  .chip {
+    --w: var(--w1);
+  }
+}
+
+@container (min-width: 760px) {
+  .plane {
+    --gap: var(--gap2);
+    --home-lanes: var(--h2);
+    --away-lanes: var(--a2);
+  }
+  .chip,
+  .stem {
+    --l: var(--l2);
+  }
+  .chip {
+    --w: var(--w2);
+  }
+  .name {
+    display: inline;
+  }
+}

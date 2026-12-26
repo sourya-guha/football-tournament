@@ -1,1 +1,136 @@
 @import "tailwindcss";
+
+/* Tokens from DESIGN.md sections 2 to 4. Tailwind's own palettes and scales are cleared on purpose:
+   if a class such as `text-white` or `text-4xl` does nothing, it is not part of this design. */
+@theme {
+  --color-*: initial;
+  --color-ground: #1e0305;
+  --color-cloth: #2b0808;
+  --color-cloth-raised: #3d0e12;
+  --color-ribbon: #8e1526;
+  --color-gold: #e3ae4f;
+  --color-gold-light: #f9dc8f;
+  --color-ivory: #f8eedc;
+  --color-dust: #c4a99a;
+  --color-live: #ff5a4f;
+  --color-win: #5ccb8a;
+  --color-loss: #ff8a80;
+  --color-draw: #b9b2c9;
+  /* The two card colours, for the card icons only. */
+  --color-card-yellow: #f4cf3a;
+  --color-card-red: #e2353a;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 3.0625rem;
+  --text-3xl--line-height: 3.125rem;
+  /* The live score: 88px on phones, up to 160px on large screens. */
+  --text-score: clamp(5.5rem, 3.6rem + 8.2vw, 10rem);
+  --text-score--line-height: 0.9;
+
+  --font-*: initial;
+  --font-display: var(--font-grenze), Georgia, serif;
+  --font-sans: var(--font-sofia-sans), system-ui, sans-serif;
+  --font-condensed: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
+
+  /* Use steps 1, 2, 3, 4, 6, 10 and 16: 4, 8, 12, 16, 24, 40 and 64px. */
+  --spacing: 0.25rem;
+  --spacing-gutter: 1rem;
+  --spacing-tap: 2.75rem;
+  --spacing-tap-console: 3.5rem;
+  --spacing-bottom-nav: 3.75rem;
+
+  --radius-*: initial;
+  --radius: 0.25rem;
+  --radius-control: 0.25rem;
+  --radius-sheet: 1rem;
+
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ivory);
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-ribbon);
+    color: var(--color-ivory);
+  }
+
+  /* The page behind an open sheet stays still. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  /* data-motion="essential" keeps movement that carries information, such as hold progress. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *:not([data-motion="essential"]),
+    *::before,
+    *::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}
+
+/* Scores, clocks and table numbers: condensed, with figures of equal width so digits do not jump. */
+@utility figures {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Tap feedback from DESIGN.md section 7. */
+@utility press {
+  transition: scale 0.12s ease-out;
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+@utility gutter {
+  padding-inline: max(var(--spacing-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
