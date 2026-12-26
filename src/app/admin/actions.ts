@@ -1,0 +1,17 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { setRole, setTeamColour } from "@/lib/server/admin";
+import { getUser } from "@/lib/server/auth";
+
+export async function setRoleAction(input: Parameters<typeof setRole>[1]) {
+  const result = await setRole(await getUser(), input);
+  if (result.ok) revalidatePath("/admin");
+  return result;
+}
+
+export async function setTeamColourAction(input: Parameters<typeof setTeamColour>[1]) {
+  const result = await setTeamColour(await getUser(), input);
+  if (result.ok) revalidatePath("/admin");
+  return result;
+}

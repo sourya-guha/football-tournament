@@ -1,0 +1,108 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { setRoleAction, setTeamColourAction } from "@/app/admin/actions";
+import { Button, EmptyState, Field, Input, Select, TeamShirt, useToast } from "@/components/ui";
+import type { Role, Team } from "@/lib/types";
+
+export interface Person { id: string; email: string; displayName: string; role: Role; teamId: number | null }
+const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", captain: "Captain", organizer: "Organizer", admin: "Admin" };
+
+function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
+  const toast = useToast();
+  const [pending, start] = useTransition();
+  const [role, setRole] = useState(person.role);
+  const [teamId, setTeamId] = useState(person.teamId);
+  const changed = role !== person.role || (role === "captain" && teamId !== person.teamId);
+  const name = person.displayName || person.email;
+
+  const save = () =>
+    start(async () => {
+      const result = await setRoleAction({ userId: person.id, role, teamId: role === "captain" ? teamId : null });
+      toast(result.ok ? `${name} is now ${ROLE_LABELS[role].toLowerCase()}` : result.error, result.ok ? "success" : "error");
+    });
+
+  return (
+    <li className="grid items-end gap-3 border-t border-dust/20 py-4 md:grid-cols-[1fr_11rem_15rem_7rem]">
+      <div className="min-w-0 self-center">
+        <p className="truncate font-semibold">{name}</p>
+        {person.displayName && <p className="truncate text-sm text-dust">{person.email}</p>}
+      </div>
+      <Field label="Role">
+        {(p) => (
+          <Select {...p} value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            {Object.entries(ROLE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </Select>
+        )}
+      </Field>
+      {role === "captain" ? (
+        <Field label="Team">
+          {(p) => (
+            <Select {...p} value={teamId ?? ""} onChange={(e) => setTeamId(e.target.value ? Number(e.target.value) : null)}>
+              <option value="">Choose a team</option>
+              {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </Select>
+          )}
+        </Field>
+      ) : <span className="hidden md:block" />}
+      {changed && (
+        <Button disabled={role === "captain" && !teamId} loading={pending} onClick={save}>
+          {pending ? "Saving" : "Save"}
+        </Button>
+      )}
+    </li>
+  );
+}
+
+export function PeoplePanel({ people, teams }: { people: Person[]; teams: Team[] }) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = people.filter((p) => `${p.displayName} ${p.email}`.toLowerCase().includes(q));
+  return (
+    <>
+      <Field label="Find a person" className="mb-4 max-w-md">
+        {(p) => <Input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />}
+      </Field>
+      {shown.length === 0
+        ? <p className="text-dust">Nobody matches. People appear here after they log in once.</p>
+        : <ul>{shown.map((p) => <PersonRow key={`${p.id}-${p.role}-${p.teamId}`} person={p} teams={teams} />)}</ul>}
+    </>
+  );
+}
+
+function ColourRow({ team }: { team: Team }) {
+  const toast = useToast();
+  const [pending, start] = useTransition();
+  const [colour, setColour] = useState(team.colour ?? "#C4A99A");
+  const save = () =>
+    start(async () => {
+      const result = await setTeamColourAction({ teamId: team.id, colour });
+      toast(result.ok ? `${team.name}'s colour saved` : result.error, result.ok ? "success" : "error");
+    });
+  return (
+    <li className="flex flex-wrap items-center gap-3 border-t border-dust/20 py-3">
+      <TeamShirt team={{ ...team, colour }} />
+      <label htmlFor={`colour-${team.id}`} className="min-w-0 flex-1">{team.name}</label>
+      <input id={`colour-${team.id}`} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="h-11 w-16 bg-transparent" />
+      <Button variant="quiet" disabled={colour.toLowerCase() === team.colour?.toLowerCase()} loading={pending} onClick={save}>Save</Button>
+    </li>
+  );
+}
+
+export const ColoursPanel = ({ teams }: { teams: Team[] }) => <ul className="max-w-2xl">{teams.map((t) => <ColourRow key={`${t.id}-${t.colour}`} team={t} />)}</ul>;
+
+export interface LogLine { id: number; at: string; who: string; action: string; target: string }
+export function LogPanel({ lines }: { lines: LogLine[] }) {
+  if (lines.length === 0) return <EmptyState title="Nothing yet">Changes to matches, squads and accounts will be listed here.</EmptyState>;
+  return (
+    <ul>
+      {lines.map((l) => (
+        <li key={l.id} className="grid gap-x-4 border-t border-dust/20 py-3 md:grid-cols-[11rem_1fr_1fr]">
+          <span className="text-dust tabular-nums">{l.at}</span>
+          <span>{l.action}{l.target && <span className="text-dust"> on {l.target}</span>}</span>
+          <span className="truncate text-dust">{l.who}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
