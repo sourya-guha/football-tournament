@@ -103,7 +103,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 - [ ] **3.1 Core: Squads.** Add, edit and remove players, photo resizing and upload, lock at first kickoff.
   *Done when:* a captain can do it all on a phone and cannot edit another team.
-- [ ] **3.2 Core: Gamble encryption.** As in `DESIGN.md` section 13.
+- [x] **3.2 Core: Gamble encryption.** As in `DESIGN.md` section 13.
   *Done when:* tests cover the correct code, wrong code, tampering, copying to another match, and equal length for win and loss.
 - [ ] **3.3 Core: Place and change a gamble.** Choose match, choose result, seal, save code.
   *Done when:* it locks at kickoff, even if a change arrives at the same moment.
