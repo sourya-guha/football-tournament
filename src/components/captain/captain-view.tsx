@@ -1,0 +1,28 @@
+"use client";
+
+import { useState } from "react";
+import { useLive } from "@/components/live/live-provider";
+import { GamblePanel } from "@/components/gamble/gamble-panel";
+import { TeamName } from "@/components/ui";
+import type { MyGamble } from "@/lib/server/gambles";
+import type { Player } from "@/lib/types";
+import { SquadPanel } from "./squad-panel";
+
+export function CaptainView({ teamId, players: initial, gamble }: { teamId: number; players: Player[]; gamble: MyGamble | null }) {
+  const { snapshot } = useLive();
+  const [players, setPlayers] = useState(initial);
+  const team = snapshot.teams.find((t) => t.id === teamId);
+  if (!team) return null;
+  const locked = snapshot.matches.some((m) => m.status !== "scheduled");
+  return (
+    <>
+      <h1 className="mb-8 font-display text-2xl font-bold md:text-3xl">
+        <TeamName team={team} shirtSize={36} />
+      </h1>
+      <div className="grid gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
+        <GamblePanel team={team} initial={gamble} />
+        <SquadPanel teamId={teamId} players={players} onChange={setPlayers} locked={locked} />
+      </div>
+    </>
+  );
+}

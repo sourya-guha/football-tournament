@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
@@ -51,4 +52,11 @@ export async function resetDb() {
     update public.teams set colour = null;
     ${seed}
     commit;`);
+  // Browser tests upload real photos. pg() above has already refused anything but the local database.
+  const files = await sql<{ name: string }>("select name from storage.objects where bucket_id = 'photos'");
+  if (files.length > 0) {
+    const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+    const { error } = await client.storage.from("photos").remove(files.map((f) => f.name));
+    if (error) throw error;
+  }
 }
