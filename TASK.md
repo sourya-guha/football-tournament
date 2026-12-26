@@ -58,11 +58,11 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 - [x] **1.1 Core: Project setup.** Git with a `.gitignore` covering secrets; Next.js, TypeScript, Tailwind, Vitest, Playwright, lint.
   *Done when:* dev server, build, typecheck, lint and an example test all pass.
-- [ ] **1.2 Core: Standings.** Points, gamble points, every tie-break, walkovers.
+- [x] **1.2 Core: Standings.** Points, gamble points, every tie-break, walkovers.
   *Done when:* tests cover two-way and three-way ties, unplayed or drawn head-to-heads, cards, coin toss and negative totals.
-- [ ] **1.3 Core: Clock and schedule.** Halves, stoppage, delays, breaks.
+- [x] **1.3 Core: Clock and schedule.** Halves, stoppage, delays, breaks.
   *Done when:* tests cover refresh mid-half, time past 13:00, undo, and one late match moving all later ones.
-- [ ] **1.4 Core: Stats and bracket.** Team and player totals from events, playing time, own goals, red cards, Q1/Eliminator/Q2/Final.
+- [x] **1.4 Core: Stats and bracket.** Team and player totals from events, playing time, own goals, red cards, Q1/Eliminator/Q2/Final.
   *Done when:* tests cover voided events, shootout kicks not counting as goals, and every knockout path.
 - [ ] **1.5 Core: Database.** All tables in `DESIGN.md` section 11, constraints, security rules.
   *Done when:* it rebuilds from empty with one command. *Needs:* U4
