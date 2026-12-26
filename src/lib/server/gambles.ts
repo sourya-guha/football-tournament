@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { normaliseCode, openGamble } from "@/lib/gamble/crypto";
+import { normaliseCode, openGamble, type SealedGamble } from "@/lib/gamble/crypto";
 import type { OpenedGamble, Pick } from "@/lib/types";
 import { db, rpc } from "./db";
 import { AppError, attempt, type ServerResult } from "./errors";
@@ -15,14 +15,18 @@ export interface MyGamble {
   savedAt: string;
   locked: boolean;
   openedPick: Pick | null;
+  /** The captain's own envelope, so their phone can match it to its saved code and show their choice. */
+  sealed: SealedGamble;
 }
 
 interface GambleRow {
   id: string; match_id: number; team_id: number; created_at: string;
   locked_at: string | null; opened_at: string | null; opened_pick: Pick | null;
+  ciphertext: string; salt: string; iv: string; commitment: string;
 }
 const toMine = (g: GambleRow): MyGamble => ({
   matchId: g.match_id, savedAt: new Date(g.created_at).toISOString(), locked: g.locked_at !== null, openedPick: g.opened_pick,
+  sealed: { ciphertext: g.ciphertext, salt: g.salt, iv: g.iv, commitment: g.commitment },
 });
 
 const base64 = (bytes: number) =>
@@ -52,7 +56,7 @@ export const myGamble = (user: User): Promise<ServerResult<MyGamble | null>> =>
   attempt(async () => {
     assertRole(user, "captain");
     const { data, error } = await db().from("gambles")
-      .select("id, match_id, team_id, created_at, locked_at, opened_at, opened_pick")
+      .select("id, match_id, team_id, created_at, locked_at, opened_at, opened_pick, ciphertext, salt, iv, commitment")
       .eq("team_id", user.teamId).is("voided_at", null).maybeSingle();
     if (error) throw new Error(`Could not load gamble: ${error.message}`);
     return data ? toMine(data as GambleRow) : null;
