@@ -14,8 +14,9 @@
     "test:e2e": "node scripts/with-lock.mjs playwright test",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
+    "db:login": "supabase login",
     "db:link": "supabase link",
-    "db:push": "supabase db push"
+    "db:push": "supabase db push --remote"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.29.0",

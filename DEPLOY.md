@@ -9,8 +9,10 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
 3. In the project folder, connect it and create the tables:
 
    ```powershell
-   npm run db:link      # asks for a login and which project
-   npm run db:push      # creates tables, teams and fixtures
+   npm run db:login             # opens the browser
+   npm run db:link              # choose the project
+   npm run db:push -- --dry-run # lists 4 migrations and changes nothing
+   npm run db:push              # creates tables, teams and fixtures on the linked project
    ```
 
 4. **Authentication, URL configuration:** Site URL `https://your-domain`. Redirect URLs: `https://your-domain/**`, and the `vercel.app` address in the same form while testing.
