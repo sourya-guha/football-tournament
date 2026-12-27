@@ -3,13 +3,14 @@ import { GET } from "@/app/api/live/route";
 import { GET as STREAM } from "@/app/api/live/stream/route";
 import * as data from "@/lib/server/data";
 import type { AppUser } from "@/lib/server/roles";
-import { versionBroadcast } from "@/lib/server/live-version";
+import * as liveVersion from "@/lib/server/live-version";
 import { resetDb, sql } from "../helpers/db";
 import { addEvents, createSquads, createUser, placeGamble, playMatch } from "../helpers/factories";
 
 const live = (query = "") => GET(new Request(`http://localhost/api/live${query}`));
 const version = async () => Number((await sql<{ version: string }>("select version from public.live_version"))[0]!.version);
 const load = vi.spyOn(data, "loadTournament");
+const { versionBroadcast } = liveVersion;
 let admin: AppUser;
 
 beforeAll(async () => {
@@ -67,6 +68,19 @@ describe("GET /api/live?v=", () => {
     }
     expect(load).toHaveBeenCalledTimes(1);
   });
+});
+
+it("still answers when the version can't be read, because pages depend on it", async () => {
+  await new Promise((r) => setTimeout(r, 1100));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const read = vi.spyOn(liveVersion, "readVersion").mockRejectedValue(new Error("too slow"));
+  const res = await live();
+  read.mockRestore();
+  log.mockRestore();
+  expect(res.status).toBe(200);
+  const body = await res.json();
+  expect(body.teams).toHaveLength(6);
+  expect(body).not.toHaveProperty("version");
 });
 
 describe("GET /api/live/stream", () => {

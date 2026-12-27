@@ -42,14 +42,18 @@ export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot
 const FRESH_MS = 1000;
 interface Load {
   at: number;
-  /** Read before the data, so the data is at least this new. */
-  version: Promise<number>;
+  /** Read before the data, so the data is at least this new. Null if unknown: pages must work without it. */
+  version: Promise<number | null>;
   data: Promise<TournamentData>;
 }
 let shared: Load | null = null;
 
-function startLoad(): Load {
-  const version = readVersion();
+/** `floor` is a version the database is already known to have reached. */
+function startLoad(floor: number | null = null): Load {
+  const version = readVersion().catch((e) => {
+    console.error(e instanceof Error ? e.message : "Could not read the live version");
+    return floor;
+  });
   const load: Load = { at: Date.now(), version, data: version.then(() => loadTournament()) };
   shared = load;
   // A failure must not be served to the next request.
@@ -68,18 +72,21 @@ const pageLoad = cache(recentLoad);
  */
 export const loadPublicTournament = (): Promise<TournamentData> => pageLoad().data;
 
-const snapshotOf = async (load: Load) => ({ ...buildSnapshot(await load.data, Date.now()), version: await load.version });
+export type PublicSnapshot = LiveSnapshot & { version?: number };
+const snapshotOf = async (load: Load): Promise<PublicSnapshot> =>
+  ({ ...buildSnapshot(await load.data, Date.now()), version: (await load.version) ?? undefined });
 
-export const getSnapshot = () => snapshotOf(pageLoad());
+export const getSnapshot = (): Promise<PublicSnapshot> => snapshotOf(pageLoad());
 
 /** Never older than `version`. Null if the database has not reached it, so a made-up one costs one small shared read. */
-export async function getSnapshotSince(version: number): Promise<(LiveSnapshot & { version: number }) | null> {
+export async function getSnapshotSince(version: number): Promise<PublicSnapshot | null> {
   let load = recentLoad();
-  while ((await load.version) < version) {
+  while (((await load.version) ?? 0) < version) {
     if (load === shared) {
-      if ((await currentVersion()) < version) return null;
+      const reached = await currentVersion();
+      if (reached < version) return null;
       // Others may have waited for the same thing: only the first starts a new load.
-      load = shared === load || !shared ? startLoad() : shared;
+      load = shared === load || !shared ? startLoad(reached) : shared;
     } else load = shared ?? startLoad();
   }
   return snapshotOf(load);

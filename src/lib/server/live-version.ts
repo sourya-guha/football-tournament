@@ -17,8 +17,9 @@ const MAX_PHONES = 600;
 const STALE_MS = 2500;
 
 /** The number that goes up on every public change. */
-export async function readVersion(): Promise<number> {
-  const { data, error } = await db().from("live_version").select("version").abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS)).single();
+export async function readVersion(signal?: AbortSignal): Promise<number> {
+  const query = db().from("live_version").select("version");
+  const { data, error } = await (signal ? query.abortSignal(signal) : query).single();
   if (error) throw new Error(`Could not read the live version: ${error.message}`);
   return Number(data.version);
 }
@@ -39,7 +40,7 @@ export function createSharedRead(read: () => Promise<number>, gapMs = 200) {
     return next;
   };
 }
-export const currentVersion = createSharedRead(readVersion);
+export const currentVersion = createSharedRead(() => readVersion());
 
 interface Phone {
   send: (text: string) => void;
@@ -112,4 +113,4 @@ export function createVersionBroadcast(read: () => Promise<number>) {
     },
   };
 }
-export const versionBroadcast = createVersionBroadcast(readVersion);
+export const versionBroadcast = createVersionBroadcast(() => readVersion(AbortSignal.timeout(READ_TIMEOUT_MS)));
