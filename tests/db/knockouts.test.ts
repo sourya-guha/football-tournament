@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { beforeAll, expect, it } from "vitest";
 import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import { loadTournament } from "@/lib/server/data";
@@ -67,4 +71,25 @@ it("plays the knockouts through to a champion, with penalties", async () => {
   const file = await makeScoresFile(organizer);
   expect(file.ok && file.data).toContain('"Revengers FC"');
   expect(await makeScoresFile(captain)).toMatchObject({ code: "not_allowed" });
+});
+
+it("the restore script asks first, and a clean start keeps squads but clears matches", async () => {
+  const made = await makeBackup(admin);
+  if (!made.ok) throw new Error(made.error);
+  const dir = mkdtempSync(path.join(tmpdir(), "bbc-"));
+  const file = path.join(dir, "backup.json");
+  writeFileSync(file, JSON.stringify(made.data));
+  const run = (...flags: string[]) => execFileSync(process.execPath, ["scripts/restore-backup.mjs", file, ...flags], { encoding: "utf8", stdio: "pipe" });
+  try {
+    expect(() => run("--clean-matches")).toThrow("Nothing changed");
+    expect((await loadTournament()).matches[12]!.status).toBe("finished");
+    expect(run("--clean-matches", "--replace-everything-on=127.0.0.1:54321")).toContain("Restored.");
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+  const data = await loadTournament();
+  expect(data.players).toHaveLength(48);
+  expect(data.events).toEqual([]);
+  expect(data.matches.every((m) => m.status === "scheduled" && m.h1StartedAt === null)).toBe(true);
+  expect(data.matches.slice(9).every((m) => m.homeTeamId === null)).toBe(true);
 });
