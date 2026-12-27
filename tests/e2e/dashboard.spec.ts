@@ -5,7 +5,7 @@ import { createSquads, createUser, placeGamble } from "../helpers/factories";
 
 test("a visit is counted, and gambles show how they stand", async ({ browser, baseURL }, info) => {
   await resetDb();
-  const [admin, organizer] = await Promise.all([createUser("admin"), createUser("organizer"), createUser("captain", 4, "Test Captain")]);
+  const [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4, "Test Captain")]);
   await createSquads([4]);
   await placeGamble(3, 4, "win");
   const open = async (user?: typeof admin) => {
@@ -44,13 +44,13 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
   await visitor.goto("/teams");
   await expect(visitor.getByRole("link", { name: "Teams" }).first()).toBeAttached();
   await expect(visitor.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
-  const other = await open(organizer);
+  const other = await open(captain);
   await other.goto("/dashboard");
   await expect(other).toHaveURL(/\/login$/);
   await expect(other.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
 
   if (info.project.name !== "laptop") return; // the console is for laptops
-  const laptop = await open(organizer);
+  const laptop = await open(admin);
   await laptop.goto("/console");
   await expect(laptop.getByTestId("gambled-4")).toContainText("Gambled, not opened", { timeout: 20_000 });
   await expect(laptop.getByTestId("gambled-5")).toContainText("Not gambled");
@@ -64,18 +64,19 @@ const PATHS: Record<string, RegExp> = {
 
 test("the menu leads each role to its own page", async ({ browser, baseURL }, info) => {
   await resetDb();
-  const roles = await Promise.all([createUser("viewer"), createUser("captain", 4), createUser("organizer"), createUser("admin")]);
+  const roles = await Promise.all([createUser("viewer"), createUser("captain", 4), createUser("admin")]);
   const phone = info.project.name === "phone";
   const matchConsole = phone ? "Console" : "Match console";
-  const own = [[], ["Gamble"], [matchConsole], ["Dashboard", matchConsole, ...(phone ? [] : ["People", "Team colours", "Change log"])]];
+  const own = [[], ["Gamble"], ["Dashboard", matchConsole, ...(phone ? [] : ["People", "Team colours", "Change log"])]];
   for (const [i, user] of roles.entries()) {
+    const admin = user.role === "admin";
     const context = await browser.newContext({ ...info.project.use, ...(phone && { viewport: { width: 360, height: 740 } }), baseURL });
     await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
     await addSession(context, user, baseURL!);
     const page = await context.newPage();
     await page.goto("/teams");
     const menu = page.getByRole("navigation", { name: "Main" });
-    await expect(menu.getByRole("link")).toHaveText(["Live", "Table", "Matches", "Teams", ...own[i]!]);
+    await expect(menu.getByRole("link")).toHaveText(["Live", "Table", "Matches", "Teams", ...own[i]!.slice(0, admin && !phone ? 2 : undefined), ...(phone ? [] : ["Awards", "Gallery"]), ...(admin && !phone ? own[i]!.slice(2) : [])]);
     // Every word fits its own space.
     expect(await menu.getByRole("link").evaluateAll((links) => links.filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent))).toEqual([]);
     for (const name of own[i]!) {

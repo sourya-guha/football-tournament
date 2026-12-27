@@ -33,7 +33,7 @@ export const listUsers = (user: User): Promise<ServerResult<AppUser[]>> =>
 
 const roleInput = z.object({
   userId: uuid,
-  role: z.enum(["viewer", "captain", "organizer", "admin"]),
+  role: z.enum(["viewer", "captain", "admin"]),
   /** Needed for captains, ignored for everyone else. */
   teamId: teamId.nullable().default(null),
 });
@@ -48,7 +48,7 @@ const auditInput = z.object({ limit: z.int().min(1).max(500).default(100) });
 /** Newest first. Never mentions a gamble before it is opened. */
 export const listAudit = (user: User, input: z.input<typeof auditInput> = {}): Promise<ServerResult<AuditEntry[]>> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const { data, error } = await db().from("audit_log").select("id, actor, action, target, before, after, at")
       .order("id", { ascending: false }).limit(auditInput.parse(input).limit);
     if (error) throw new Error(`Could not load the audit log: ${error.message}`);
@@ -58,7 +58,7 @@ export const listAudit = (user: User, input: z.input<typeof auditInput> = {}): P
 const colourInput = z.object({ teamId, colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/) });
 export const setTeamColour = (user: User, input: z.input<typeof colourInput>): Promise<ServerResult> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const i = colourInput.parse(input);
     const { error } = await db().from("teams").update({ colour: i.colour }).eq("id", i.teamId);
     if (error) throw new Error(`Could not save the colour: ${error.message}`);

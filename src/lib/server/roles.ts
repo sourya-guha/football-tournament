@@ -10,9 +10,8 @@ export interface AppUser {
   teamId: number | null;
 }
 
-/** Admins can do everything an organizer can. */
 export function hasRole(user: AppUser | null, ...roles: Role[]): user is AppUser {
-  return !!user && (roles.includes(user.role) || (user.role === "admin" && roles.includes("organizer")));
+  return !!user && roles.includes(user.role);
 }
 
 export function assertRole(user: AppUser | null, ...roles: Role[]): asserts user is AppUser {

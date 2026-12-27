@@ -21,9 +21,9 @@ it("reads the session from cookies and the role from the database", async () => 
   const { error } = await (await authClient()).auth.signInWithPassword({ email: user.email, password: PASSWORD });
   expect(error).toBeNull();
   expect(await getUser()).toEqual(user);
-  await expect(requireRole("organizer")).rejects.toBeInstanceOf(AuthError);
+  await expect(requireRole("admin")).rejects.toBeInstanceOf(AuthError);
   await sql("update public.profiles set role = 'admin' where user_id = $1", [user.id]);
-  expect(await requireRole("organizer")).toMatchObject({ role: "admin" }); // same session, new role
+  expect(await requireRole("admin")).toMatchObject({ role: "admin" }); // same session, new role
   await expect(requireRole("captain")).rejects.toMatchObject({ code: "not_allowed" });
 
   for (const [name, value] of jar) jar.set(name, value.slice(0, -12) + "AAAAAAAAAAAA"); // tampered

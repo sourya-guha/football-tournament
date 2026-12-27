@@ -30,7 +30,7 @@ const idInput = z.object({ id: uuid, requestId });
 function eventAction<S extends z.ZodType>(name: string, schema: S, args: (input: z.output<S>) => Record<string, unknown>) {
   return (user: AppUser | null, input: z.input<S>): Promise<ServerResult<MatchEvent>> =>
     attempt(async () => {
-      assertRole(user, "organizer");
+      assertRole(user, "admin");
       return toEvent(await rpc(name, { ...args(schema.parse(input)), p_actor: user.id }));
     });
 }

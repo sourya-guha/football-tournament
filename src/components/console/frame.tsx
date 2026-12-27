@@ -64,7 +64,7 @@ function Attention({ view }: { view: { matchId: number; player: (id: string | nu
         <div role="alert" className="flex shrink-0 flex-wrap items-center gap-4 border-l-4 border-loss bg-cloth-raised px-4 py-1">
           <p className="flex-1">
             {blocked === "not_signed_in" ? "You're logged out, so nothing can be sent." : "This account may not run matches, so nothing can be sent."}{" "}
-            Everything you record is kept on this laptop until an organizer logs in here.
+            Everything you record is kept on this laptop until an admin logs in here.
           </p>
           <a href="/login" target="_blank" rel="noreferrer" className={buttonClass("quiet", "console")}>Log in, in a new tab</a>
         </div>

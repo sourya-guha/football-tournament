@@ -22,11 +22,11 @@ const GAMBLES: { matchId: number; teamId: number; pick: Pick }[] = [
 it("plays all 13 matches with gambles and matches a table worked out by hand", async () => {
   await resetDb();
   await createSquads();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   const captains: AppUser[] = [];
   for (const g of GAMBLES) captains.push(await createUser("captain", g.teamId));
   const step = (fn: string, id: number) =>
-    sql(`select public.${fn}($1::smallint, (select version from public.matches where id = $1), $2)`, [id, organizer.id]);
+    sql(`select public.${fn}($1::smallint, (select version from public.matches where id = $1), $2)`, [id, admin.id]);
 
   for (let id = 1; id <= 9; id++) {
     const [home, away] = SCORES[id - 1]!;
@@ -35,7 +35,7 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
       const { matchId, pick } = GAMBLES[i]!;
       expect(await saveGamble(captains[i]!, { matchId, pick })).toMatchObject({ ok: true });
     }
-    await playMatch(id, "half_time", organizer, { home, away });
+    await playMatch(id, "half_time", admin, { home, away });
     await step("start_second_half", id);
     await step("end_second_half", id);
   }
@@ -51,11 +51,11 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
     [5, 0, 0, 3, -4, -1, -1],
   ]);
 
-  expect(await confirmTopFour(organizer)).toMatchObject({ ok: true });
-  await playMatch(10, "finished", organizer, { away: 1 }); // 4 v 1: 1 goes to the final
-  await playMatch(11, "finished", organizer, { home: 1, away: 1, shootoutHome: 3, shootoutAway: 4 }); // 6 v 2: 2 on penalties
-  await playMatch(12, "finished", organizer, { home: 2 }); // 4 v 2: 4
-  await playMatch(13, "finished", organizer, { home: 1, away: 2 }); // 1 v 4
+  expect(await confirmTopFour(admin)).toMatchObject({ ok: true });
+  await playMatch(10, "finished", admin, { away: 1 }); // 4 v 1: 1 goes to the final
+  await playMatch(11, "finished", admin, { home: 1, away: 1, shootoutHome: 3, shootoutAway: 4 }); // 6 v 2: 2 on penalties
+  await playMatch(12, "finished", admin, { home: 2 }); // 4 v 2: 4
+  await playMatch(13, "finished", admin, { home: 1, away: 2 }); // 1 v 4
   const data = await loadTournament();
   expect(data.matches.slice(9).map((m) => [m.homeTeamId, m.awayTeamId])).toEqual([[4, 1], [6, 2], [4, 2], [1, 4]]);
   const end = await table();

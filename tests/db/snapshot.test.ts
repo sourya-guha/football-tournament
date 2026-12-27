@@ -9,12 +9,12 @@ import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, playMatch } from "../helpers/factories";
 
 describe("public snapshot", () => {
-  let organizer: AppUser, captain: AppUser;
+  let admin: AppUser, captain: AppUser;
   const take = async () => buildSnapshot(await loadTournament(), Date.now());
 
   beforeAll(async () => {
     await resetDb();
-    [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
+    [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
     await createSquads([4, 5]);
   });
 
@@ -27,10 +27,10 @@ describe("public snapshot", () => {
     expect(strip(after)).toBe(before);
     expect(after.gambles.find((g) => g.teamId === 4)).toEqual({ teamId: 4, status: "sealed", pick: null, result: null });
 
-    await playMatch(1, "first_half", organizer, { home: 1 });
+    await playMatch(1, "first_half", admin, { home: 1 });
     const text = JSON.stringify(await take());
     expect(JSON.parse(text).openedGambles).toEqual([]);
-    for (const secret of [sealed!.ciphertext, sealed!.salt, captain.email, captain.id, organizer.id, organizer.email]) {
+    for (const secret of [sealed!.ciphertext, sealed!.salt, captain.email, captain.id, admin.id, admin.email]) {
       expect(text).not.toContain(secret);
     }
     expect(text).not.toMatch(/created_?by|locked|voidedAt|ciphertext/i);
@@ -38,13 +38,13 @@ describe("public snapshot", () => {
 
   it("shows the gamble once opened, resolves names and leaves out undone events", async () => {
     const version = (await loadTournament()).matches[0]!.version;
-    expect((await endFirstHalf(organizer, { matchId: 1, expectedVersion: version })).ok).toBe(true);
-    expect((await openGambles(organizer, { matchId: 1 })).ok).toBe(true);
+    expect((await endFirstHalf(admin, { matchId: 1, expectedVersion: version })).ok).toBe(true);
+    expect((await openGambles(admin, { matchId: 1 })).ok).toBe(true);
     let s = await take();
     expect(s.openedGambles).toMatchObject([{ matchId: 1, teamId: 4, pick: "win" }]);
     const goal = s.current!.events.find((e) => e.type === "goal")!;
     expect(s.scores[1]).toMatchObject({ home: 1, away: 0 });
-    expect((await voidEvent(organizer, { id: goal.id })).ok).toBe(true);
+    expect((await voidEvent(admin, { id: goal.id })).ok).toBe(true);
     s = await take();
     expect(s.scores[1]).toMatchObject({ home: 0, away: 0 });
     expect(s.current!.events.some((e) => e.id === goal.id)).toBe(false);

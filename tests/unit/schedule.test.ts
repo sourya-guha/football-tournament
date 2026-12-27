@@ -5,27 +5,28 @@ import {
 import type { Match } from "@/lib/types";
 import { at, dayPlan, ms } from "./tournament-fixtures";
 
-const PLAN = ["09:30", "10:05", "10:40", "11:15", "11:50", "12:25", "13:00", "14:20", "14:55", "15:50", "16:25", "17:10", "17:55"];
+const PLAN = ["09:30", "10:05", "10:40", "11:15", "11:50", "12:25", "13:00", "14:20", "14:55", "15:50", "16:39", "17:38", "18:37"];
 const ist = (iso: string) => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(11, 16);
 const times = (matches: Match[], now: string) => computeSchedule(matches, ms(now)).map((e) => ist(e.expectedAt));
 const plan = (changes: Record<number, Partial<Match>> = {}) => dayPlan().map((m) => ({ ...m, ...changes[m.id] }));
 const done = (start: string, end: string): Partial<Match> => ({ status: "finished", h1StartedAt: at(start), finishedAt: at(end) });
 
 describe("computeSchedule", () => {
-  it("has a 35-minute slot", () => {
-    expect(13 + HALF_TIME_MIN + 13 + STOPPAGE_ALLOWANCE_MIN + CHANGEOVER_MIN).toBe(35);
+  it("has 35-minute slots, and 49-minute ones for knockouts", () => {
+    const slot = (half: number) => half + HALF_TIME_MIN + half + STOPPAGE_ALLOWANCE_MIN + CHANGEOVER_MIN;
+    expect([slot(13), slot(20)]).toEqual([35, 49]);
   });
   it("reproduces the planned day exactly when on time", () => {
     expect(times(plan(), "08:00")).toEqual(PLAN);
     expect(computeSchedule(plan(), ms("08:00")).every((e) => Date.parse(e.expectedAt) === Date.parse(e.plannedAt))).toBe(true);
     // The breaks are real constraints, not slack: one minute late moves everything.
     expect(times(plan({ 1: { delayMin: 1 } }), "08:00")).toEqual(
-      ["09:31", "10:06", "10:41", "11:16", "11:51", "12:26", "13:01", "14:21", "14:56", "15:51", "16:26", "17:11", "17:56"]);
+      ["09:31", "10:06", "10:41", "11:16", "11:51", "12:26", "13:01", "14:21", "14:56", "15:51", "16:40", "17:39", "18:38"]);
   });
   it("reports the real kickoff and moves every later match after a late one", () => {
     const late = plan({ 1: { status: "first_half", h1StartedAt: at("09:42") } });
     expect(times(late, "09:50")).toEqual(
-      ["09:42", "10:17", "10:52", "11:27", "12:02", "12:37", "13:12", "14:32", "15:07", "16:02", "16:37", "17:22", "18:07"]);
+      ["09:42", "10:17", "10:52", "11:27", "12:02", "12:37", "13:12", "14:32", "15:07", "16:02", "16:51", "17:50", "18:49"]);
   });
   it("moves later matches while an overdue one waits", () => {
     expect(times(plan(), "09:36").slice(0, 3)).toEqual(["09:36", "10:11", "10:46"]);
@@ -60,7 +61,7 @@ describe("computeSchedule", () => {
     expect(times(plan({ 1: { status: "scheduled", h1StartedAt: null } }), "09:30")).toEqual(PLAN);
   });
   it("gives longer matches longer slots", () => {
-    expect(times(plan({ 10: { halfLengthS: 900 } }), "08:00").slice(9)).toEqual(["15:50", "16:29", "17:14", "17:59"]);
+    expect(times(plan({ 10: { halfLengthS: 1500 } }), "08:00").slice(9)).toEqual(["15:50", "16:49", "17:48", "18:47"]);
   });
   it("keeps the queue and the lunch break when a walkover is declared early", () => {
     const walkover: Partial<Match> = { status: "finished", walkoverWinnerId: 3, finishedAt: at("09:00") };

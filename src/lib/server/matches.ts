@@ -13,7 +13,7 @@ type User = AppUser | null;
 function matchAction<S extends z.ZodType>(name: string, schema: S, args: (input: z.output<S>) => Record<string, unknown>) {
   return (user: User, input: z.input<S>): Promise<ServerResult<Match>> =>
     attempt(async () => {
-      assertRole(user, "organizer");
+      assertRole(user, "admin");
       return toMatch(await rpc(name, { ...args(schema.parse(input)), p_actor: user.id }));
     });
 }
@@ -64,7 +64,7 @@ const lineupInput = z.object({
 /** Replaces the team's line-up. An unfinished one can be saved, but the match cannot start with it. */
 export const setLineup = (user: User, input: z.input<typeof lineupInput>): Promise<ServerResult<LineupEntry[]>> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const i = lineupInput.parse(input);
     const rows = await rpc<unknown[]>("set_lineup", {
       p_match: i.matchId, p_team: i.teamId, p_starters: i.starters, p_keeper: i.keeperId, p_bench: i.bench, p_actor: user.id,
@@ -75,7 +75,7 @@ export const setLineup = (user: User, input: z.input<typeof lineupInput>): Promi
 const tossInput = z.object({ winningOrder: z.array(teamId).min(2).max(6) });
 export const recordToss = (user: User, input: z.input<typeof tossInput>): Promise<ServerResult> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     await rpc("record_toss", { p_order: tossInput.parse(input).winningOrder, p_actor: user.id });
     return undefined;
   });
@@ -87,7 +87,7 @@ const bracketInput = z.object({ order: z.array(teamId).min(4).max(6) });
  */
 export const confirmBracket = (user: User, input: z.input<typeof bracketInput>): Promise<ServerResult<Match[]>> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const rows = await rpc<unknown[]>("confirm_bracket", { p_order: bracketInput.parse(input).order, p_actor: user.id });
     return rows.map(toMatch);
   });

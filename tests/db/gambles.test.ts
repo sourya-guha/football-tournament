@@ -8,7 +8,7 @@ import { gamblePoints } from "@/lib/tournament";
 import { pg, resetDb, sql } from "../helpers/db";
 import { createLineups, createSquads, createUser, getMatch, playMatch } from "../helpers/factories";
 
-let organizer: AppUser, captain: AppUser, rival: AppUser;
+let admin: AppUser, captain: AppUser, rival: AppUser;
 
 const at = async (matchId: number) => ({ matchId, expectedVersion: (await getMatch(matchId)).version });
 /** What Inter Mommy (4) usually does. */
@@ -16,7 +16,7 @@ const onMatch1 = { matchId: 1, pick: "win" } as const;
 
 beforeEach(async () => {
   await resetDb();
-  organizer = await createUser("organizer");
+  admin = await createUser("admin");
   captain = await createUser("captain", 4);
   rival = await createUser("captain", 5);
   await createSquads();
@@ -28,7 +28,7 @@ describe("saving", () => {
     expect(await saveGamble(captain, { matchId: 3, pick: "loss" })).toEqual({ ok: true, data: { matchId: 3, pick: "loss" } });
     expect(await saveGamble(captain, onMatch1)).toEqual({ ok: true, data: onMatch1 });
     expect(await sql("select match_id from public.gambles")).toEqual([{ match_id: 1 }]);
-    await playMatch(1, "first_half", organizer);
+    await playMatch(1, "first_half", admin);
     expect(await saveGamble(captain, onMatch1)).toMatchObject({ code: "gamble_locked" });
     expect(await saveGamble(captain, { matchId: 3, pick: "win" })).toMatchObject({ code: "gamble_used" });
     expect(await myGamble(captain)).toMatchObject({ ok: true, data: onMatch1 });
@@ -54,7 +54,7 @@ describe("saving", () => {
     const starting = await pg().connect();
     try {
       await starting.query("begin");
-      await starting.query("select public.start_match(1::smallint, 0, $1)", [organizer.id]);
+      await starting.query("select public.start_match(1::smallint, 0, $1)", [admin.id]);
       const save = saveGamble(captain, onMatch1);
       const early = await Promise.race([save, new Promise((r) => setTimeout(r, 400, "waiting"))]);
       expect(early).toBe("waiting");
@@ -69,7 +69,7 @@ describe("saving", () => {
     await createLineups(1);
     for (let i = 0; i < 6; i++) {
       const [start, save] = await Promise.all([
-        startMatch(organizer, await at(1)), saveGamble(captain, onMatch1)]);
+        startMatch(admin, await at(1)), saveGamble(captain, onMatch1)]);
       expect(start.ok).toBe(true);
       const rows = await sql<{ locked: boolean }>("select locked_at is not null as locked from public.gambles");
       if (save.ok) expect(rows).toEqual([{ locked: true }]);
@@ -77,7 +77,7 @@ describe("saving", () => {
         expect(save.code).toBe("gamble_locked");
         expect(rows).toEqual([]);
       }
-      await undoMatch(organizer, await at(1));
+      await undoMatch(admin, await at(1));
       await sql("delete from public.gambles");
     }
   });
@@ -85,53 +85,53 @@ describe("saving", () => {
 
 describe("opening", () => {
   const opened = async () => (await loadTournament()).openedGambles.map((g) => [g.matchId, g.teamId, g.pick]);
-  const end = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [organizer.id]);
+  const end = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [admin.id]);
 
-  it("happens at half time when an organizer says so, for both teams", async () => {
+  it("happens at half time when an admin says so, for both teams", async () => {
     await saveGamble(captain, onMatch1);
     await saveGamble(rival, { matchId: 1, pick: "loss" });
     expect(await opened()).toEqual([]);
-    await playMatch(1, "first_half", organizer);
+    await playMatch(1, "first_half", admin);
     expect(await opened()).toEqual([]);
-    expect((await loadConsoleState(organizer, 1)).openedGambles).toEqual([]);
-    expect((await loadConsoleState(organizer, 1)).sealedTeamIds).toBeNull();
-    expect(await openGambles(organizer, { matchId: 1 })).toMatchObject({ code: "match_not_half_time" });
+    expect((await loadConsoleState(admin, 1)).openedGambles).toEqual([]);
+    expect((await loadConsoleState(admin, 1)).sealedTeamIds).toBeNull();
+    expect(await openGambles(admin, { matchId: 1 })).toMatchObject({ code: "match_not_half_time" });
     await end("end_first_half");
     expect(await opened()).toEqual([]);
-    expect((await loadConsoleState(organizer, 1)).sealedTeamIds?.sort()).toEqual([4, 5]);
+    expect((await loadConsoleState(admin, 1)).sealedTeamIds?.sort()).toEqual([4, 5]);
     for (const user of [null, captain]) expect((await openGambles(user, { matchId: 1 })).ok).toBe(false);
 
-    const both = await Promise.all([openGambles(organizer, { matchId: 1 }), openGambles(organizer, { matchId: 1 })]); // two laptops
+    const both = await Promise.all([openGambles(admin, { matchId: 1 }), openGambles(admin, { matchId: 1 })]); // two laptops
     for (const result of both) expect(result).toMatchObject({ ok: true });
     expect(await opened()).toEqual([[1, 4, "win"], [1, 5, "loss"]]);
-    expect((await loadConsoleState(organizer, 1)).sealedTeamIds).toEqual([]);
+    expect((await loadConsoleState(admin, 1)).sealedTeamIds).toEqual([]);
     expect(await sql("select actor, after from public.audit_log where action = 'open_gamble' order by after->>'team_id'"))
-      .toEqual([{ actor: organizer.id, after: { team_id: 4, pick: "win" } }, { actor: organizer.id, after: { team_id: 5, pick: "loss" } }]);
+      .toEqual([{ actor: admin.id, after: { team_id: 4, pick: "win" } }, { actor: admin.id, after: { team_id: 5, pick: "loss" } }]);
   });
 
   it("happens by itself, once, if it was forgotten until the second half", async () => {
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "second_half", organizer);
+    await playMatch(1, "second_half", admin);
     const all = await Promise.all([opened(), opened(), opened()]); // many people are watching
     for (const seen of all) expect(seen).toEqual([[1, 4, "win"]]);
     expect(await sql("select actor from public.audit_log where action = 'open_gamble'")).toEqual([{ actor: null }]);
-    expect((await loadConsoleState(organizer, 1)).openedGambles).toMatchObject([{ teamId: 4, pick: "win" }]);
+    expect((await loadConsoleState(admin, 1)).openedGambles).toMatchObject([{ teamId: 4, pick: "win" }]);
   });
 
   it("leaves a gamble on another match sealed", async () => {
     await saveGamble(captain, { matchId: 3, pick: "win" });
-    await playMatch(1, "finished", organizer);
+    await playMatch(1, "finished", admin);
     expect(await opened()).toEqual([]);
-    const state = await loadConsoleState(organizer, 3);
+    const state = await loadConsoleState(admin, 3);
     expect([state.sealedTeamIds, state.openedGambles]).toEqual([null, []]);
     expect(JSON.stringify(state)).not.toContain('"win"');
   });
 
   it("catches up later still, and stays open when half time is undone", async () => {
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "finished", organizer, { home: 1 }); // nobody looked in between
+    await playMatch(1, "finished", admin, { home: 1 }); // nobody looked in between
     expect(await opened()).toEqual([[1, 4, "win"]]);
-    for (let i = 0; i < 3; i++) await undoMatch(organizer, await at(1));
+    for (let i = 0; i < 3; i++) await undoMatch(admin, await at(1));
     expect((await getMatch(1)).status).toBe("first_half");
     expect(await opened()).toEqual([[1, 4, "win"]]);
   });
@@ -139,7 +139,7 @@ describe("opening", () => {
   it("costs nothing and breaks nothing if the key is wrong, and works once it is right", async () => {
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "finished", organizer, { away: 1 });
+    await playMatch(1, "finished", admin, { away: 1 });
     vi.stubEnv("GAMBLE_KEY", Buffer.alloc(32, 7).toString("base64"));
     const data = await loadTournament();
     expect(data.openedGambles).toEqual([]);
@@ -153,8 +153,8 @@ describe("opening", () => {
 
   it("the database refuses to open one early", async () => {
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "first_half", organizer);
-    const early = [sql("select public.open_due_gamble(id, 'win') from public.gambles"), sql("select public.open_due_gamble(id, 'win', $1) from public.gambles", [organizer.id])];
+    await playMatch(1, "first_half", admin);
+    const early = [sql("select public.open_due_gamble(id, 'win') from public.gambles"), sql("select public.open_due_gamble(id, 'win', $1) from public.gambles", [admin.id])];
     for (const attempt of early) await expect(attempt).rejects.toThrow("match_not_half_time");
     await end("end_first_half");
     await expect(sql("select public.open_due_gamble(id, 'win') from public.gambles")).rejects.toThrow("match_not_half_time");
@@ -168,9 +168,9 @@ describe("secrecy", () => {
     const spies = (["log", "error", "warn", "info"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a) => { logged.push(...a); }));
     await saveGamble(captain, onMatch1);
     expect(await sql("select 1 from public.audit_log")).toEqual([]);
-    await playMatch(1, "first_half", organizer);
+    await playMatch(1, "first_half", admin);
     const everything = JSON.stringify([
-      await sql("select * from public.gambles"), await sql("select * from public.audit_log"), logged, await loadConsoleState(organizer, 1)]);
+      await sql("select * from public.gambles"), await sql("select * from public.audit_log"), logged, await loadConsoleState(admin, 1)]);
     for (const secret of ['"win"', '"loss"', process.env.GAMBLE_KEY!]) expect(everything).not.toContain(secret);
     expect(JSON.stringify(await sql("select * from public.audit_log"))).not.toMatch(/gamble/i);
     const data = await loadTournament();
@@ -181,44 +181,44 @@ describe("secrecy", () => {
   it("shows a pick only to the captain who made it, not to someone given the team afterwards", async () => {
     await saveGamble(captain, onMatch1);
     await sql("update public.profiles set role = 'viewer', team_id = null where user_id = $1", [captain.id]);
-    await sql("update public.profiles set role = 'captain', team_id = 4 where user_id = $1", [organizer.id]);
-    expect(await myGamble({ ...organizer, role: "captain", teamId: 4 })).toEqual({ ok: true, data: { matchId: 1, pick: null } });
+    await sql("update public.profiles set role = 'captain', team_id = 4 where user_id = $1", [admin.id]);
+    expect(await myGamble({ ...admin, role: "captain", teamId: 4 })).toEqual({ ok: true, data: { matchId: 1, pick: null } });
   });
 });
 
 describe("undo, walkover and the last group match", () => {
   it("undoing the start does not unlock a gamble", async () => {
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "first_half", organizer);
-    await undoMatch(organizer, await at(1));
+    await playMatch(1, "first_half", admin);
+    await undoMatch(admin, await at(1));
     expect(await saveGamble(captain, onMatch1)).toMatchObject({ code: "gamble_used" });
   });
 
   it("a walkover cancels the gamble, and undoing it brings it back", async () => {
     await saveGamble(captain, onMatch1);
-    await playMatch(1, "first_half", organizer);
-    await setWalkover(organizer, { ...(await at(1)), winnerTeamId: 5 });
+    await playMatch(1, "first_half", admin);
+    await setWalkover(admin, { ...(await at(1)), winnerTeamId: 5 });
     expect(await myGamble(captain)).toEqual({ ok: true, data: null });
     expect((await loadTournament()).gambles).toEqual([{ matchId: 1, teamId: 4, openedPick: null }]);
-    await undoMatch(organizer, await at(1));
+    await undoMatch(admin, await at(1));
     expect(await myGamble(captain)).toMatchObject({ ok: true, data: onMatch1 });
 
-    await setWalkover(organizer, { ...(await at(1)), winnerTeamId: 5 });
+    await setWalkover(admin, { ...(await at(1)), winnerTeamId: 5 });
     expect(await saveGamble(captain, { matchId: 3, pick: "win" })).toMatchObject({ ok: true });
-    await undoMatch(organizer, await at(1));
+    await undoMatch(admin, await at(1));
     expect(await myGamble(captain)).toMatchObject({ ok: true, data: { matchId: 3 } }); // the newer one stands
   });
 
   it("warns before a team's last group match if it has not gambled", async () => {
-    await playMatch(1, "finished", organizer);
-    await playMatch(3, "finished", organizer);
+    await playMatch(1, "finished", admin);
+    await playMatch(3, "finished", admin);
     await createLineups(6);
-    expect(await startMatch(organizer, await at(6))).toMatchObject({ code: "gamble_missing", teamIds: [4] });
+    expect(await startMatch(admin, await at(6))).toMatchObject({ code: "gamble_missing", teamIds: [4] });
     expect((await getMatch(6)).status).toBe("scheduled");
     await saveGamble(captain, { matchId: 6, pick: "win" });
-    expect(await startMatch(organizer, await at(6))).toMatchObject({ ok: true });
-    await undoMatch(organizer, await at(6));
+    expect(await startMatch(admin, await at(6))).toMatchObject({ ok: true });
+    await undoMatch(admin, await at(6));
     await sql("delete from public.gambles");
-    expect(await startMatch(organizer, { ...(await at(6)), acceptMissingGamble: true })).toMatchObject({ ok: true });
+    expect(await startMatch(admin, { ...(await at(6)), acceptMissingGamble: true })).toMatchObject({ ok: true });
   });
 });

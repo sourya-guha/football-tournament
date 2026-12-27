@@ -20,18 +20,21 @@ const CONSOLE: Item = { href: "/console", label: "Match console", short: "Consol
 const ROLE_ITEMS: Record<Role, Item[]> = {
   viewer: [],
   captain: [{ href: "/captain", label: "Gamble", icon: "gamble" }],
-  organizer: [CONSOLE],
   admin: [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }, CONSOLE],
 };
 const itemsFor = (role?: Role) => [...ITEMS, ...(role ? ROLE_ITEMS[role] : [])];
 
 const isCurrent = (path: string, href: string) => (href === "/" || href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));
 
+/** Phones reach these from the other pages until the More menu exists. */
+const MORE = [{ href: "/awards", label: "Awards" }, { href: "/gallery", label: "Gallery" }];
+
 /** Laptop navigation, along the top. */
 export function TopNav({ role }: { role?: Role }) {
   const path = usePathname();
   const admin = role === "admin";
-  const items = [...itemsFor(role).map((i) => ({ ...i, wide: false })), ...(admin ? ADMIN_PAGES.map((i) => ({ ...i, wide: true })) : [])];
+  const wide = (i: { href: string; label: string }) => ({ ...i, wide: true });
+  const items = [...itemsFor(role).map((i) => ({ ...i, wide: false })), ...MORE.map(wide), ...(admin ? ADMIN_PAGES.map(wide) : [])];
   return (
     <nav aria-label="Main" className="hidden self-stretch md:flex">
       {items.map(({ href, label, wide }) => {

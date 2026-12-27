@@ -38,7 +38,7 @@ test("a captain builds a squad with a photo", async ({ page }) => {
 
 test("a gamble is sealed, changed, locked at kickoff and opens without the captain doing anything", async ({ page }) => {
   await resetDb();
-  const [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
+  const [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
   await createSquads([4, 5]);
   await open(page, captain);
 
@@ -68,13 +68,13 @@ test("a gamble is sealed, changed, locked at kickoff and opens without the capta
   await page.reload();
   await expect(page.getByText("We win")).toBeVisible();
 
-  await playMatch(1, "first_half", organizer);
+  await playMatch(1, "first_half", admin);
   await expect(page.getByText(/^Locked\./)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Change my gamble" })).toHaveCount(0);
   await expect(page.getByText("Squads locked when the first match kicked off")).toBeVisible();
 
-  await sql("select public.end_first_half(1::smallint, (select version from public.matches where id = 1), $1)", [organizer.id]);
-  await sql("select public.start_second_half(1::smallint, (select version from public.matches where id = 1), $1)", [organizer.id]);
+  await sql("select public.end_first_half(1::smallint, (select version from public.matches where id = 1), $1)", [admin.id]);
+  await sql("select public.start_second_half(1::smallint, (select version from public.matches where id = 1), $1)", [admin.id]);
   await expect(page.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: /open.*gamble/i })).toHaveCount(0);
   await expect(page.getByTestId("gambled-4")).toContainText("Opened: a win", { timeout: 15_000 });

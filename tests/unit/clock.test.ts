@@ -32,6 +32,13 @@ describe("matchClock", () => {
     expect(matchClock({ ...second, status: "half_time", h2StartedAt: null }, ms("09:50")).displayMinute).toBe("13:00 +1:24");
     expect(matchClock({ ...first, status: "scheduled", h1StartedAt: null }, ms("09:50")).elapsedMs).toBe(0);
   });
+  it("runs to 20:00 and 40:00 in a knockout", () => {
+    const q1 = { ...first, halfLengthS: 1200 };
+    expect(matchClock(q1, ms("09:49:59")).displayMinute).toBe("19:59");
+    expect(matchClock(q1, ms("09:51:05")).displayMinute).toBe("20:00 +1:05");
+    expect(matchClock({ ...second, halfLengthS: 1200 }, ms("10:07:30")).displayMinute).toBe("40:00 +0:30");
+    expect(formatEventMinute(ev(1, 4, "goal", { half: 2, clockMs: 0 }), makeMatch({ halfLengthS: 1200 }))).toBe("21'");
+  });
   it("copes with a slow device clock, other half lengths and walkovers", () => {
     expect(matchClock(first, ms("09:29:58")).displayMinute).toBe("00:00");
     expect(matchClock({ ...second, halfLengthS: 600 }, ms("09:57:05")).displayMinute).toBe("20:00 +0:05");

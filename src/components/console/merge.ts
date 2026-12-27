@@ -2,7 +2,7 @@ import { heldBy, type NewQueueItem, type QueueItem, type QueueKind } from "@/lib
 import { matchScore } from "@/lib/tournament";
 import type { EventType, Match, MatchEvent, MatchStatus } from "@/lib/types";
 
-/** The fields an organizer can choose or correct. */
+/** The fields an admin can choose or correct. */
 export type EventFields = Pick<MatchEvent, "teamId" | "type" | "playerId" | "relatedPlayerId" | "half" | "clockMs">;
 
 export type ClockKind = "end_first_half" | "start_second_half" | "end_second_half" | "finish_shootout";

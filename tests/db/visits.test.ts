@@ -9,11 +9,10 @@ import { captainChecks, noteCaptainVisit, recordVisit, siteHealth, visitSummary 
 import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, placeGamble, playMatch } from "../helpers/factories";
 
-let viewer: AppUser, captain: AppUser, organizer: AppUser, admin: AppUser;
+let viewer: AppUser, captain: AppUser, admin: AppUser;
 beforeEach(async () => {
   await resetDb();
-  [viewer, captain, organizer, admin] = [
-    await createUser("viewer"), await createUser("captain", 4), await createUser("organizer"), await createUser("admin")];
+  [viewer, captain, admin] = [await createUser("viewer"), await createUser("captain", 4), await createUser("admin")];
   await createSquads([4]);
 });
 
@@ -42,7 +41,7 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   const state = async () => {
     const all = buildSnapshot(await loadTournament(), Date.now()).gambles;
     expect(JSON.stringify(all)).not.toMatch(/match/i);
-    expect((await loadListState(organizer)).gambles).toEqual(all);
+    expect((await loadListState(admin)).gambles).toEqual(all);
     return all.find((g) => g.teamId === 4);
   };
   const none = { teamId: 4, status: "not_gambled", pick: null, result: null };
@@ -51,9 +50,9 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   expect(await state()).toEqual({ ...none, status: "sealed" });
 
   await createSquads([5]);
-  await playMatch(1, "first_half", organizer, { home: 1 });
+  await playMatch(1, "first_half", admin, { home: 1 });
   expect(await state()).toEqual({ ...none, status: "sealed" });
-  const step = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [organizer.id]);
+  const step = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [admin.id]);
   await step("end_first_half");
   expect(await state()).toEqual({ ...none, status: "sealed" });
   await step("start_second_half");
@@ -73,7 +72,7 @@ it("shows admins how ready each captain is", async () => {
   expect(checks.data.find((c) => c.team.id === 4)).toMatchObject({
     captain: { name: "captain4", lastSeenAt: expect.any(String) }, players: 8, hasKeeper: true, photos: 0, gamble: { status: "not_gambled" } });
   expect(checks.data.find((c) => c.team.id === 5)).toMatchObject({ captain: null, players: 0, hasKeeper: false });
-  for (const user of [null, viewer, captain, organizer]) {
+  for (const user of [null, viewer, captain]) {
     expect((await captainChecks(user, tournament)).ok).toBe(false);
     expect((await visitSummary(user)).ok).toBe(false);
   }
@@ -87,9 +86,9 @@ it("says when the last backup was saved, and what has finished since", async () 
   };
   expect(await health()).toMatchObject({ lastBackupAt: null, finishedSinceBackup: 0, lastEventAt: null });
   await createSquads([5]);
-  await playMatch(1, "finished", organizer, { home: 1 });
+  await playMatch(1, "finished", admin, { home: 1 });
   expect(await health()).toMatchObject({ lastBackupAt: null, finishedSinceBackup: 1, lastEventAt: expect.any(String) });
   expect((await makeBackup(admin)).ok).toBe(true);
   expect(await health()).toMatchObject({ lastBackupAt: expect.any(String), finishedSinceBackup: 0 });
-  for (const user of [null, viewer, captain, organizer]) expect((await siteHealth(user, await loadTournament())).ok).toBe(false);
+  for (const user of [null, viewer, captain]) expect((await siteHealth(user, await loadTournament())).ok).toBe(false);
 });

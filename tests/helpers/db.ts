@@ -43,22 +43,24 @@ export async function sql<T = Record<string, unknown>>(text: string, values: unk
 
 /** Empties the tournament and puts teams and the schedule back. Accounts stay, as viewers. */
 export async function resetDb() {
-  const seed = readFileSync(path.resolve("supabase/migrations/20261227000003_teams_and_matches.sql"), "utf8");
+  const seed = ["20261227000003_teams_and_matches", "20261228000009_knockouts_and_colours"]
+    .map((f) => readFileSync(path.resolve(`supabase/migrations/${f}.sql`), "utf8")).join("\n");
   await pg().query(`
     begin;
-    truncate public.players, public.matches, public.lineups, public.match_events, public.gambles,
+    truncate public.awards, public.gallery_photos, public.players, public.matches, public.lineups, public.match_events, public.gambles,
       public.gamble_attempts, public.tiebreak_tosses, public.audit_log, public.processed_requests,
       public.site_visitors, public.page_counts restart identity;
     update public.profiles set role = 'viewer', team_id = null where role <> 'viewer';
     update public.profiles set last_seen_at = null where last_seen_at is not null;
-    update public.teams set colour = null;
+    update public.teams set colour = null, poster_hidden = false;
     ${seed}
     commit;`);
   // Browser tests upload real photos. pg() above has already refused anything but the local database.
-  const files = await sql<{ name: string }>("select name from storage.objects where bucket_id = 'photos'");
-  if (files.length > 0) {
+  for (const bucket of ["photos", "gallery"]) {
+    const files = await sql<{ name: string }>("select name from storage.objects where bucket_id = $1", [bucket]);
+    if (files.length === 0) continue;
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
-    const { error } = await client.storage.from("photos").remove(files.map((f) => f.name));
+    const { error } = await client.storage.from(bucket).remove(files.map((f) => f.name));
     if (error) throw error;
   }
 }

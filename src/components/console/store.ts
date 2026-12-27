@@ -205,7 +205,7 @@ export class ConsoleStore {
     return this.queue.enqueue(item);
   }
 
-  /** The organizer has seen the match as it is now and still wants this change, so it may use that version. */
+  /** The admin has seen the match as it is now and still wants this change, so it may use that version. */
   async retry(item: QueueItem): Promise<void> {
     const version = this.snapshot.matches.get(item.matchId)?.match.version;
     if (isClockKind(item.kind) && version !== undefined) {

@@ -84,7 +84,7 @@ describe("home", () => {
   });
 
   it("holds the champion back only on a device that has not seen the ceremony", async () => {
-    show(tournamentAt("18:40").snapshot);
+    show(tournamentAt("19:30").snapshot);
     const html = renderToString(<LiveHome championSquad={[]} />);
     expect(html).toContain("bbc-champion-seen");
     expect(html).toContain("bbc-intro-seen");
@@ -115,7 +115,7 @@ describe("table and bracket", () => {
   });
 
   it("says who reached a new place, and only while the page is open", async () => {
-    const { snapshot } = tournamentAt("17:04");
+    const { snapshot } = tournamentAt("17:31");
     const ids = (s: LiveSnapshot) => s.matches.map((m) => (m.id === 10 ? { ...m, status: "second_half" as const, finishedAt: null } : m));
     show({ ...snapshot, matches: ids(snapshot) });
     const page = render(<LiveMatches />);

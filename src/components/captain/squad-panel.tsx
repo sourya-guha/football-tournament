@@ -34,7 +34,7 @@ export function SquadPanel({ teamId, players, onChange, locked }: {
         </h2>
         {!locked && players.length > 0 && <Button variant="quiet" onClick={() => setEditing("new")}><Icon name="plus" />Add player</Button>}
       </div>
-      {locked && <p className="mb-3 text-dust">Squads locked when the first match kicked off. Ask an organizer to make changes.</p>}
+      {locked && <p className="mb-3 text-dust">Squads locked when the first match kicked off. Ask an admin to make changes.</p>}
       {!locked && missing.length > 0 && players.length > 0 && <p className="mb-3">You need {missing.join(" and ")}.</p>}
       {players.length === 0 ? (
         <EmptyState title="No players yet" action={!locked && <Button onClick={() => setEditing("new")}>Add your first player</Button>}>

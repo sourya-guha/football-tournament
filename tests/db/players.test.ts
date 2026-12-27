@@ -6,10 +6,10 @@ import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
 import { createLineups, createSquads, createUser, getMatch, playMatch, type Squads } from "../helpers/factories";
 
-let organizer: AppUser, captain: AppUser, squads: Squads;
+let admin: AppUser, captain: AppUser, squads: Squads;
 beforeEach(async () => {
   await resetDb();
-  organizer = await createUser("organizer");
+  admin = await createUser("admin");
   captain = await createUser("captain", 4);
   squads = await createSquads([4, 5]);
 });
@@ -39,15 +39,15 @@ it("removing hides a player, frees the number and leaves coming line-ups", async
   expect(await savePlayer(captain, { ...newPlayer, jerseyNo: 1 })).toMatchObject({ ok: true });
 });
 
-it("squads lock for captains at the first kickoff, not for organizers", async () => {
-  await playMatch(1, "first_half", organizer);
+it("squads lock for captains at the first kickoff, not for admins", async () => {
+  await playMatch(1, "first_half", admin);
   const [playerId] = squads[4].playerIds;
   expect(await savePlayer(captain, newPlayer)).toMatchObject({ code: "squad_locked" });
   expect(await removePlayer(captain, { playerId })).toMatchObject({ code: "squad_locked" });
   expect(await uploadPlayerPhoto(captain, { playerId, file: new Blob([PNG]) })).toMatchObject({ code: "squad_locked" });
   expect(await sql("select 1 from storage.objects where name like '4/%'")).toEqual([]); // nothing left behind
-  expect(await savePlayer(organizer, newPlayer)).toMatchObject({ ok: true });
-  await undoMatch(organizer, { matchId: 1, expectedVersion: (await getMatch(1)).version });
+  expect(await savePlayer(admin, newPlayer)).toMatchObject({ ok: true });
+  await undoMatch(admin, { matchId: 1, expectedVersion: (await getMatch(1)).version });
   expect(await savePlayer(captain, { ...newPlayer, jerseyNo: 78 })).toMatchObject({ ok: true });
 });
 

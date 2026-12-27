@@ -42,7 +42,7 @@ export function knockoutState(data: TournamentData): KnockoutState {
 /** The order always comes from the table on the server, never from the browser. */
 export const confirmTopFour = (user: User): Promise<ServerResult<Match[]>> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const { topFour, groupMatchesLeft } = knockoutState(await loadTournament());
     if (groupMatchesLeft > 0) throw new AppError("group_stage_unfinished");
     if (!topFour) throw new AppError("toss_needed");
@@ -54,7 +54,7 @@ export const confirmTopFour = (user: User): Promise<ServerResult<Match[]>> =>
 const tossInput = z.object({ winningOrder: z.array(teamId).min(2).max(6) });
 export const settleTie = (user: User, input: z.input<typeof tossInput>): Promise<ServerResult> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const { winningOrder } = tossInput.parse(input);
     const key = (ids: number[]) => [...ids].sort().join();
     const { ties } = knockoutState(await loadTournament());
@@ -99,7 +99,7 @@ const cell = (v: string | number | null) => {
 /** Readable results for a spreadsheet: table, matches, players. */
 export const makeScoresFile = (user: User): Promise<ServerResult<string>> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const data = await loadTournament();
     const events = data.events.filter((e) => !e.voided);
     const team = new Map(data.teams.map((t) => [t.id, t.name]));

@@ -4,7 +4,7 @@ import type { GambleState, LineupEntry, Match, MatchEvent, OpenedGamble, Player,
 // Types only: nothing from src/lib/server may run in the browser.
 export type { ErrorCode, ServerResult };
 
-/** Everything the console needs for one match. Organizers only. Never holds a sealed pick. */
+/** Everything the console needs for one match. Admins only. Never holds a sealed pick. */
 export interface ConsoleState {
   serverNow: string;
   match: Match;

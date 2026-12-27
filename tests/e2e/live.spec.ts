@@ -18,8 +18,8 @@ const shot = async (page: Page, name: string) => {
 /** Catches a page that quietly reloaded itself. */
 const mark = (page: Page) => page.evaluate(() => void ((window as unknown as { kept: boolean }).kept = true));
 const kept = (page: Page) => page.evaluate(() => (window as unknown as { kept?: boolean }).kept === true);
-const step = (fn: string, matchId: number, organizer: AppUser) =>
-  sql(`select public.${fn}($1, (select version from public.matches where id = $1), $2)`, [matchId, organizer.id]);
+const step = (fn: string, matchId: number, admin: AppUser) =>
+  sql(`select public.${fn}($1, (select version from public.matches where id = $1), $2)`, [matchId, admin.id]);
 
 const ROUTES: [path: string, heading: string | RegExp][] = [
   ["/", /Boots & Brotherhood Cup|Inter Mommy v Gooners FC/],
@@ -46,11 +46,11 @@ test("every page loads before anything has happened", async ({ page }) => {
 
 test("every page loads mid-tournament and none gives away a sealed gamble or an account", async ({ page }) => {
   await resetDb();
-  const [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
+  const [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
   const squads = await createSquads();
-  await playMatch(2, "finished", organizer, { home: 2, away: 1 });
+  await playMatch(2, "finished", admin, { home: 2, away: 1 });
   const sealed = await placeGamble(1, 4, "win");
-  await playMatch(1, "first_half", organizer, { home: 1 });
+  await playMatch(1, "first_half", admin, { home: 1 });
   const scorer = squads[4].playerIds[3];
   await sql("update public.match_events set player_id = $1 where match_id = 1", [scorer]);
 
@@ -59,7 +59,7 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
   for (const [path, heading] of [...ROUTES, [`/players/${scorer}`, "Player 4-4"] as const]) {
     await visit(page, path, heading);
     const html = await page.content();
-    for (const secret of [organizer.email, organizer.id, captain.email, captain.id, sealed.ciphertext, sealed.salt]) {
+    for (const secret of [admin.email, admin.id, captain.email, captain.id, sealed.ciphertext, sealed.salt]) {
       expect(html.includes(secret), `${path} holds private data`).toBe(false);
     }
     if (path === "/teams/4" || path === "/matches/1") await expect(page.locator("main")).not.toContainText(/gambl|sealed/i);
@@ -83,9 +83,9 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
 
 test("a goal and the final whistle reach open pages without reloading", async ({ page, context }) => {
   await resetDb();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   const squads = await createSquads([4, 5]);
-  await playMatch(1, "first_half", organizer);
+  await playMatch(1, "first_half", admin);
   await page.waitForTimeout(1100);
 
   const [match, table] = [await context.newPage(), await context.newPage()];
@@ -96,7 +96,7 @@ test("a goal and the final whistle reach open pages without reloading", async ({
   await expect(page.getByText("Inter Mommy 0, Gooners FC 0").first()).toBeAttached();
   for (const p of [page, match, table]) await mark(p);
 
-  await sql("select public.record_event(gen_random_uuid(), 1::smallint, 4::smallint, 'goal', $1, null, 1::smallint, 1000, now(), $2)", [squads[4].playerIds[3], organizer.id]);
+  await sql("select public.record_event(gen_random_uuid(), 1::smallint, 4::smallint, 'goal', $1, null, 1::smallint, 1000, now(), $2)", [squads[4].playerIds[3], admin.id]);
   await Promise.all([page, match].flatMap((p) => [
     expect(p.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached(SOON),
     expect(p.getByText("Goal for Inter Mommy. Scored by Player 4-4, minute 1.")).toBeAttached(SOON).then(() => shot(p, p === page ? "goal-home" : "goal-match")),
@@ -105,7 +105,7 @@ test("a goal and the final whistle reach open pages without reloading", async ({
   const leader = table.locator("tr[data-team-id='4'] td");
   await expect(leader.last()).toHaveText("0");
 
-  for (const fn of ["end_first_half", "start_second_half", "end_second_half"]) await step(fn, 1, organizer);
+  for (const fn of ["end_first_half", "start_second_half", "end_second_half"]) await step(fn, 1, admin);
   await Promise.all([
     expect(leader.last()).toHaveText("4", SOON),
     expect(page.getByRole("heading", { level: 1, name: "Full time" })).toBeVisible(SOON),
@@ -116,18 +116,18 @@ test("a goal and the final whistle reach open pages without reloading", async ({
 
 test("an opened gamble plays once, and not again after a reload", async ({ page }) => {
   await resetDb();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   await createSquads([4, 5]);
   await placeGamble(1, 4, "win");
-  await playMatch(1, "first_half", organizer, { home: 1 });
+  await playMatch(1, "first_half", admin, { home: 1 });
   await page.waitForTimeout(1100);
   await page.goto("/", FIRST_VISIT);
   await expect(page.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached();
   const spoken = page.getByText("Inter Mommy opened their gamble: we win.");
   await expect(page.locator("main")).not.toContainText(/gamble:|sealed/i);
 
-  await step("end_first_half", 1, organizer);
-  await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1"); // what the organizer's button does
+  await step("end_first_half", 1, admin);
+  await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1"); // what the admin's button does
   await expect(page.getByRole("button", { name: "Tap to skip" })).toBeVisible(SOON);
   await shot(page, "reveal");
   await expect(spoken).toBeAttached(SOON);
@@ -143,20 +143,20 @@ test("an opened gamble plays once, and not again after a reload", async ({ page 
 
 test("the champions are crowned once on each device", async ({ page }) => {
   await resetDb();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   await createSquads();
-  await playGroupStage(organizer);
+  await playGroupStage(admin);
   for (const [id, home, away] of [[10, 4, 1], [11, 5, 2], [12, 1, 5]] as const) {
     await sql("update public.matches set home_team_id = $2, away_team_id = $3 where id = $1", [id, home, away]);
-    await playMatch(id, "finished", organizer, { home: 1 });
+    await playMatch(id, "finished", admin, { home: 1 });
   }
   await sql("update public.matches set home_team_id = 4, away_team_id = 1 where id = 13");
-  await playMatch(13, "second_half", organizer, { home: 1 });
+  await playMatch(13, "second_half", admin, { home: 1 });
   await page.waitForTimeout(1100);
   await page.goto("/", FIRST_VISIT);
   await expect(page.getByTestId("match-clock")).toBeVisible();
 
-  await step("end_second_half", 13, organizer);
+  await step("end_second_half", 13, admin);
   await expect(page.getByTestId("confetti")).toBeVisible(SOON);
   await expect(page.getByRole("heading", { level: 1, name: "Inter Mommy" })).toBeVisible();
   await page.waitForTimeout(2500);
@@ -220,9 +220,9 @@ test("unknown pages say so, with status 404", async ({ page }) => {
 
 test("says how old the score is when the connection drops, and recovers", async ({ page, context }) => {
   await resetDb();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   await createSquads([4, 5]);
-  await playMatch(1, "first_half", organizer, { home: 1 });
+  await playMatch(1, "first_half", admin, { home: 1 });
   await page.waitForTimeout(1100);
   await page.goto("/", FIRST_VISIT);
   await expect(page.getByTestId("match-clock")).toBeVisible();

@@ -17,7 +17,7 @@ async function rows<T>(what: string, query: PromiseLike<{ data: T[] | null; erro
 
 /** One match only, because every open console asks for this every two seconds. */
 export async function loadConsoleState(user: AppUser | null, matchId: number): Promise<ConsoleState> {
-  assertRole(user, "organizer");
+  assertRole(user, "admin");
   const matches = (await rows("matches", db().from("matches").select("*").order("id"))).map(toMatch);
   const match = matches.find((m) => m.id === matchId);
   if (!match) throw new AppError("match_not_found");
@@ -63,7 +63,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
 }
 
 export async function loadListState(user: AppUser | null): Promise<ListState> {
-  assertRole(user, "organizer");
+  assertRole(user, "admin");
   const tournament = await loadTournament();
   const { teams, matches, events } = tournament;
   const now = new Date();

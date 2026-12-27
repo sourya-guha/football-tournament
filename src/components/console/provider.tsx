@@ -12,7 +12,7 @@ import type { ConsoleState } from "./types";
 
 const StoreContext = createContext<ConsoleStore | null>(null);
 
-/** Keeps the queue running on every console page, so nothing waits because the organizer moved to another match. */
+/** Keeps the queue running on every console page, so nothing waits because the admin moved to another match. */
 export function ConsoleProvider({ children }: { children: ReactNode }) {
   const [store] = useState(() => new ConsoleStore());
   useQueue(store.queue);

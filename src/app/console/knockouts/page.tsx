@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Knockouts and backups" };
 export default async function KnockoutsPage() {
   const user = await getUser();
   if (!user) redirect("/login?next=/console/knockouts");
-  if (!hasRole(user, "organizer")) redirect("/login");
+  if (!hasRole(user, "admin")) redirect("/login");
   const data = await loadTournament();
   const { standings, ...state } = knockoutState(data);
   return (

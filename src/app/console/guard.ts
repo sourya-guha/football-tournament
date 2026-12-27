@@ -9,12 +9,12 @@ type Visitor = { status: "ok"; user: AppUser } | { status: "not_allowed" } | { s
 /**
  * For console pages. Signed-out visitors go to the login page. `unavailable` means the role could not be
  * checked, for example because the database is unreachable: show nothing from the server, but let the
- * console load so an organizer still has the copy saved on their laptop.
+ * console load so an admin still has the copy saved on their laptop.
  */
-export async function checkOrganizer(path: string): Promise<Visitor> {
+export async function checkAdmin(path: string): Promise<Visitor> {
   await cookies(); // outside the try: Next.js throws here at build time to learn that the page is dynamic
   try {
-    return { status: "ok", user: await requireRole("organizer") };
+    return { status: "ok", user: await requireRole("admin") };
   } catch (e) {
     if (!(e instanceof AuthError)) {
       console.error(e instanceof Error ? e.message : "Could not check the role");

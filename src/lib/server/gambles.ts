@@ -86,10 +86,10 @@ async function openOne(id: string, actor: string | null): Promise<GambleRow> {
 }
 
 const openInput = z.object({ matchId });
-/** The organizer's button at half time. Opens every gamble on the match. */
+/** The admin's button at half time. Opens every gamble on the match. */
 export const openGambles = (user: User, input: z.input<typeof openInput>): Promise<ServerResult> =>
   attempt(async () => {
-    assertRole(user, "organizer");
+    assertRole(user, "admin");
     const i = openInput.parse(input);
     const { data: match, error: noMatch } = await db().from("matches").select("status").eq("id", i.matchId).maybeSingle();
     if (noMatch) throw new Error(`Could not load match: ${noMatch.message}`);

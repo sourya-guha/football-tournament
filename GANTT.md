@@ -1,6 +1,6 @@
 # Boots & Brotherhood Cup: Season 1 redesign, parallel build plan
 
-Splits `TASK.md` Stage 7 between agents that work at the same time. **Status: waiting. Nothing starts until the user says "start".**
+Splits `TASK.md` Stage 7 between agents that work at the same time. **Status: started on 28 Dec.** `TASK.md` shows what is done.
 
 The plan for the first build (27 Dec) is in this file's git history.
 
@@ -125,7 +125,7 @@ The three folders are reused for all tracks and share one `node_modules`. Each g
 
 | Shared thing | Rule |
 |---|---|
-| Database structure | Only S0 changes tables. A track may add functions, in its own migration file: T1 `…0010`, T3 `…0011`, T4 `…0012`, T6 `…0013`. |
+| Database structure | Only S0 changes tables. A track may add functions, in its own migration file: T1 `…0011`, T3 `…0012`, T4 `…0013`, T6 `…0014`. |
 | Test database | One lock: one agent at a time runs database or browser tests. Only the main session resets it. |
 | Browser tests | Each track updates the tests of the pages it owns, and runs only those. The full set runs at G1, G2, G3 and Final. |
 | Packages, shared types, `.md` files | Only the main session. Agents ask. |

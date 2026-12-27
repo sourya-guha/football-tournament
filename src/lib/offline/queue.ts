@@ -1,5 +1,5 @@
 /**
- * Durable, ordered outbox for the organizer console (DESIGN.md section 15).
+ * Durable, ordered outbox for the admin console (DESIGN.md section 15).
  *
  * An item is written to IndexedDB before the screen confirms it, then sent in order. A crash or lost
  * response only means it is sent again, so the server must treat a repeated `item.id` as already done,
@@ -8,7 +8,7 @@
  * Versions: clock changes carry the match version they expect, but queued ones cannot know what version
  * the changes ahead of them will produce. `beforeSend` runs just before each attempt so the console can
  * substitute the version returned by its own previous change. Do not substitute one learned from
- * another laptop's change without telling the organizer: refusing that is what the version is for.
+ * another laptop's change without telling the admin: refusing that is what the version is for.
  */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
@@ -136,7 +136,7 @@ export class OfflineQueue {
     this.sendTimeoutMs = options.sendTimeoutMs ?? 15_000;
   }
 
-  /** Resolves once the item is on disk. If it rejects, the item was not saved: tell the organizer. */
+  /** Resolves once the item is on disk. If it rejects, the item was not saved: tell the admin. */
   async enqueue(input: NewQueueItem): Promise<QueueItem> {
     const id = input.kind === "record_event" ? input.payload.eventId : (input.id ?? crypto.randomUUID());
     const draft = { ...input, id, createdAt: new Date().toISOString(), attempts: 0, state: "waiting", error: null };

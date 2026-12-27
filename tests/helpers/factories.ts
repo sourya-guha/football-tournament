@@ -82,10 +82,10 @@ export async function getMatch(matchId: number): Promise<MatchRow> {
   return row;
 }
 
-export async function addEvents(matchId: number, teamId: number, type: EventType, count: number, organizer: AppUser, half: 1 | 2 = 1) {
+export async function addEvents(matchId: number, teamId: number, type: EventType, count: number, admin: AppUser, half: 1 | 2 = 1) {
   for (let i = 0; i < count; i++) {
     await sql("select public.record_event($1, $2, $3, $4, null, null, $5, $6, now(), $7)",
-      [randomUUID(), matchId, teamId, type, half, 1000 * (i + 1), organizer.id]);
+      [randomUUID(), matchId, teamId, type, half, 1000 * (i + 1), admin.id]);
   }
 }
 
@@ -95,14 +95,14 @@ export interface PlayOptions { home?: number; away?: number; shootoutHome?: numb
  * Takes a scheduled match forward to `to`, scoring the goals in the first half. Needs squads; makes the
  * line-ups. A level knockout played to `finished` needs shootout scores that differ.
  */
-export async function playMatch(matchId: number, to: Exclude<MatchStatus, "scheduled">, organizer: AppUser, score: PlayOptions = {}): Promise<MatchRow> {
+export async function playMatch(matchId: number, to: Exclude<MatchStatus, "scheduled">, admin: AppUser, score: PlayOptions = {}): Promise<MatchRow> {
   await createLineups(matchId);
   const step = (fn: string, extra = "") =>
-    sql(`select public.${fn}($1, (select version from public.matches where id = $1), $2${extra})`, [matchId, organizer.id]);
+    sql(`select public.${fn}($1, (select version from public.matches where id = $1), $2${extra})`, [matchId, admin.id]);
   await step("start_match", ", true");
   let m = await getMatch(matchId);
-  await addEvents(matchId, m.home_team_id!, "goal", score.home ?? 0, organizer);
-  await addEvents(matchId, m.away_team_id!, "goal", score.away ?? 0, organizer);
+  await addEvents(matchId, m.home_team_id!, "goal", score.home ?? 0, admin);
+  await addEvents(matchId, m.away_team_id!, "goal", score.away ?? 0, admin);
   if (to === "first_half") return getMatch(matchId);
   await step("end_first_half");
   if (to === "half_time") return getMatch(matchId);
@@ -111,8 +111,8 @@ export async function playMatch(matchId: number, to: Exclude<MatchStatus, "sched
   await step("end_second_half");
   m = await getMatch(matchId);
   if (m.status === "penalties" && to === "finished") {
-    await addEvents(matchId, m.home_team_id!, "shootout_scored", score.shootoutHome ?? 0, organizer, 2);
-    await addEvents(matchId, m.away_team_id!, "shootout_scored", score.shootoutAway ?? 0, organizer, 2);
+    await addEvents(matchId, m.home_team_id!, "shootout_scored", score.shootoutHome ?? 0, admin, 2);
+    await addEvents(matchId, m.away_team_id!, "shootout_scored", score.shootoutAway ?? 0, admin, 2);
     await step("finish_shootout");
     m = await getMatch(matchId);
   }
@@ -121,8 +121,8 @@ export async function playMatch(matchId: number, to: Exclude<MatchStatus, "sched
 }
 
 /** All 9 group matches, home side winning 1-0 unless `scores` says otherwise. */
-export async function playGroupStage(organizer: AppUser, scores: Record<number, PlayOptions> = {}) {
-  for (let id = 1; id <= 9; id++) await playMatch(id, "finished", organizer, scores[id] ?? { home: 1 });
+export async function playGroupStage(admin: AppUser, scores: Record<number, PlayOptions> = {}) {
+  for (let id = 1; id <= 9; id++) await playMatch(id, "finished", admin, scores[id] ?? { home: 1 });
 }
 
 /** Seals a gamble without its captain. Place it before the match starts, so that the start locks it. */

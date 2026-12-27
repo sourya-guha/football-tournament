@@ -12,20 +12,19 @@ import { assertLocal, resetDb, sql } from "../helpers/db";
 import { anonClient, createSquads, createUser, signIn } from "../helpers/factories";
 
 const ID = "00000000-0000-4000-8000-000000000001";
-let viewer: AppUser, captain: AppUser, organizer: AppUser, admin: AppUser;
+let viewer: AppUser, captain: AppUser, admin: AppUser;
 const clients = {} as Record<"anon" | Role, SupabaseClient>;
 
 beforeAll(async () => {
   await resetDb();
-  [viewer, captain, organizer, admin] = [
-    await createUser("viewer"), await createUser("captain", 4), await createUser("organizer"), await createUser("admin")];
+  [viewer, captain, admin] = [await createUser("viewer"), await createUser("captain", 4), await createUser("admin")];
   await createSquads([4], 2);
   await sql(`insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, 'x', 'x', 'x', 'x')`);
   clients.anon = anonClient();
-  for (const u of [viewer, captain, organizer, admin]) clients[u.role] = await signIn(u.email);
+  for (const u of [viewer, captain, admin]) clients[u.role] = await signIn(u.email);
 });
 
-describe.each(["anon", "viewer", "captain", "organizer", "admin"] as const)("%s talking to the database directly", (who) => {
+describe.each(["anon", "viewer", "captain", "admin"] as const)("%s talking to the database directly", (who) => {
   it("cannot read or write any table", async () => {
     const tables = await sql<{ name: string; col: string }>(
       `select c.relname as name, (select attname from pg_attribute where attrelid = c.oid and attnum = 2) as col
@@ -51,7 +50,7 @@ describe.each(["anon", "viewer", "captain", "organizer", "admin"] as const)("%s 
     expect(functions.length).toBeGreaterThan(20);
     expect(functions.filter((f) => f.roles)).toEqual([]);
     const calls = [
-      clients[who].rpc("start_match", { p_match: 1, p_expected_version: 0, p_actor: organizer.id }),
+      clients[who].rpc("start_match", { p_match: 1, p_expected_version: 0, p_actor: admin.id }),
       clients[who].rpc("set_role", { p_target: viewer.id, p_role: "admin", p_team: null, p_actor: admin.id }),
     ];
     for (const { error } of await Promise.all(calls)) expect(error?.code).toBe("42501");
@@ -87,11 +86,11 @@ describe("server functions check the role", () => {
   });
 
   it("keeps role changes for admins and gambles for captains", async () => {
-    for (const user of [viewer, captain, organizer]) {
+    for (const user of [viewer, captain]) {
       expect(await code(setRole(user, { userId: user.id, role: "admin" }))).toBe("not_allowed");
       expect(await code(listUsers(user))).toBe("not_allowed");
     }
-    for (const user of [viewer, organizer, admin]) {
+    for (const user of [viewer, admin]) {
       expect(await code(saveGamble(user, { matchId: 1, pick: "win" }))).toBe("not_allowed");
       expect(await code(myGamble(user))).toBe("not_allowed");
     }
@@ -124,7 +123,10 @@ describe("accounts", () => {
     expect(await setRole(admin, { ...target, role: "captain", teamId: 5 })).toMatchObject({ ok: true, data: { role: "captain", teamId: 5 } });
     expect(await setRole(admin, { ...target, role: "viewer", teamId: 5 })).toMatchObject({ ok: true, data: { role: "viewer", teamId: null } });
     expect(await setRole(admin, { userId: admin.id, role: "viewer" })).toMatchObject({ code: "last_admin" });
-    const log = await listAudit(organizer, { limit: 2 });
+    // The organizer role is gone, from the site and from the database.
+    expect(await setRole(admin, { ...target, role: "organizer" as Role })).toMatchObject({ code: "invalid_input" });
+    await expect(sql("update public.profiles set role = 'organizer' where user_id = $1", [viewer.id])).rejects.toThrow("no_organizers");
+    const log = await listAudit(admin, { limit: 2 });
     expect(log).toMatchObject({ ok: true, data: [
       { action: "set_role", actorId: admin.id, before: { role: "captain", team_id: 5 }, after: { role: "viewer" } }, { action: "set_role" }] });
   });

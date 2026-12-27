@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MatchConsole } from "@/components/console/match-console";
 import { matchId } from "@/lib/server/inputs";
-import { checkOrganizer } from "../guard";
+import { checkAdmin } from "../guard";
 import { loadConsoleState } from "../load";
 import { NotAllowed } from "../not-allowed";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MatchConsolePage({ params }: Props) {
   const id = matchId.safeParse(Number((await params).matchId));
   if (!id.success) notFound();
-  const visitor = await checkOrganizer(`/console/${id.data}`);
+  const visitor = await checkAdmin(`/console/${id.data}`);
   if (visitor.status === "not_allowed") return <NotAllowed />;
   const user = visitor.status === "ok" ? visitor.user : null;
   // Without an answer from the database the console falls back to the copy saved on the laptop.

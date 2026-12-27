@@ -185,10 +185,10 @@ If time runs short, cut from 4.13 upward.
 
 ## Stage 7: Season 1 redesign (28 to 31 Dec)
 
-Asked for on 28 Dec. **Not started: waits for the user to say "start".** `GANTT.md` splits it between 3 agents, and its order replaces the one below. Look: `designs/index.html` and `DESIGN.md` Part A. Every step ends with the unit, database and browser tests passing, and goes live only when the user approves.
+Asked for on 28 Dec. **Started 28 Dec.** `GANTT.md` splits it between 3 agents, and its order replaces the one below. Look: `designs/index.html` and `DESIGN.md` Part A. Every step ends with the unit, database and browser tests passing, and goes live only when the user approves.
 
 **Your tasks**
-- [ ] **U15** Look through `designs/index.html` and say what to change
+- [x] **U15** Look through `designs/index.html` and say what to change
 - [ ] **U16** Confirm the ground has lights after 5:30 pm, because the Final now ends about 7:21
 - [ ] **U17** Say who runs the matches. They get Admin accounts; a captain needs a second account for this
 - [ ] **U18** Check that the players agree to the posters being public
@@ -197,9 +197,9 @@ Asked for on 28 Dec. **Not started: waits for the user to say "start".** `GANTT.
 
 **A. Rules and roles (28 Dec)**
 - [ ] **7.1 Core: Release what is waiting.** Draw is -1, Open gambles button, admin menu. *Done when:* live and checked, after a backup.
-- [ ] **7.2 Core: 20-minute knockouts.** Migration for matches 10 to 13 (`half_length_s` 1200, new times). Rail, clock, schedule and wording follow each match's own length.
+- [x] **7.2 Core: 20-minute knockouts.** Migration for matches 10 to 13 (`half_length_s` 1200, new times). Rail, clock, schedule and wording follow each match's own length.
   *Done when:* tests cover the four new times, a late day, and a clock passing 20:00.
-- [ ] **7.3 Core: Remove the organizer role.** Types, server checks, database functions, menus, words, tests. Existing organizers become viewers, and the change log says so.
+- [x] **7.3 Core: Remove the organizer role.** Types, server checks, database functions, menus, words, tests. Existing organizers become viewers, and the change log says so.
   *Done when:* no organizer can be created, admins can do everything organizers could, and two admins can record one match.
 - [ ] **7.4 Core: Shirt colours.** Set all six; outline every shirt.
 

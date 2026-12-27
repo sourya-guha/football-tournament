@@ -5,7 +5,7 @@ import { addSession } from "../helpers/browser-session";
 import { resetDb, sql } from "../helpers/db";
 import { createLineups, createSquads, createUser, getMatch, placeGamble, playGroupStage, playMatch } from "../helpers/factories";
 
-let organizer: AppUser;
+let admin: AppUser;
 
 const shot = async (page: Page, name: string) => {
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${name}.png`) });
@@ -29,22 +29,22 @@ async function open(context: BrowserContext, user: AppUser, baseURL: string, url
 
 test.beforeEach(async () => {
   await resetDb();
-  organizer = await createUser("organizer");
+  admin = await createUser("admin");
   await createSquads();
 });
 
-test("only organizers get in", async ({ context, page, baseURL }) => {
+test("only admins get in", async ({ context, page, baseURL }) => {
   const state = await page.request.get("/console/state?match=1");
   expect(state.status()).toBe(401);
   await addSession(context, await createUser("viewer"), baseURL!);
   await page.goto("/console/1");
-  await expect(page.getByText("This page is for organizers")).toBeVisible();
+  await expect(page.getByText("This page is for admins")).toBeVisible();
   expect((await page.request.get("/console/state?match=1")).status()).toBe(403);
   expect((await page.request.post("/console/sync", { data: {} })).status()).toBe(403);
 });
 
 test("the day's list and line-ups lead to kickoff", async ({ context, baseURL }) => {
-  const page = await open(context, organizer, baseURL!, "/console");
+  const page = await open(context, admin, baseURL!, "/console");
   await expect(page.getByText("Next, set line-ups")).toBeVisible();
   await button(page, "Add 5 minutes").click();
   await expect(page.getByTestId("delay")).toContainText("+5 min");
@@ -76,7 +76,7 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
 test("a full match, with a refresh and a gamble opened at half time", async ({ context, baseURL }) => {
   await createLineups(1);
   await placeGamble(1, 4, "win");
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  const page = await open(context, admin, baseURL!, "/console/1");
   await hold(button(page, "Hold to start match"));
   await expect(page.getByTestId("phase")).toContainText("First half");
 
@@ -158,8 +158,8 @@ test("long names and big squads fit a small laptop window", async ({ context, ba
   await sql(`insert into public.players (team_id, name, jersey_no, position)
     select 4, 'Substitute Number ' || n, n, 'FWD' from generate_series(20, 33) n`);
   await sql("update public.players set name = 'Soumyadeep Chattopadhyay Junior' where jersey_no in (3, 5, 21)");
-  await playMatch(1, "first_half", organizer, { home: 6, away: 5 });
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  await playMatch(1, "first_half", admin, { home: 6, away: 5 });
+  const page = await open(context, admin, baseURL!, "/console/1");
   await page.setViewportSize({ width: 1366, height: 650 });
   await synced(page);
   await player(page, "Player 4-4").click();
@@ -181,8 +181,8 @@ test("long names and big squads fit a small laptop window", async ({ context, ba
 });
 
 test("nothing is lost or doubled offline", async ({ context, baseURL }) => {
-  await playMatch(1, "first_half", organizer);
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  await playMatch(1, "first_half", admin);
+  const page = await open(context, admin, baseURL!, "/console/1");
   await synced(page);
   await context.setOffline(true);
   for (const key of ["3", "g", "Escape", "9", "s", "4", "f"]) await page.keyboard.press(key);
@@ -218,10 +218,10 @@ test("nothing is lost or doubled offline", async ({ context, baseURL }) => {
 });
 
 test("two laptops record together", async ({ browser, context, baseURL }) => {
-  await playMatch(1, "first_half", organizer);
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  await playMatch(1, "first_half", admin);
+  const page = await open(context, admin, baseURL!, "/console/1");
   const other = await browser.newContext({ baseURL, viewport: { width: 1366, height: 768 } });
-  const second = await open(other, await createUser("organizer", null, "organizer2"), baseURL!, "/console/1");
+  const second = await open(other, await createUser("admin", null, "admin2"), baseURL!, "/console/1");
   await synced(page);
   await synced(second);
   await Promise.all([
@@ -250,14 +250,14 @@ test("two laptops record together", async ({ browser, context, baseURL }) => {
 });
 
 test("a refused change stays until it is discarded", async ({ context, baseURL }) => {
-  await playMatch(1, "first_half", organizer);
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  await playMatch(1, "first_half", admin);
+  const page = await open(context, admin, baseURL!, "/console/1");
   await synced(page);
   await context.setOffline(true);
   await page.keyboard.press("3");
   await page.keyboard.press("f");
   await expect(log(page)).toHaveCount(1);
-  await sql("select public.undo_match_state(1::smallint, 1, $1)", [organizer.id]);
+  await sql("select public.undo_match_state(1::smallint, 1, $1)", [admin.id]);
   await context.setOffline(false);
   await expect(page.getByText("Not accepted: Foul, #3 Player 4-3.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("connection")).toHaveText("1 event refused");
@@ -268,8 +268,8 @@ test("a refused change stays until it is discarded", async ({ context, baseURL }
 });
 
 test("corrections: edit, add, undo a state, copy a line-up, walkover", async ({ context, baseURL }) => {
-  await playMatch(1, "finished", organizer, { home: 1 });
-  const page = await open(context, organizer, baseURL!, "/console/1");
+  await playMatch(1, "finished", admin, { home: 1 });
+  const page = await open(context, admin, baseURL!, "/console/1");
   const dialog = page.getByRole("dialog");
   await log(page).first().getByRole("button", { name: "Edit" }).click();
   await dialog.getByLabel("Player").selectOption({ label: "#3 Player 4-3" });
@@ -311,7 +311,7 @@ test("a missing gamble is explained before kickoff", async ({ context, baseURL }
   // Inter Mommy's last group match is number 6.
   await sql("update public.matches set status = 'finished', walkover_winner_id = home_team_id, finished_at = now() where id in (1, 3)");
   await createLineups(6);
-  const page = await open(context, organizer, baseURL!, "/console/6");
+  const page = await open(context, admin, baseURL!, "/console/6");
   await hold(button(page, "Hold to start match"));
   await expect(page.getByRole("dialog")).toContainText("lose");
   await shot(page, "gamble-missing");
@@ -323,10 +323,10 @@ test("a missing gamble is explained before kickoff", async ({ context, baseURL }
 });
 
 test("a level knockout is settled on penalties", async ({ context, baseURL }) => {
-  await playGroupStage(organizer);
-  await sql("select public.confirm_bracket(array[1,2,3,4]::smallint[], $1)", [organizer.id]);
-  await playMatch(10, "second_half", organizer);
-  const page = await open(context, organizer, baseURL!, "/console/10");
+  await playGroupStage(admin);
+  await sql("select public.confirm_bracket(array[1,2,3,4]::smallint[], $1)", [admin.id]);
+  await playMatch(10, "second_half", admin);
+  const page = await open(context, admin, baseURL!, "/console/10");
   await hold(button(page, "Full time"));
   await expect(page.getByTestId("next-kick")).toHaveText("Next: NP Oh Yeah FC");
   await expect(button(page, "End penalties")).toBeDisabled();

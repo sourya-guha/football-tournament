@@ -39,7 +39,7 @@ export async function getUser(): Promise<AppUser | null> {
   return data?.claims.sub ? loadUser(data.claims.sub) : null;
 }
 
-/** Throws AuthError. An admin passes wherever an organizer does. */
+/** Throws AuthError. */
 export async function requireRole(...roles: Role[]): Promise<AppUser> {
   const user = await getUser();
   assertRole(user, ...roles);

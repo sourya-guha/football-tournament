@@ -16,9 +16,9 @@ const shot = async (page: Page, name: string) => {
 };
 const hold = (page: Page, name: string) => page.getByRole("button", { name }).click({ delay: 1200 });
 
-test("captain, organizer and viewer go through a whole match together", async ({ browser, baseURL }) => {
+test("captain, admin and viewer go through a whole match together", async ({ browser, baseURL }) => {
   await resetDb();
-  const [organizer, dipto, mehraj] = await Promise.all([createUser("organizer"), createUser("captain", 4), createUser("captain", 5)]);
+  const [admin, dipto, mehraj] = await Promise.all([createUser("admin"), createUser("captain", 4), createUser("captain", 5)]);
   await createSquads();
   await createLineups(1);
   const errors: string[] = [];
@@ -43,8 +43,8 @@ test("captain, organizer and viewer go through a whole match together", async ({
   await seal(captain, "We win");
   await seal(rival, "We win");
 
-  // Before half time the organizer's pages and answers give nothing away.
-  const laptop = await open("/console/1", organizer, "laptop");
+  // Before half time the admin's pages and answers give nothing away.
+  const laptop = await open("/console/1", admin, "laptop");
   const state = await laptop.request.get("/console/state?match=1");
   expect(await state.json()).toMatchObject({ data: { openedGambles: [] } });
 
@@ -86,19 +86,19 @@ test("captain, organizer and viewer go through a whole match together", async ({
 
 test("the last whistle of the final crowns the champion everywhere", async ({ browser, baseURL }) => {
   await resetDb();
-  const organizer = await createUser("organizer");
+  const admin = await createUser("admin");
   await createSquads();
-  for (let id = 1; id <= 9; id++) await playMatch(id, "finished", organizer, { home: 10 - id });
-  await sql("select public.confirm_bracket($1::smallint[], $2)", [[4, 1, 6, 2], organizer.id]); // any order will do here
-  for (const id of [10, 11, 12]) await playMatch(id, "finished", organizer, { home: 1 });
-  await playMatch(13, "second_half", organizer, { home: 2 });
+  for (let id = 1; id <= 9; id++) await playMatch(id, "finished", admin, { home: 10 - id });
+  await sql("select public.confirm_bracket($1::smallint[], $2)", [[4, 1, 6, 2], admin.id]); // any order will do here
+  for (const id of [10, 11, 12]) await playMatch(id, "finished", admin, { home: 1 });
+  await playMatch(13, "second_half", admin, { home: 2 });
 
   const context = await browser.newContext(devices["Pixel 7"]);
   await seenIntro(context);
   const viewer = await context.newPage();
   await viewer.goto(new URL("/", baseURL).href, FIRST_VISIT);
   await expect(viewer.getByText("Inter Mommy 2").first()).toBeAttached(FIRST_VISIT);
-  await sql("select public.end_second_half(13::smallint, (select version from public.matches where id = 13), $1)", [organizer.id]);
+  await sql("select public.end_second_half(13::smallint, (select version from public.matches where id = 13), $1)", [admin.id]);
   await expect(viewer.getByText(/champions/i).first()).toBeVisible(SOON);
   await expect(viewer.getByRole("heading", { level: 1, name: "Inter Mommy", exact: true })).toBeVisible();
   await shot(viewer, "champion");

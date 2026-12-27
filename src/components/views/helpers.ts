@@ -53,7 +53,7 @@ export interface KnockoutSlot {
 }
 
 /**
- * Qualifier 1, Eliminator, Qualifier 2, Final. A team appears once the organizers have confirmed it,
+ * Qualifier 1, Eliminator, Qualifier 2, Final. A team appears once an admin has confirmed it,
  * or once the match that decides it is finished; never as a guess from an unfinished table.
  */
 export function knockoutSlots(matches: Match[], scores: LiveSnapshot["scores"]): KnockoutSlot[] {

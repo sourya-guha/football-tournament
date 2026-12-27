@@ -38,7 +38,7 @@ describe("chooseHomeState", () => {
   });
 
   it("treats a shootout as live", () => {
-    expect(stateAt("16:57")).toMatchObject({ kind: "live", match: { id: 11, status: "penalties" } });
+    expect(stateAt("17:25")).toMatchObject({ kind: "live", match: { id: 11, status: "penalties" } });
   });
 
   it("shows the last result and the next match in between", () => {
@@ -48,11 +48,11 @@ describe("chooseHomeState", () => {
   it("names lunch and the break, but not the short gap before Qualifier 2", () => {
     expect(stateAt("13:40")).toMatchObject({ kind: "break", label: "Lunch", last: { id: 7 }, next: { id: 8 } });
     expect(stateAt("15:36")).toMatchObject({ kind: "break", label: "Break", next: { id: 10 } });
-    expect(stateAt("17:04")).toMatchObject({ kind: "between", last: { id: 11 }, next: { id: 12 } });
+    expect(stateAt("17:31")).toMatchObject({ kind: "between", last: { id: 11 }, next: { id: 12 } });
   });
 
   it("ends with the champion, including one decided on penalties", () => {
-    expect(stateAt("18:40")).toMatchObject({ kind: "finished", final: { id: 13 }, championId: 4 });
+    expect(stateAt("19:30")).toMatchObject({ kind: "finished", final: { id: 13 }, championId: 4 });
   });
 
   it("copes with no fixtures", () => {
@@ -62,7 +62,7 @@ describe("chooseHomeState", () => {
 });
 
 describe("helpers", () => {
-  const { snapshot } = tournamentAt("18:40");
+  const { snapshot } = tournamentAt("19:30");
   const match = (id: number) => snapshot.matches.find((m) => m.id === id)!;
 
   it("decides winners by goals, walkover and shootout", () => {
@@ -73,7 +73,7 @@ describe("helpers", () => {
     expect(outcomeFor(6, match(11), snapshot.scores[11])).toBe("L");
   });
 
-  it("fills later knockout places from results before the organizers confirm them", () => {
+  it("fills later knockout places from results before the admins confirm them", () => {
     const open = snapshot.matches.map((m) => (m.id >= 12 ? { ...m, status: "scheduled" as const, homeTeamId: null, awayTeamId: null } : m));
     const [, , q2, final] = knockoutSlots(open, snapshot.scores);
     expect(q2).toMatchObject({ homeTeamId: 2, awayTeamId: 5 });
@@ -138,7 +138,7 @@ describe("LiveView", () => {
   });
 
   it("names the champion", () => {
-    render(<LiveView snapshot={tournamentAt("18:40").snapshot} />);
+    render(<LiveView snapshot={tournamentAt("19:30").snapshot} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Inter Mommy");
   });
 });
@@ -181,7 +181,7 @@ describe("the other views", () => {
   });
 
   it("marks each knockout place for the qualification animation", () => {
-    const { container } = render(<BracketView {...tournamentAt("17:04").snapshot} />);
+    const { container } = render(<BracketView {...tournamentAt("17:31").snapshot} />);
     expect(container.querySelector("[data-bracket-place='13-home']")?.textContent).toBe("Inter Mommy");
     expect(container.querySelector("[data-bracket-place='13-away']")?.textContent).toBe("Winner of Qualifier 2");
   });
@@ -193,7 +193,7 @@ describe("the other views", () => {
   });
 
   it("lists a shootout kick by kick", () => {
-    render(matchView("18:40", 13));
+    render(matchView("19:30", 13));
     expect(screen.getAllByRole("img", { name: "Tanmoy missed" })).toHaveLength(1);
     expect(screen.getAllByRole("img", { name: / (scored|missed)$/ })).toHaveLength(10);
   });

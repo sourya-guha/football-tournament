@@ -30,7 +30,7 @@ export function LineupEditor({ view, team }: { view: MatchView; team: Team }) {
   const matchId = view.match.id;
   const squad = squadOf(view, team.id);
   const entries = entriesOf(view, team.id);
-  /** What the organizer sees until the server has the same. */
+  /** What the admin sees until the server has the same. */
   const [draft, setDraft] = useState<Places | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const latest = useRef<Places | null>(null);

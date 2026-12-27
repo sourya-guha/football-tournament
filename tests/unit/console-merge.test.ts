@@ -65,7 +65,7 @@ describe("applyQueue", () => {
     expect(applyQueue({ match: knockout, events: [event("a", "goal")] }, [end]).match.status).toBe("finished");
   });
 
-  it("does not apply a clock change the server would refuse, unless the organizer retried it", () => {
+  it("does not apply a clock change the server would refuse, unless the admin retried it", () => {
     const end = item("end_first_half", { expectedVersion: 1, occurredAt: iso(14) });
     const server = { match: match({ version: 3 }), events: [] };
     expect(applyQueue(server, [end]).match).toBe(server.match);

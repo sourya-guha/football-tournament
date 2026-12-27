@@ -7,7 +7,7 @@ import { TopNav } from "./nav-links";
 
 export type Account = { name: string; role: Role };
 
-const ROLES: Record<Role, string> = { viewer: "Viewer", captain: "Captain", organizer: "Organizer", admin: "Admin" };
+const ROLES: Record<Role, string> = { viewer: "Viewer", captain: "Captain", admin: "Admin" };
 
 export function SiteHeader({ account }: { account?: Account | null }) {
   return (

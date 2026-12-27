@@ -1,6 +1,6 @@
 /** Shared domain types. Rows are snake_case in Postgres; `src/lib/server/data.ts` maps them to these. */
 
-export type Role = "viewer" | "captain" | "organizer" | "admin";
+export type Role = "viewer" | "captain" | "admin";
 export type Stage = "group" | "q1" | "eliminator" | "q2" | "final";
 export type MatchStatus = "scheduled" | "first_half" | "half_time" | "second_half" | "penalties" | "finished";
 export type Position = "GK" | "DEF" | "MID" | "FWD";
@@ -23,6 +23,8 @@ export interface Team {
   group: "A" | "B";
   captainName: string;
   colour: string | null;
+  /** An admin can take the team's poster off the site. */
+  posterHidden: boolean;
 }
 
 export interface Player {
@@ -152,6 +154,32 @@ export interface LiveSnapshot {
   openedGambles: OpenedGamble[];
   /** One for every team. */
   gambles: GambleState[];
+}
+
+export type AwardKind = "winner" | "runner-up" | "mvp" | "golden-boot" | "golden-glove" | "playmaker" | "defender" | "motm";
+
+/** One given award. Man of the Match has one for each match. Winner and Runner-up go to teams, the rest to players. */
+export interface Award {
+  id: string;
+  kind: AwardKind;
+  matchId: number | null;
+  teamId: number | null;
+  playerId: string | null;
+  note: string | null;
+  /** Null while only admins may know. Never send such an award to anyone else. */
+  announcedAt: string | null;
+}
+
+export interface GalleryPhoto {
+  id: string;
+  /** About 40 KB, for the grid. */
+  smallUrl: string;
+  /** About 250 KB, loaded only when opened. */
+  largeUrl: string;
+  /** Of the large copy. */
+  width: number;
+  height: number;
+  caption: string;
 }
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };

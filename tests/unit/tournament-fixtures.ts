@@ -2,7 +2,7 @@ import type { EventType, Match, MatchEvent, Team } from "@/lib/types";
 
 /** 1 NP Oh Yeah, 2 Khela Hobe, 3 Revengers, 4 Inter Mommy, 5 Gooners, 6 Comeback 11. */
 export const teams: Team[] = [1, 2, 3, 4, 5, 6].map((id) => ({
-  id, name: `Team ${id}`, shortName: `T${id}`, group: id <= 3 ? "A" : "B", captainName: "", colour: null,
+  id, name: `Team ${id}`, shortName: `T${id}`, group: id <= 3 ? "A" : "B", captainName: "", colour: null, posterHidden: false,
 }));
 
 /** An instant on match day, in IST. */
@@ -26,10 +26,10 @@ export function dayPlan(): Match[] {
     row(1, "09:30", 4, 5), row(2, "10:05", 2, 3), row(3, "10:40", 4, 6), row(4, "11:15", 1, 3),
     row(5, "11:50", 6, 5), row(6, "12:25", 1, 4), row(7, "13:00", 2, 5),
     row(8, "14:20", 3, 6, { breakBeforeMin: 45, breakLabel: "Lunch" }), row(9, "14:55", 1, 2),
-    row(10, "15:50", null, null, { stage: "q1", breakBeforeMin: 20, breakLabel: "Break" }),
-    row(11, "16:25", null, null, { stage: "eliminator" }),
-    row(12, "17:10", null, null, { stage: "q2", breakBeforeMin: 10 }),
-    row(13, "17:55", null, null, { stage: "final", breakBeforeMin: 10 }),
+    row(10, "15:50", null, null, { stage: "q1", halfLengthS: 1200, breakBeforeMin: 20, breakLabel: "Break" }),
+    row(11, "16:39", null, null, { stage: "eliminator", halfLengthS: 1200 }),
+    row(12, "17:38", null, null, { stage: "q2", halfLengthS: 1200, breakBeforeMin: 10 }),
+    row(13, "18:37", null, null, { stage: "final", halfLengthS: 1200, breakBeforeMin: 10 }),
   ];
 }
 

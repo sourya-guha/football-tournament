@@ -2,7 +2,7 @@ import type { Match, ScheduleEntry } from "../types";
 
 const MINUTE = 60_000;
 
-/** A 13-minute-half match fills a 35-minute slot: 13 + 2 + 13 play, 2 stoppage, 5 changeover. */
+/** A 13-minute-half match fills a 35-minute slot: 13 + 2 + 13 play, 2 stoppage, 5 changeover. With 20-minute halves it is 49. */
 export const HALF_TIME_MIN = 2;
 export const STOPPAGE_ALLOWANCE_MIN = 2;
 export const CHANGEOVER_MIN = 5;

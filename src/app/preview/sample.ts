@@ -2,17 +2,16 @@ import type { EventType, Match, OpenedGamble, StandingRow, Team } from "@/lib/ty
 import type { RailEvent } from "@/components/rail";
 
 const team = (id: number, name: string, shortName: string, group: "A" | "B", captainName: string, colour: string | null = null): Team => ({
-  id, name, shortName, group, captainName, colour,
+  id, name, shortName, group, captainName, colour, posterHidden: false,
 });
 
-// Colours are examples; the real bibs are not known yet.
 export const teams = [
-  team(1, "NP Oh Yeah FC", "NP Oh Yeah", "A", "Debu"),
-  team(2, "Khela Hobe Syndicate", "Khela Hobe", "A", "Hridish"),
-  team(3, "Revengers FC", "Revengers", "A", "Tridip", "#2F6FB5"),
-  team(4, "Inter Mommy", "Inter Mommy", "B", "Dipto", "#2E8B57"),
-  team(5, "Gooners FC", "Gooners", "B", "Mehraj", "#D6452B"),
-  team(6, "Comeback 11", "Comeback 11", "B", "Soham"),
+  team(1, "NP Oh Yeah FC", "NP Oh Yeah", "A", "Debu", "#15171C"),
+  team(2, "Khela Hobe Syndicate", "Khela Hobe", "A", "Hridish", "#D81F2A"),
+  team(3, "Revengers FC", "Revengers", "A", "Tridip", "#FFD21F"),
+  team(4, "Inter Mommy", "Inter Mommy", "B", "Dipto", "#FFFFFF"),
+  team(5, "Gooners FC", "Gooners", "B", "Mehraj", "#1F3FB8"),
+  team(6, "Comeback 11", "Comeback 11", "B", "Soham", "#5BC4F5"),
 ] as const satisfies Team[];
 
 const start = Date.parse("2027-01-01T04:00:00Z");

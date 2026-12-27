@@ -32,6 +32,7 @@ const iso = (v: string | null) => (v === null ? null : new Date(v).toISOString()
 
 export const toTeam = (r: any): Team => ({
   id: r.id, name: r.name, shortName: r.short_name, group: r.group_name, captainName: r.captain_name, colour: r.colour,
+  posterHidden: r.poster_hidden,
 });
 
 export const toPlayer = (r: any): Player => ({

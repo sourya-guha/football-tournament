@@ -65,11 +65,12 @@ const GAMBLES: GambleRecord[] = [
 /** Declared a walkover, so nothing was played. */
 const WALKOVER = 4;
 
+const LONG = { halfLengthS: 1200 };
 const PLAN: [time: string, home: number | null, away: number | null, patch?: Partial<Match>][] = [
   ["09:30", 4, 5], ["10:05", 2, 3], ["10:40", 4, 6], ["11:15", 1, 3], ["11:50", 6, 5], ["12:25", 1, 4], ["13:00", 2, 5],
   ["14:20", 3, 6, { breakBeforeMin: 45, breakLabel: "Lunch" }], ["14:55", 1, 2],
-  ["15:50", null, null, { stage: "q1", breakBeforeMin: 20, breakLabel: "Break" }], ["16:25", null, null, { stage: "eliminator" }],
-  ["17:10", null, null, { stage: "q2", breakBeforeMin: 10 }], ["17:55", null, null, { stage: "final", breakBeforeMin: 10 }],
+  ["15:50", null, null, { stage: "q1", ...LONG, breakBeforeMin: 20, breakLabel: "Break" }], ["16:39", null, null, { stage: "eliminator", ...LONG }],
+  ["17:38", null, null, { stage: "q2", ...LONG, breakBeforeMin: 10 }], ["18:37", null, null, { stage: "final", ...LONG, breakBeforeMin: 10 }],
 ];
 
 function eventsOf(m: Match): MatchEvent[] {
@@ -86,10 +87,11 @@ function eventsOf(m: Match): MatchEvent[] {
       half, clockMs, occurredAt: new Date(kickoff(half) + clockMs).toISOString(), voided: false,
     };
   });
+  const afterFullTime = m.halfLengthS * 1000 + MIN;
   const kicks = (SHOOTOUTS[m.id] ?? "").split(" ").filter(Boolean).map((k, i): MatchEvent => ({
     id: `m${m.id}-kick-${i}`, matchId: m.id, teamId: Number(k[0]), type: k[1] === "+" ? "shootout_scored" : "shootout_missed",
-    playerId: id(Number(k[0]), k.slice(2)), relatedPlayerId: null, half: 2, clockMs: 14 * MIN + i * 30_000,
-    occurredAt: new Date(kickoff(2) + 14 * MIN + i * 30_000).toISOString(), voided: false,
+    playerId: id(Number(k[0]), k.slice(2)), relatedPlayerId: null, half: 2, clockMs: afterFullTime + i * 30_000,
+    occurredAt: new Date(kickoff(2) + afterFullTime + i * 30_000).toISOString(), voided: false,
   }));
   return [...list, ...kicks];
 }
@@ -111,17 +113,18 @@ export function tournamentAt(now: string, { late = 0, day }: { late?: number; da
     const plannedAt = new Date(ist(time)).toISOString();
     const start = ist(time) + (id > 1 ? late : 0) * MIN;
     const known = KNOCKOUTS[id];
-    // Organizers confirm the top four at 15:35; later places follow from results.
-    const named = known && past(id === 12 ? ist("17:02") : id === 13 ? ist("17:47") : ist("15:35"));
+    // Admins confirm the top four at 15:35; later places follow from results.
+    const named = known && past(id === 12 ? ist("17:30") : id === 13 ? ist("18:23") : ist("15:35"));
     const base = makeMatch({ id, plannedAt, homeTeamId: named ? known[0] : home, awayTeamId: named ? known[1] : away, ...patch });
     if (id === WALKOVER) return past(start) ? { ...base, status: "finished", walkoverWinnerId: 3, finishedAt: iso(start) } : base;
-    const [h1End, h2Start] = [start + 14 * MIN, start + 16 * MIN];
-    const h2End = h2Start + 14 * MIN;
+    const half = base.halfLengthS * 1000;
+    const [h1End, h2Start] = [start + half + MIN, start + half + 3 * MIN];
+    const h2End = h2Start + half + MIN;
     const end = h2End + (SHOOTOUTS[id] ? 6 : 0) * MIN;
     const status = past(end) ? "finished" : past(h2End) ? "penalties" : past(h2Start) ? "second_half" : past(h1End) ? "half_time" : past(start) ? "first_half" : "scheduled";
     return {
       ...base, status, h1StartedAt: iso(start), h1EndedAt: iso(h1End), h2StartedAt: iso(h2Start), h2EndedAt: iso(h2End), finishedAt: iso(end),
-      h1StoppageS: past(start + 12 * MIN) ? 60 : 0, h2StoppageS: past(h2Start + 12 * MIN) ? 60 : 0,
+      h1StoppageS: past(start + half - MIN) ? 60 : 0, h2StoppageS: past(h2Start + half - MIN) ? 60 : 0,
     };
   });
 

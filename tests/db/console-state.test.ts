@@ -4,42 +4,42 @@ import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, placeGamble, playMatch } from "../helpers/factories";
 
-let organizer: AppUser;
+let admin: AppUser;
 beforeEach(async () => {
   await resetDb();
-  organizer = await createUser("organizer");
+  admin = await createUser("admin");
   await createSquads();
 });
 
 it("says that a gamble is on the match only from half time, and never sends the sealed parts", async () => {
   const sealed = await placeGamble(1, 4, "win");
   const seen = async () => {
-    const state = await loadConsoleState(organizer, 1);
+    const state = await loadConsoleState(admin, 1);
     for (const part of Object.values(sealed)) expect(JSON.stringify(state)).not.toContain(part);
     return [state.sealedTeamIds, state.openedGambles.map((g) => g.teamId)];
   };
   expect(await seen()).toEqual([null, []]);
-  await playMatch(1, "first_half", organizer);
+  await playMatch(1, "first_half", admin);
   expect(await seen()).toEqual([null, []]);
-  await sql("select public.end_first_half(1::smallint, 1, $1)", [organizer.id]);
+  await sql("select public.end_first_half(1::smallint, 1, $1)", [admin.id]);
   expect(await seen()).toEqual([[4], []]);
-  await sql("select public.start_second_half(1::smallint, 2, $1)", [organizer.id]);
+  await sql("select public.start_second_half(1::smallint, 2, $1)", [admin.id]);
   expect(await seen()).toEqual([null, [4]]);
 });
 
 it("offers each team's last line-up and names the live match", async () => {
-  await playMatch(1, "finished", organizer);
-  await playMatch(2, "first_half", organizer);
-  const state = await loadConsoleState(organizer, 3); // Inter Mommy (4) v Comeback 11 (6)
+  await playMatch(1, "finished", admin);
+  await playMatch(2, "first_half", admin);
+  const state = await loadConsoleState(admin, 3); // Inter Mommy (4) v Comeback 11 (6)
   expect(state.teams.map((t) => t.id)).toEqual([4, 6]);
   expect(state.lineups).toEqual([]);
   expect(new Set(state.previousLineups.map((l) => `${l.matchId}:${l.teamId}`))).toEqual(new Set(["1:4"]));
   expect(state.previousLineups.filter((l) => l.isStarter)).toHaveLength(6);
   expect(state).toMatchObject({ otherLiveMatchId: 2, nextMatchId: 4 });
-  expect((await loadConsoleState(organizer, 10)).teams).toEqual([]);
+  expect((await loadConsoleState(admin, 10)).teams).toEqual([]);
 });
 
-it("is for organizers", async () => {
+it("is for admins", async () => {
   for (const user of [null, await createUser("viewer"), await createUser("captain", 4)]) {
     await expect(loadConsoleState(user, 1)).rejects.toThrow(/not_signed_in|not_allowed/);
     await expect(loadListState(user)).rejects.toThrow(/not_signed_in|not_allowed/);

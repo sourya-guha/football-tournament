@@ -44,7 +44,7 @@ const MESSAGES = {
   not_group_match: "Gambles are only for group matches.",
   gamble_not_found: "There is no gamble to open for this match.",
   // Squads and accounts
-  squad_locked: "Squads locked when the first match kicked off. Ask an organizer to make changes.",
+  squad_locked: "Squads locked when the first match kicked off. Ask an admin to make changes.",
   player_not_found: "That player doesn't exist.",
   jersey_taken: "Another player in this team already wears that number.",
   photo_type: "Use a JPEG, PNG or WebP photo.",

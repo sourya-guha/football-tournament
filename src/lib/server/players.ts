@@ -22,10 +22,10 @@ const playerInput = z.object({
 });
 const idInput = z.object({ playerId: uuid });
 
-/** Captains: own team only, until the first kickoff of the day. Organizers: any time. */
+/** Captains: own team only, until the first kickoff of the day. Admins: any time. */
 export const savePlayer = (user: User, input: z.input<typeof playerInput>): Promise<ServerResult<Player>> =>
   attempt(async () => {
-    assertRole(user, "captain", "organizer");
+    assertRole(user, "captain", "admin");
     const i = playerInput.parse(input);
     return toPlayer(await rpc("save_player", {
       p_player: i.id ?? null, p_team: i.teamId, p_name: i.name, p_jersey_no: i.jerseyNo,
@@ -36,7 +36,7 @@ export const savePlayer = (user: User, input: z.input<typeof playerInput>): Prom
 /** Hides the player from the squad but keeps their goals and cards. */
 export const removePlayer = (user: User, input: z.input<typeof idInput>): Promise<ServerResult> =>
   attempt(async () => {
-    assertRole(user, "captain", "organizer");
+    assertRole(user, "captain", "admin");
     await rpc("remove_player", { p_player: idInput.parse(input).playerId, p_actor: user.id });
     return undefined;
   });
@@ -68,7 +68,7 @@ async function deleteFile(path: string | null) {
 
 export const uploadPlayerPhoto = (user: User, input: { playerId: string; file: Blob }): Promise<ServerResult<Player>> =>
   attempt(async () => {
-    assertRole(user, "captain", "organizer");
+    assertRole(user, "captain", "admin");
     const { playerId } = idInput.parse(input);
     if (!(input.file instanceof Blob)) throw new AppError("photo_type");
     if (input.file.size > MAX_BYTES) throw new AppError("photo_size");
@@ -92,7 +92,7 @@ export const uploadPlayerPhoto = (user: User, input: { playerId: string; file: B
 
 export const removePlayerPhoto = (user: User, input: z.input<typeof idInput>): Promise<ServerResult<Player>> =>
   attempt(async () => {
-    assertRole(user, "captain", "organizer");
+    assertRole(user, "captain", "admin");
     const { playerId } = idInput.parse(input);
     const before = await findPlayer(user, playerId);
     const row = await rpc("set_player_photo", { p_player: playerId, p_photo_path: null, p_actor: user.id });

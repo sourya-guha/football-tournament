@@ -1,11 +1,11 @@
 import { MatchList } from "@/components/console/match-list";
 import { BottomNav, SiteHeader } from "@/components/shell";
-import { checkOrganizer } from "./guard";
+import { checkAdmin } from "./guard";
 import { loadListState } from "./load";
 import { NotAllowed } from "./not-allowed";
 
 export default async function ConsolePage() {
-  const visitor = await checkOrganizer("/console");
+  const visitor = await checkAdmin("/console");
   if (visitor.status === "not_allowed") return <NotAllowed />;
   const user = visitor.status === "ok" ? visitor.user : null;
   const initial = user && (await loadListState(user).catch(() => null));

@@ -27,7 +27,7 @@ const asMatch = (r: ServerResult<Match>): SyncResult => (r.ok ? { ok: true, data
  */
 export async function POST(request: NextRequest) {
   const result = await attempt(async (): Promise<SyncResult> => {
-    const user = await requireRole("organizer");
+    const user = await requireRole("admin");
     // A page on another site cannot send this type without asking first.
     if (!request.headers.get("content-type")?.startsWith("application/json")) throw new AppError("invalid_input");
     const item = itemInput.parse(await request.json());

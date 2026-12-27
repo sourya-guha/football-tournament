@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Grenze, Sofia_Sans, Sofia_Sans_Condensed } from "next/font/google";
+import { Grenze, Saira_Condensed, Sofia_Sans, Sofia_Sans_Condensed } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const grenze = Grenze({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-grenze", display: "swap" });
+const saira = Saira_Condensed({ subsets: ["latin"], weight: ["600", "800", "900"], variable: "--font-saira", display: "swap" });
 const sofiaSans = Sofia_Sans({ subsets: ["latin"], variable: "--font-sofia-sans", display: "swap" });
 const sofiaCondensed = Sofia_Sans_Condensed({ subsets: ["latin"], variable: "--font-sofia-condensed", display: "swap" });
 
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${grenze.variable} ${sofiaSans.variable} ${sofiaCondensed.variable}`}>
+    <html lang="en" className={`${grenze.variable} ${saira.variable} ${sofiaSans.variable} ${sofiaCondensed.variable}`}>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

@@ -10,17 +10,17 @@ import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, playGroupStage, playMatch } from "../helpers/factories";
 
-let organizer: AppUser, admin: AppUser, captain: AppUser;
+let admin: AppUser, captain: AppUser;
 beforeAll(async () => {
   await resetDb();
-  [organizer, admin, captain] = await Promise.all([createUser("organizer"), createUser("admin"), createUser("captain", 4)]);
+  [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
   await createSquads();
 });
 
 it("backs up and restores everything, including a sealed gamble", async () => {
   await saveGamble(captain, { matchId: 6, pick: "win" });
-  await playMatch(1, "half_time", organizer, { home: 2, away: 1 });
-  expect(await makeBackup(organizer)).toMatchObject({ ok: false, code: "not_allowed" });
+  await playMatch(1, "half_time", admin, { home: 2, away: 1 });
+  expect(await makeBackup(captain)).toMatchObject({ ok: false, code: "not_allowed" });
   const made = await makeBackup(admin);
   if (!made.ok) throw new Error(made.error);
   const strip = async () => JSON.stringify({ ...(await loadTournament()), tosses: [] });
@@ -40,33 +40,33 @@ it("backs up and restores everything, including a sealed gamble", async () => {
 
 it("needs finished groups and coin tosses, then takes the top four from the table", async () => {
   await resetDb();
-  [organizer, admin] = await Promise.all([createUser("organizer"), createUser("admin")]);
+  [admin, admin] = await Promise.all([createUser("admin"), createUser("admin")]);
   await createSquads();
-  expect(await confirmTopFour(organizer)).toMatchObject({ code: "group_stage_unfinished" });
+  expect(await confirmTopFour(admin)).toMatchObject({ code: "group_stage_unfinished" });
   // All nine drawn 0-0: every team is level on everything.
-  await playGroupStage(organizer, Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { home: 0, away: 0 }])));
+  await playGroupStage(admin, Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { home: 0, away: 0 }])));
   expect(knockoutState(await loadTournament())).toMatchObject({ groupMatchesLeft: 0, topFour: null, bracket: "waiting" });
-  expect(await confirmTopFour(organizer)).toMatchObject({ code: "toss_needed" });
-  expect(await settleTie(organizer, { winningOrder: [1, 2] })).toMatchObject({ code: "no_such_tie" });
+  expect(await confirmTopFour(admin)).toMatchObject({ code: "toss_needed" });
+  expect(await settleTie(admin, { winningOrder: [1, 2] })).toMatchObject({ code: "no_such_tie" });
   expect(await settleTie(captain, { winningOrder: [6, 5, 4, 3, 2, 1] })).toMatchObject({ code: "not_allowed" });
-  expect(await settleTie(organizer, { winningOrder: [6, 5, 4, 3, 2, 1] })).toMatchObject({ ok: true });
+  expect(await settleTie(admin, { winningOrder: [6, 5, 4, 3, 2, 1] })).toMatchObject({ ok: true });
 
   expect(knockoutState(await loadTournament())).toMatchObject({ topFour: [6, 5, 4, 3], bracket: "ready", ties: [] });
-  expect(await confirmTopFour(organizer)).toMatchObject({ ok: true });
+  expect(await confirmTopFour(admin)).toMatchObject({ ok: true });
   expect(knockoutState(await loadTournament()).bracket).toBe("confirmed");
 });
 
 it("plays the knockouts through to a champion, with penalties", async () => {
-  await playMatch(10, "finished", organizer, { home: 1 }); // 6 beats 5
-  await playMatch(11, "finished", organizer, { away: 2 }); // 3 beats 4
-  await playMatch(12, "finished", organizer, { home: 1, away: 1, shootoutHome: 2, shootoutAway: 3 }); // 3 beats 5
-  await playMatch(13, "finished", organizer, { home: 0, away: 1 });
+  await playMatch(10, "finished", admin, { home: 1 }); // 6 beats 5
+  await playMatch(11, "finished", admin, { away: 2 }); // 3 beats 4
+  await playMatch(12, "finished", admin, { home: 1, away: 1, shootoutHome: 2, shootoutAway: 3 }); // 3 beats 5
+  await playMatch(13, "finished", admin, { home: 0, away: 1 });
   const data = await loadTournament();
   expect(data.matches.slice(9).map((m) => [m.homeTeamId, m.awayTeamId])).toEqual([[6, 5], [4, 3], [5, 3], [6, 3]]);
   expect(currentBracket(data).championId).toBe(3);
   expect(knockoutState(data).bracket).toBe("started");
 
-  const file = await makeScoresFile(organizer);
+  const file = await makeScoresFile(admin);
   expect(file.ok && file.data).toContain('"Revengers FC"');
   expect(await makeScoresFile(captain)).toMatchObject({ code: "not_allowed" });
 });

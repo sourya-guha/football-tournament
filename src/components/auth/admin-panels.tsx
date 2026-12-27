@@ -6,7 +6,7 @@ import { Button, EmptyState, Field, Input, Select, TeamShirt, useToast } from "@
 import type { Role, Team } from "@/lib/types";
 
 export interface Person { id: string; email: string; displayName: string; role: Role; teamId: number | null }
-const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", captain: "Captain", organizer: "Organizer", admin: "Admin" };
+const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", captain: "Captain", admin: "Admin" };
 
 function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
   const toast = useToast();

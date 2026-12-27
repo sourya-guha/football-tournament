@@ -20,6 +20,23 @@
   --color-card-yellow: #f4cf3a;
   --color-card-red: #e2353a;
 
+  /* The new look, DESIGN.md Part A. The names above go as each page changes over. */
+  --color-navy: #06163a;
+  --color-navy-2: #0d2659;
+  --color-royal: #1657e0;
+  --color-sky: #4cc3ff;
+  --color-white: #ffffff;
+  --color-pale: #eef5ff;
+  --color-line: #cfdcf2;
+  --color-ink: #06163a;
+  --color-muted: #4a5d85;
+  --color-on-navy: #c3d4f5;
+  --color-lime: #c6ff3d;
+  --color-trophy: #f5b82e;
+  --color-trophy-ink: #7a5200;
+  --color-win-deep: #0a7a43;
+  --color-loss-deep: #c4202b;
+
   --text-*: initial;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
@@ -39,6 +56,7 @@
 
   --font-*: initial;
   --font-display: var(--font-grenze), Georgia, serif;
+  --font-headline: var(--font-saira), "Arial Narrow", sans-serif;
   --font-sans: var(--font-sofia-sans), system-ui, sans-serif;
   --font-condensed: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
 

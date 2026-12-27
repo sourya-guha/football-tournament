@@ -14,11 +14,11 @@ const get = (id: string) => GET(new Request(`http://localhost/api/match/${id}`),
 const fresh = async (id: number) => buildMatchDetail(await loadTournament(), id, Date.now())!;
 
 describe("GET /api/match/[id]", () => {
-  let organizer: AppUser, captain: AppUser, squads: Squads;
+  let admin: AppUser, captain: AppUser, squads: Squads;
 
   beforeAll(async () => {
     await resetDb();
-    [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
+    [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
     squads = await createSquads([3, 4, 5]);
   });
 
@@ -29,11 +29,11 @@ describe("GET /api/match/[id]", () => {
     const [sealed] = await sql<{ ciphertext: string; salt: string }>("select ciphertext, salt from public.gambles");
     expect(strip(await fresh(1))).toBe(before);
 
-    await playMatch(1, "half_time", organizer, { home: 2, away: 1 });
+    await playMatch(1, "half_time", admin, { home: 2, away: 1 });
     const res = await get("1");
     expect(res.status).toBe(200);
     const text = await res.text();
-    for (const secret of [sealed!.ciphertext, sealed!.salt, captain.email, captain.id, organizer.email, organizer.id]) {
+    for (const secret of [sealed!.ciphertext, sealed!.salt, captain.email, captain.id, admin.email, admin.id]) {
       expect(text).not.toContain(secret);
     }
     expect(text).not.toMatch(/gambl|pick|created_?by|locked|email|user_?id/i);
@@ -51,7 +51,7 @@ describe("GET /api/match/[id]", () => {
 
   it("leaves out undone events and keeps the names of removed players who took part", async () => {
     const goal = (await fresh(1)).events[0]!;
-    expect((await voidEvent(organizer, { id: goal.id })).ok).toBe(true);
+    expect((await voidEvent(admin, { id: goal.id })).ok).toBe(true);
     const gone = squads[4].playerIds[7]!;
     await sql("update public.players set removed_at = now() where id = any($1)", [[gone, squads[3].playerIds[7]]]);
     const detail = await fresh(1);
@@ -71,7 +71,7 @@ describe("GET /api/match/[id]", () => {
   });
 
   it("counts later events", async () => {
-    await addEvents(1, 5, "corner", 2, organizer);
+    await addEvents(1, 5, "corner", 2, admin);
     expect((await fresh(1)).events.filter((e) => e.type === "corner")).toHaveLength(2);
   });
 });
