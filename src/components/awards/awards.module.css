@@ -1,0 +1,131 @@
+/* Ported from designs/site.css and designs/awards.html. Only transform and opacity move. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-navy);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("/scene/stadium.webp") 50% 34% / cover;
+  opacity: 0.62;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#06163a99, #06163a33 45%, var(--color-navy));
+}
+.beam {
+  position: absolute;
+  z-index: -1;
+  top: -6%;
+  left: -28%;
+  width: 80%;
+  height: 112%;
+  rotate: -20deg;
+  transform-origin: 50% 0;
+  opacity: 0.75;
+  background: conic-gradient(from 158deg at 50% 0, transparent, #bfe6ff8c 22deg, transparent 44deg);
+  mask: linear-gradient(#000, #0006 55%, transparent 95%);
+  animation: lamp 1s steps(1, end) both, flicker 9s 4s infinite;
+}
+/* Both sides repeat every 9s, 3.5s apart, so they never flicker together: fast flashes can harm people sensitive to them. */
+.right {
+  left: auto;
+  right: -28%;
+  rotate: 20deg;
+  animation: lamp 1s 0.22s steps(1, end) both, flicker 9s 7.5s infinite;
+}
+@keyframes flicker {
+  0%, 6.5%, 100% { opacity: 0.75; }
+  1.2% { opacity: 0.28; }
+  2.4% { opacity: 0.7; }
+  4% { opacity: 0.4; }
+}
+@keyframes lamp {
+  0% { opacity: 0; }
+  18% { opacity: 0.5; }
+  26% { opacity: 0.08; }
+  40%, 60%, 100% { opacity: 0.75; }
+  48% { opacity: 0.25; }
+}
+
+.card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card.cup img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(420px, 58vw, 640px);
+  margin-inline: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: 50% 0;
+  mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, #ffe9a8aa 50%, transparent 58%);
+  transform: translateX(-120%);
+}
+.words {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 48px 14px 14px;
+  background: linear-gradient(transparent, #06163af2 55%);
+}
+@media (hover: hover) {
+  .card:hover img { transform: scale(1.07); }
+  .card:hover::after { animation: shine 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@media (hover: none) {
+  .seen::after { animation: glint 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes shine { to { transform: translateX(120%); } }
+@keyframes glint { to { transform: translateX(120%); } }
+
+/* The announcement: shine crosses the trophy, then the name rises. 1.1s in all. */
+.card[data-fresh]::after { animation: announce 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-fresh] .name { animation: rise 0.6s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes announce { to { transform: translateX(120%); } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+
+/* The MVP leads on phones; five in a row from 760px. */
+.five { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 760px) {
+  .five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+}
+@media (max-width: 759px) {
+  .five > :first-child { grid-column: 1 / -1; }
+  .five > :first-child img { aspect-ratio: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam, .right, .card::after, [data-fresh] .name { animation: none !important; }
+  .card, .card img { transform: none !important; }
+}
