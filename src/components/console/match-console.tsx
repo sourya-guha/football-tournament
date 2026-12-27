@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { startMatchAction } from "@/app/console/actions";
+import { AwardButton } from "@/components/awards/award-button";
 import { Button, buttonClass, cx, EmptyState, HoldButton, matchLabel, Sheet } from "@/components/ui";
 import { matchOutcome } from "@/lib/tournament";
 import { EventLog } from "./event-log";
@@ -195,6 +196,7 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
 
 function Finished({ view, recorder }: { view: MatchView; recorder: Recorder }) {
   const { match, home, away, events, state } = view;
+  const { connected } = useConnection();
   const winnerId = matchOutcome(match, events);
   const winner = winnerId === null ? null : winnerId === home?.id ? home : away;
   return (
@@ -204,6 +206,10 @@ function Finished({ view, recorder }: { view: MatchView; recorder: Recorder }) {
         {match.walkoverWinnerId !== null && <p>Awarded as a walkover. Events recorded in this match do not count.</p>}
         <p className="text-dust">You can still correct, add or undo events. The table updates by itself. To restart the clock, use More.</p>
         {state.nextMatchId && <Link href={`/console/${state.nextMatchId}`} className={buttonClass("primary", "console")}>Go to the next match</Link>}
+        <AwardButton kind="motm" matchId={match.id} about={matchLabel(match)} disabled={!connected} className={buttonClass("quiet", "console")}>
+          Choose Man of the Match
+        </AwardButton>
+        <p className="text-sm text-dust">This can wait. You can also choose on the Awards page.</p>
       </section>
       <EventLog view={view} recorder={recorder} />
     </div>
