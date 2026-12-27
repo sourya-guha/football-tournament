@@ -1,0 +1,57 @@
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.half {
+  --slant: 22px;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 9.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow: clip;
+  padding: 0.75rem 1rem 0.5rem;
+  background: var(--team);
+  color: var(--team-ink);
+}
+/* The two overlap by less than the slant is wide, which leaves a thin line of the ground between them. */
+.home {
+  margin-right: -9px;
+  padding-right: 1.875rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.away {
+  margin-left: -9px;
+  padding-left: 1.875rem;
+  text-align: right;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+/* An edge, for a white shirt on a white page. */
+.pale {
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.mark {
+  position: absolute;
+  bottom: -22%;
+  width: min(46%, 250px);
+  opacity: 0.12;
+}
+.home .mark {
+  right: 9%;
+}
+.away .mark {
+  left: 9%;
+}
+
+/* Light that crosses the half after a goal. GoalMoment moves it. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 30%, #fff 50%, transparent 70%);
+  transform: translateX(-110%);
+}

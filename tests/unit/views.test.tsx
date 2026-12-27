@@ -137,6 +137,24 @@ describe("LiveView", () => {
     expect(screen.getByText("intro") && screen.getByText("reveal")).toBeTruthy();
   });
 
+  it("puts the table straight after the live score, and everything else below it", () => {
+    render(<LiveView snapshot={tournamentAt("09:39").snapshot} />);
+    const table = screen.getByRole("table", { name: "Points table" });
+    const before = (el: Element) => Boolean(el.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(screen.getByTestId("rail"))).toBe(true);
+    for (const below of [screen.getByRole("navigation", { name: "Match details" }), screen.getByRole("list", { name: "Scorers for Inter Mommy" }), screen.getByText("Next")]) {
+      expect(before(below)).toBe(false);
+    }
+  });
+
+  it("keeps the same table on the page when the whistle ends a match, so its rows can move", () => {
+    const { rerender } = render(<LiveView snapshot={tournamentAt("09:55").snapshot} />);
+    const table = screen.getByRole("table", { name: "Points table" });
+    rerender(<LiveView snapshot={tournamentAt("10:03").snapshot} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Full time");
+    expect(screen.getByRole("table", { name: "Points table" })).toBe(table);
+  });
+
   it("names the champion", () => {
     render(<LiveView snapshot={tournamentAt("19:30").snapshot} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Inter Mommy");

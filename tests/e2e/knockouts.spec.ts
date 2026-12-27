@@ -13,8 +13,9 @@ test("an admin settles a tie, confirms the top four and saves both files", async
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "Coin toss needed" })).toBeVisible({ timeout: 20_000 });
+  const toss = page.getByRole("region", { name: /^Coin toss/ });
   for (const name of ["Gooners FC", "Inter Mommy", "Comeback 11", "NP Oh Yeah FC", "Revengers FC"]) {
-    await page.getByRole("button", { name }).click();
+    await toss.getByRole("button", { name }).click();
   }
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/toss-${test.info().project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "Record this result" }).click();
