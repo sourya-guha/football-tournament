@@ -45,6 +45,7 @@ test("an admin makes someone a captain and sets a team colour", async ({ page })
   await logIn(page, admin.email);
   await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-${test.info().project.name}.png` });
+  await page.getByRole("tab", { name: "People" }).click();
   await page.getByLabel("Find a person").fill(person.email);
   const row = page.getByRole("listitem").filter({ hasText: "Test Captain" });
   await row.getByLabel("Role").selectOption("captain");

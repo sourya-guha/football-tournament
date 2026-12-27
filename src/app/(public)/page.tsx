@@ -14,6 +14,7 @@ export default async function HomePage() {
       <LiveProvider initial={snapshot}>
         <LiveHome championSquad={players.filter((p) => p.teamId === championId)} />
       </LiveProvider>
+      <p className="mt-16 text-sm text-dust">We count visits, without names, to see how many people are watching.</p>
     </PageShell>
   );
 }
