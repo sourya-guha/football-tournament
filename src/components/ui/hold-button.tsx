@@ -37,6 +37,8 @@ export function HoldButton({
 }: Props) {
   const [mode, setMode] = useState<"idle" | "holding" | "hint" | "confirm">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** When the press began, on the browser's own event clock. Null once it is confirmed or let go. */
+  const pressedAt = useRef<number | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
@@ -53,21 +55,30 @@ export function HoldButton({
 
   // Something else (another laptop, say) can block the button mid-hold.
   useEffect(() => {
-    if (blocked) clearTimeout(timer.current);
+    if (!blocked) return;
+    clearTimeout(timer.current);
+    pressedAt.current = null;
   }, [blocked]);
 
   function start(e: PointerEvent) {
     if (blocked || e.button !== 0 || !e.isPrimary) return;
     clearTimeout(timer.current);
+    pressedAt.current = e.timeStamp;
     setMode("holding");
-    timer.current = setTimeout(() => {
-      setMode("idle");
-      onConfirm();
-    }, holdMs);
+    timer.current = setTimeout(finish, holdMs);
   }
-  function release() {
-    if (mode !== "holding") return;
+  function finish() {
     clearTimeout(timer.current);
+    pressedAt.current = null;
+    setMode("idle");
+    onConfirm();
+  }
+  function release(e: PointerEvent) {
+    if (pressedAt.current === null) return;
+    // On a busy laptop the timer can run late, so a press that really lasted long enough still counts.
+    if (e.type === "pointerup" && e.timeStamp - pressedAt.current >= holdMs) return finish();
+    clearTimeout(timer.current);
+    pressedAt.current = null;
     setMode("hint");
   }
   function closeConfirm() {
