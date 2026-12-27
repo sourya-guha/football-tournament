@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Refreshes the login session on signed-in pages. Access checks happen in the pages and actions. */
+/**
+ * Refreshes the login session on every page that reads it, public ones included: a page cannot save a
+ * refreshed session itself, and losing one logs the person out. Access checks happen in the pages and actions.
+ */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   // Most viewers never log in, so skip the work for them.
@@ -22,4 +25,9 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/captain/:path*", "/console/:path*", "/admin/:path*", "/login", "/reset-password"] };
+export const config = {
+  matcher: [
+    "/captain/:path*", "/console/:path*", "/admin/:path*", "/login", "/reset-password",
+    "/", "/table", "/matches/:path*", "/teams/:path*", "/players/:path*", "/leaders",
+  ],
+};
