@@ -5,6 +5,10 @@ export type Score = LiveSnapshot["scores"][number];
 /** Matches, scores and expected times: the part of the snapshot that most views need. */
 export type DayData = Pick<LiveSnapshot, "teams" | "matches" | "scores" | "schedule">;
 
+/** The tabs a match link can open with `?tab=`. */
+export const MATCH_TABS = ["lineups", "stats", "players", "events"] as const;
+export type MatchTab = (typeof MATCH_TABS)[number];
+
 export const isLive = (m: Match) => m.status !== "scheduled" && m.status !== "finished";
 export const inOrder = (matches: Match[]) => [...matches].sort((a, b) => a.id - b.id);
 

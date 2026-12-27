@@ -123,7 +123,7 @@ export function ShootoutKicks({ home, away, events }: Sides & { events: RailEven
 /** Who scored for each side, with minutes, under the score. */
 export function Scorers({ match, home, away, events, className }: Sides & { match: Match; events: RailEvent[]; className?: string }) {
   const lines = (side: Team | null, other: Team | null) => {
-    const byPlayer = new Map<string, string[]>();
+    const byPlayer = new Map<string, { name: string; id: string | null; minutes: string[] }>();
     for (const e of [...events].sort((a, b) => a.half - b.half || a.clockMs - b.clockMs)) {
       if (e.voided) continue;
       const own = e.type === "own_goal";
@@ -131,11 +131,13 @@ export function Scorers({ match, home, away, events, className }: Sides & { matc
       if (e.teamId !== (own ? other?.id : side?.id)) continue;
       const name = e.playerName ?? (own ? "Own goal" : "Goal");
       const minute = eventMinute(e, match.halfLengthS) + (own && e.playerName ? " own goal" : e.type === "penalty_goal" ? " pen" : "");
-      byPlayer.set(name, [...(byPlayer.get(name) ?? []), minute]);
+      const key = e.playerId ?? name;
+      const line = byPlayer.get(key) ?? { name, id: e.playerName ? e.playerId : null, minutes: [] };
+      byPlayer.set(key, { ...line, minutes: [...line.minutes, minute] });
     }
-    return [...byPlayer].map(([name, minutes]) => (
-      <li key={name}>
-        {name} <span className="text-dust">{minutes.join(", ")}</span>
+    return [...byPlayer].map(([key, { name, id, minutes }]) => (
+      <li key={key}>
+        {id ? <Link href={`/players/${id}`} className="inline-block py-1 underline-offset-4 hover:underline">{name}</Link> : name} <span className="text-dust">{minutes.join(", ")}</span>
       </li>
     ));
   };
