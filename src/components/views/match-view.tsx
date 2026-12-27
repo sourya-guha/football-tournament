@@ -13,14 +13,11 @@ import { Icon } from "../ui/icons";
 import { StatBar } from "../ui/stat-bar";
 import { Tabs, type Tab } from "../ui/tabs";
 import { TeamName } from "../ui/team-name";
-import { isLive, plural, withNames } from "./helpers";
+import { isLive, plural, withNames, type MatchTab } from "./helpers";
 import { LineupPitch } from "./lineup-pitch";
 import { Scoreboard, Scorers, ShootoutKicks, type Sides } from "./scoreboard";
 import { StaleNotice } from "./time";
 import { useServerNow } from "./use-server-now";
-
-export const MATCH_TABS = ["lineups", "stats", "players", "events"] as const;
-export type MatchTab = (typeof MATCH_TABS)[number];
 
 type Props = Sides & {
   match: Match;

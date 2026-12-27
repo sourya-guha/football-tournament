@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   title: { default: name, template: `%s | ${name}` },
   description: "Live scores, table, fixtures and squads for the MB22 reunion football cup on 1 January 2027.",
   applicationName: name,
+  // Pages fill in their own title and description. The picture is opengraph-image.jpg.
+  openGraph: { type: "website", siteName: name, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   icons: { icon: "/brand/icon-192.png", apple: "/brand/icon-192.png" },
 };
 

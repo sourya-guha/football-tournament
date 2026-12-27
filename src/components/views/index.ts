@@ -1,7 +1,7 @@
 export { BracketView } from "./bracket-view";
 export { LeadersView } from "./leaders-view";
 export { LiveView, type LiveSlots } from "./live-view";
-export { MATCH_TABS, MatchView, type MatchTab } from "./match-view";
+export { MatchView } from "./match-view";
 export { MatchesView } from "./matches-view";
 export { PlayerView } from "./player-view";
 export { TableView } from "./table-view";
@@ -9,4 +9,4 @@ export { TeamView } from "./team-view";
 export { TeamsView } from "./teams-view";
 export { StaleNotice } from "./time";
 export { chooseHomeState, type HomeState } from "./home-state";
-export { expectedAt, sidesOf, withNames } from "./helpers";
+export { MATCH_TABS, expectedAt, sidesOf, withNames, type MatchTab } from "./helpers";

@@ -168,7 +168,7 @@ function Live({ state, snapshot, time, nowMs, goalMoment, gambleReveal }: StateP
 }
 
 /** Table and bracket under the headline. During the knockouts the bracket comes first. */
-function Below({ snapshot, knockout, aside, table = true }: { snapshot: LiveSnapshot; knockout: boolean; aside?: ReactNode; table?: boolean }) {
+function Below({ snapshot, knockout, aside }: { snapshot: LiveSnapshot; knockout: boolean; aside?: ReactNode }) {
   const bracket = (
     <section key="bracket">
       <h2 className="mb-3 font-display text-xl font-semibold">Knockouts</h2>
@@ -179,15 +179,16 @@ function Below({ snapshot, knockout, aside, table = true }: { snapshot: LiveSnap
     <div className="mt-10 flex flex-col gap-10 md:mt-16 md:gap-16">
       {aside}
       {knockout && bracket}
-      {table && (
-        <section>
-          <h2 className="mb-3 font-display text-xl font-semibold">{knockout ? "Final table" : "Table"}</h2>
-          <TableBlock data={snapshot} />
-        </section>
-      )}
+      <section>
+        <h2 className="mb-3 font-display text-xl font-semibold">{knockout ? "Final table" : "Table"}</h2>
+        <TableBlock data={snapshot} />
+        <LeadersLink />
+      </section>
     </div>
   );
 }
+
+const LeadersLink = () => <p className="mt-3"><Link href="/leaders" className={linkClass}>Top scorers, assists and saves</Link></p>;
 
 function NextMatch({ match, snapshot, heading = "Next" }: { match: Match; snapshot: LiveSnapshot; heading?: string }) {
   const at = expectedAt(match, snapshot.schedule);
@@ -257,6 +258,7 @@ function Break({ state, snapshot, nowMs }: StateProps<"break"> & { nowMs: number
         {due ? "Play restarts any moment now." : <>Play restarts about <span className="figures text-ivory">{formatKickoff(nextAt)}</span>.</>}
       </p>
       <TableBlock data={snapshot} />
+      <LeadersLink />
       <div className="mt-10 flex flex-col gap-10">
         <NextMatch match={next} snapshot={snapshot} />
         {next.stage !== "group" && (
@@ -285,9 +287,11 @@ function Finished({ state, snapshot, squad, moment, after }: StateProps<"finishe
           {squad.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-x-3 gap-y-4">
               {squad.map((p) => (
-                <li key={p.id} className="flex w-18 flex-col items-center gap-1 text-sm">
-                  <PlayerAvatar player={p} size={64} />
-                  <span className="w-full break-words">{p.name}</span>
+                <li key={p.id} className="w-18 text-sm">
+                  <Link href={`/players/${p.id}`} className="flex flex-col items-center gap-1 underline-offset-4 hover:underline">
+                    <PlayerAvatar player={p} size={64} />
+                    <span className="w-full break-words">{p.name}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -297,7 +301,6 @@ function Finished({ state, snapshot, squad, moment, after }: StateProps<"finishe
       )}
       <LastResult match={state.final} snapshot={snapshot} as={champion ? "h2" : "h1"} />
       {after && <div className="mt-10">{after}</div>}
-      <p className="mt-6"><Link href="/leaders" className={linkClass}>Top scorers, assists and saves</Link></p>
       <Below snapshot={snapshot} knockout />
     </>
   );
