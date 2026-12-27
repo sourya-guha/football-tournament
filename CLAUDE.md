@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `DESIGN.md`: visual tokens, screens, motion, data model, match states, gamble protocol.
 - `TASK.md`: ordered work list. Tick a task only when its "Done when" is true, and do not pass a failing gate.
 - `GANTT.md`: parallel tracks, branches and who may edit what.
+- `DEPLOY.md`: going live, rollback and restore. `ORGANIZERS.md`: the printed guide for running matches; keep its button names in step with the console.
 
 ## Commands
 
@@ -23,6 +24,7 @@ npm test -- tests/unit/standings.test.ts        # one file
 npm test -- -t "three-way tie"                  # one test by name
 npm run test:db              # needs the local database; takes a lock shared by all worktrees
 npm run test:e2e -- tests/e2e/live.spec.ts --project=phone
+PORT=3104 npm run test:e2e   # each worktree uses its own port; reuses a server already running there
 npm run db:start             # local Supabase in Docker, ports 54321 (API), 54322 (Postgres), 54324 (mail)
 npm run db:reset             # rebuild from supabase/migrations and seed.sql
 ```
@@ -35,6 +37,7 @@ Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no
 - **Match changes are Postgres functions** in `supabase/migrations/`, so each is one transaction. Start Match and saving a gamble lock the same match row, which is what stops late gambles.
 - **`src/lib/tournament/` is pure**: scores, stats, standings, clock, schedule and bracket are computed from events, on the server and in the console alike.
 - **`src/lib/types.ts`** is the shared contract. The meaning of each event type is documented there.
+- **Route handlers, not server actions, for the console queue and gamble codes:** actions run one at a time and cannot be cancelled, and `next dev` prints their arguments.
 - **Reads:** viewers poll the cached `GET /api/live`. **Writes:** server actions returning `ActionResult`. Console events queue in IndexedDB first, with IDs made in the browser.
 
 ## What this is

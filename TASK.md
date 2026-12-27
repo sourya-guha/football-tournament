@@ -80,24 +80,24 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 - [x] **2.1 Core: Design basics.** Colours, fonts, buttons, inputs, navigation from `DESIGN.md` sections 2 to 6.
   *Done when:* they work at 360 px and laptop width, with visible keyboard focus.
 - [x] **2.2 Core: Login and roles.** Email and password, Google, admin page for assigning roles.
-  *Done when:* new accounts are viewers and each role reaches only its own pages. *Needs:* U6 for Google
-- [ ] **2.3 Core: Console match controls.** Start, half time, second half, full time, stoppage, delay, undo, line-ups.
+  *Done when:* new accounts are viewers and each role reaches only its own pages. *Google's button is built but untested:* it needs U6.
+- [x] **2.3 Core: Console match controls.** Start, half time, second half, full time, stoppage, delay, undo, line-ups.
   *Done when:* a match runs start to finish and survives a refresh.
-- [ ] **2.4 Core: Console event recording.** Player then event, assists, substitutions, edit, undo, shortcuts, audit log.
+- [x] **2.4 Core: Console event recording.** Player then event, assists, substitutions, edit, undo, shortcuts, audit log.
   *Done when:* all events in `SPEC.md` section 5 can be recorded, corrected and undone.
-- [ ] **2.5 Core: Offline queue.** Saved locally, sent in order, no duplicates, clear status.
+- [x] **2.5 Core: Offline queue.** Saved locally, sent in order, no duplicates, clear status.
   *Done when:* disconnecting mid-match and reconnecting loses and duplicates nothing.
 - [x] **2.6 Core: Live snapshot.** `/api/live`, caching, 5-second polling, connection-lost message.
   *Done when:* a goal reaches a phone within about 10 seconds and a test proves no private data is included.
-- [ ] **2.7 Core: Basic live page and table.**
+- [x] **2.7 Core: Basic live page and table.**
   *Done when:* a viewer sees score, clock, events, table and next match without logging in.
 - [ ] **2.8 Core: First deployment.** Vercel, hosted Supabase in Mumbai, secrets, Sentry with gamble codes removed from reports.
   *Done when:* the site works on a real phone. *Needs:* U2; U5 can follow
 
 **Gate 2**
-- [ ] Locally, one browser runs a full match while a phone-sized one follows it
+- [x] Locally, one browser runs a full match while a phone-sized one follows it
 - [ ] Repeated on the deployed site with a real phone (after 2.8)
-- [ ] Two laptops record the same match without conflicts
+- [x] Two laptops record the same match without conflicts
 
 ## Stage 3: Captains (29 Dec)
 
@@ -107,51 +107,53 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* tests cover the correct code, wrong code, tampering, copying to another match, and equal length for win and loss.
 - [x] **3.3 Core: Place and change a gamble.** Choose match, choose result, seal, save code.
   *Done when:* it locks at kickoff, even if a change arrives at the same moment.
-- [ ] **3.4 Core: Open at half time.** By captain or by code in the console, with limited wrong attempts.
+- [x] **3.4 Core: Open at half time.** By captain or by code in the console, with limited wrong attempts.
   *Done when:* opening is refused outside half time and appears publicly once opened.
-- [ ] **3.5 Core: Gamble scoring.** Correct, wrong, draw, unopened, never placed, walkover.
+- [x] **3.5 Core: Gamble scoring.** Correct, wrong, draw, unopened, never placed, walkover.
   *Done when:* every row of the scoring table in `DESIGN.md` section 13 has a passing test.
 - [ ] **3.6 Core: Password reset emails.** *Done when:* a reset works end to end. *Needs:* U5, U8
 
 **Gate 3**
-- [ ] Automated browser test: seal, start, late change refused, early opening refused, open at half time, full time, table correct
+- [x] Automated browser test: seal, start, late change refused, early opening refused, open at half time, full time, table correct
 - [ ] No gamble code or unopened pick appears in the database, logs, Sentry or public data
 - [ ] Real captains can log in and start entering squads
 
 ## Stage 4: Experience (30 Dec)
 
-- [ ] **4.1 Core: Knockouts.** Confirm table, coin toss, fill bracket, penalties, champion.
+- [x] **4.1 Core: Knockouts.** Confirm table, coin toss, fill bracket, penalties, champion.
   *Done when:* a full 13-match test tournament produces the right champion.
-- [ ] **4.2 Core: Public pages.** Matches, match detail, teams, players, leaders, bracket.
+- [x] **4.2 Core: Public pages.** Matches, match detail, teams, players, leaders, bracket.
   *Done when:* every page works on a phone, including when empty.
 - [x] **4.3 Core: Match rail.** *Done when:* it shows live, finished and crowded matches clearly.
 - [ ] **4.4 Core: Gamble opening animation.** The signature moment.
   *Done when:* it plays once per opening and runs smoothly on a mid-range Android phone.
+  *Built and tested in desktop browsers. Left:* try it on a real phone.
 - [ ] **4.5 Core: Intro.** Compressed video, poster, skip, sound button, move into the live page.
   *Done when:* it plays on iPhone and Android, shows once, and never blocks the score.
-- [ ] **4.6 Core: Goal and table animations.** *Done when:* old goals do not replay on refresh.
-- [ ] **4.7 Core: Accessibility pass.** Reduced motion, keyboard, screen reader, 200% zoom.
+  *Built and tested in desktop browsers. Left:* try it on a real iPhone and Android phone.
+- [x] **4.6 Core: Goal and table animations.** *Done when:* old goals do not replay on refresh.
+- [x] **4.7 Core: Accessibility pass.** Reduced motion, keyboard, screen reader, 200% zoom. *Checked automatically on every page; not yet listened to with a real screen reader.*
 - [x] **4.8 Core: Data export.** One-click full backup and readable scores file, with a tested restore.
-- [ ] **4.9 Extra: Champion screen with confetti**
-- [ ] **4.10 Extra: Stats comparison charts**
-- [ ] **4.11 Extra: Possession toggle**
-- [ ] **4.12 Extra: Countdown page**
+- [x] **4.9 Extra: Champion screen with confetti**
+- [x] **4.10 Extra: Stats comparison charts**
+- [x] **4.11 Extra: Possession toggle**
+- [x] **4.12 Extra: Countdown page**
 - [ ] **4.13 Extra: Memories page** (can be finished after the event)
 
 If time runs short, cut from 4.13 upward.
 
 **Gate 4**
-- [ ] Full browser test suite passes at phone and laptop sizes
-- [ ] No sideways scrolling at 360 px
+- [x] Full browser test suite passes at phone and laptop sizes
+- [x] No sideways scrolling at 360 px
 
 ## Stage 5: Prove it (31 Dec)
 
-- [ ] **5.1 Core: Code review and security review.** *Done when:* every serious finding is fixed and retested.
-- [ ] **5.2 Core: Load test.** 150 simulated viewers for about one minute, after checking Vercel's current free limits.
+- [x] **5.1 Core: Code review and security review.** *Done when:* every serious finding is fixed and retested.
+- [ ] **5.2 Core: Load test.** 150 simulated viewers for about one minute, after checking Vercel's current free limits. *Passed on this computer with no failures. Left:* repeat on the deployed site.
   *Done when:* no requests fail and scores arrive within about 10 seconds.
 - [ ] **5.3 Core: Mock match.** Real people at the venue if possible, including a gamble, an undo, an internet cut and a penalty shootout. *Needs:* U13
 - [ ] **5.4 Core: Fix problems found, then repeat the failed part.**
-- [ ] **5.5 Core: Organizer guide.** One printable page: running a match, undo, offline, gamble opening, who to call.
+- [x] **5.5 Core: Organizer guide.** One printable page: running a match, undo, offline, gamble opening, who to call.
 - [ ] **5.6 Core: Clean start.** Export, then clear only test matches, events and gambles. Keep real accounts, teams and squads. **Ask the user before clearing anything.**
 - [ ] **5.7 Core: Freeze.** Mark the final version, confirm rollback works, no new features.
 
@@ -197,3 +199,4 @@ If time runs short, cut from 4.13 upward.
 |---|---|
 | 27 Dec 2026 | First version |
 | 27 Dec 2026 | Added parallel plan; account-dependent work moved after the local build |
+| 27 Dec 2026 | Site built and tested locally. Everything left needs accounts, real phones or people. |
