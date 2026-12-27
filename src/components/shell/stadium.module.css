@@ -1,0 +1,77 @@
+/* The floodlit stadium. Only transform and opacity move. */
+.pitch {
+  position: absolute;
+  inset: -2% 0;
+  background: url("/scene/stadium.webp") 50% 34% / cover;
+  opacity: 0.42;
+}
+
+/* With the picture at this faint, white text keeps 4.5:1 over the brightest lights. `text-muted` does not:
+   use `text-ink` for small text here. The section ends in plain navy. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#06163a99, #06163a4d 45%, #06163a);
+}
+
+.beam {
+  position: absolute;
+  top: -6%;
+  width: 80%;
+  height: 112%;
+  transform-origin: 50% 0;
+  opacity: 0.75;
+  background: conic-gradient(from 158deg at 50% 0, transparent, #bfe6ff70 22deg, transparent 44deg);
+  mask: linear-gradient(#000, #0005 45%, transparent 80%);
+}
+.left {
+  left: -28%;
+  transform: rotate(-20deg);
+}
+.right {
+  right: -28%;
+  transform: rotate(20deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* On at first, then a short flicker now and then. Both sides repeat every 9 s, 3.5 s apart, so they can never
+     flicker together: more than three flashes in a second can harm people sensitive to flashing. */
+  .left {
+    animation:
+      lamp 1s steps(1, end) both,
+      flicker 9s 4s infinite;
+  }
+  .right {
+    animation:
+      lamp 1s 0.22s steps(1, end) both,
+      flicker 9s 7.5s infinite;
+  }
+
+  /* Moves slower than the page. Where this isn't supported, the picture simply scrolls. */
+  @supports (animation-timeline: scroll()) {
+    .pitch {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 900px;
+    }
+  }
+}
+
+@keyframes lamp {
+  0% { opacity: 0; }
+  18% { opacity: 0.42; }
+  26% { opacity: 0.08; }
+  40% { opacity: 0.75; }
+  48% { opacity: 0.25; }
+  60%, 100% { opacity: 0.75; }
+}
+@keyframes flicker {
+  0%, 6.5%, 100% { opacity: 0.75; }
+  1.2% { opacity: 0.28; }
+  2.4% { opacity: 0.7; }
+  4% { opacity: 0.4; }
+}
+@keyframes drift {
+  from { transform: none; }
+  to { transform: translateY(270px) scale(1.06); }
+}

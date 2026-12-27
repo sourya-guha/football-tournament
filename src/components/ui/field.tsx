@@ -26,14 +26,14 @@ export function Field({
         {label}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-dust">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       )}
       {children({ id, "aria-describedby": describedBy || undefined, "aria-invalid": error ? true : undefined })}
       <div aria-live="polite">
         {error && (
-          <p id={`${id}-error`} className="flex items-start gap-1 text-sm text-loss">
+          <p id={`${id}-error`} className="flex items-start gap-1 text-sm text-bad">
             <Icon name="alert" size={18} className="mt-px" />
             {error}
           </p>
@@ -44,8 +44,8 @@ export function Field({
 }
 
 const control =
-  "min-h-tap w-full rounded-control border border-dust/60 bg-cloth-raised px-3 text-base text-ivory placeholder:text-dust " +
-  "disabled:opacity-50 aria-invalid:border-loss";
+  "min-h-tap w-full rounded-control border border-muted bg-page px-3 text-base text-ink placeholder:text-muted " +
+  "disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-bad";
 
 export function Input({ className, ...rest }: ComponentProps<"input">) {
   return <input className={cx(control, "py-2", className)} {...rest} />;
@@ -57,7 +57,7 @@ export function Select({ className, children, ...rest }: ComponentProps<"select"
       <select className={cx(control, "appearance-none py-2 pr-10", className)} {...rest}>
         {children}
       </select>
-      <Icon name="chevron" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-dust" />
+      <Icon name="chevron" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
     </span>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import type { StandingRow, Team } from "@/lib/types";
 import { cx } from "./cx";
+import { FormMarks, type FormResult } from "./form-marks";
 import { Icon } from "./icons";
+import { teamPaint } from "./team-colours";
 import { TeamShirt } from "./team-name";
 
 const QUALIFIERS = 4;
@@ -50,19 +52,28 @@ const COLUMNS: Column[] = [
   { key: "gf", short: "GF", full: "Goals for", value: (r) => r.goalsFor, phone: false },
   { key: "ga", short: "GA", full: "Goals against", value: (r) => r.goalsAgainst, phone: false },
   { key: "gd", short: "GD", full: "Goal difference", value: (r) => signed(r.goalDifference), phone: true },
-  { key: "gamble", short: "Gamble", full: "Gamble points", value: (r) => signed(r.gamblePoints), phone: true },
 ];
+const LAPTOP = "hidden md:table-cell";
 
-/** Rows carry data-team-id so position changes can be animated. */
+/**
+ * The points table, on white wherever it stands. Position on the team's colour, and a blue line under the top 4.
+ * Phones show P, GD and points; tapping a row shows the rest. Rows carry data-team-id so changes can be animated.
+ */
 export function StandingsTable({
   rows,
   teams,
-  caption = "Table",
+  form,
+  heading,
+  caption = "Points table",
   linkTeams = true,
 }: {
   rows: StandingRow[];
   teams: Team[];
-  /** Read out by screen readers; put a visible heading above if the page needs one. */
+  /** Each team's results so far, oldest first. Without it there is no Form column. */
+  form?: Record<number, FormResult[]>;
+  /** A visible title inside the card. Pass the heading element, so its level suits the page. */
+  heading?: ReactNode;
+  /** Read out by screen readers. */
   caption?: string;
   linkTeams?: boolean;
 }) {
@@ -70,26 +81,28 @@ export function StandingsTable({
   const id = useId();
   const byId = new Map(teams.map((t) => [t.id, t]));
   const notes = tieBreakNotes(rows, (teamId) => byId.get(teamId)?.name ?? "Unknown team");
-  const cell = "px-1.5 py-2 text-right md:px-3";
+  const cell = "px-1.5 text-right md:px-3";
+  const title = "py-1 text-sm font-semibold text-muted";
 
   return (
-    <div>
-      <table className="w-full border-collapse bg-cloth">
+    <div className="day overflow-hidden rounded-card pt-3 shadow-card outline outline-line md:pt-4">
+      {heading && <div className="px-4 pb-1 font-headline text-section font-extrabold md:pb-2">{heading}</div>}
+      <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="text-sm text-dust">
-            <th scope="col" className="w-9 py-2 pl-3 text-left font-normal md:w-12 md:pl-4">
+          <tr>
+            <th scope="col" className="w-12 p-0 md:w-14">
               <span className="sr-only">Position</span>
             </th>
-            <th scope="col" className="py-2 text-left font-normal">
-              Team
-            </th>
+            <th scope="col" className={cx(title, "w-full px-1.5 text-left md:w-auto")}>Team</th>
             {COLUMNS.map((c) => (
-              <th key={c.key} scope="col" className={cx(cell, "font-normal", !c.phone && "hidden md:table-cell")}>
-                {c.short === "Gamble" ? c.short : <abbr title={c.full} className="no-underline">{c.short}</abbr>}
+              <th key={c.key} scope="col" className={cx(title, cell, !c.phone && LAPTOP)}>
+                <abbr title={c.full} className="no-underline">{c.short}</abbr>
               </th>
             ))}
-            <th scope="col" className="py-2 pr-3 pl-1.5 text-right font-normal md:pr-4 md:pl-3">
+            {form && <th scope="col" className={cx(title, cell, LAPTOP)}>Form</th>}
+            <th scope="col" className={cx(title, cell, LAPTOP)}>Gamble</th>
+            <th scope="col" className={cx(title, "pr-4 pl-1.5 text-right md:pl-3")}>
               <abbr title="Points" className="no-underline">Pts</abbr>
             </th>
           </tr>
@@ -98,34 +111,42 @@ export function StandingsTable({
           {rows.map((row, i) => {
             const team = byId.get(row.teamId);
             if (!team) return null;
+            const paint = teamPaint(team);
             const expanded = open === row.teamId;
             const detailId = `${id}-${row.teamId}`;
             return (
               <Fragment key={row.teamId}>
                 <tr
                   data-team-id={row.teamId}
+                  data-cut={i === QUALIFIERS || undefined}
                   onClick={() => setOpen(expanded ? null : row.teamId)}
-                  className={cx(
-                    "h-12 cursor-pointer md:h-13 md:cursor-auto",
-                    i === QUALIFIERS ? "border-t-2 border-gold" : i > 0 && "border-t border-ground",
-                    expanded && "bg-cloth-raised md:bg-transparent",
-                  )}
+                  style={paint.style}
+                  className={cx("h-12 cursor-pointer md:h-13 md:cursor-auto", i === QUALIFIERS ? "border-t-4 border-royal" : "border-t border-line")}
                 >
-                  <td className={cx("figures pl-3 text-lg md:pl-4", i >= QUALIFIERS && "text-dust")}>{row.position}</td>
-                  <th scope="row" className="text-left font-semibold">
+                  <td className="h-px p-0">
+                    <span
+                      className={cx(
+                        "figures grid h-full min-h-12 w-11 place-items-center bg-team text-[1.6875rem] leading-none font-black text-team-ink [clip-path:polygon(0_0,100%_0,82%_100%,0_100%)] md:min-h-13 md:w-12",
+                        paint.pale && "inset-ring-2 inset-ring-line",
+                      )}
+                    >
+                      {row.position}
+                    </span>
+                  </td>
+                  <th scope="row" className="bg-linear-to-r from-[color-mix(in_srgb,var(--team)_20%,#fff)] to-white px-1.5 text-left font-bold">
                     {/* The press bubbles to the row, so the whole row works as one target. */}
                     <button
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={expanded ? detailId : undefined}
-                      className="flex min-h-tap w-full items-center gap-2 text-left md:hidden"
+                      className="flex min-h-tap w-full items-center gap-2 text-left -outline-offset-3 md:hidden"
                     >
-                      <TeamShirt team={team} />
-                      <span className="min-w-0 leading-5">{team.shortName}</span>
-                      <Icon name="chevron" size={16} className={cx("text-dust transition-transform", expanded && "rotate-180")} />
+                      <TeamShirt team={team} size={26} />
+                      <span className="min-w-0 leading-5">{team.name}</span>
+                      <Icon name="chevron" size={16} className={cx("-ml-1 text-muted transition-transform", expanded && "rotate-180")} />
                     </button>
-                    <span className="hidden items-center gap-3 md:flex">
-                      <TeamShirt team={team} />
+                    <span className="hidden items-center gap-2 md:flex">
+                      <TeamShirt team={team} size={26} />
                       {linkTeams ? (
                         <Link href={`/teams/${team.id}`} className="inline-flex min-h-tap items-center underline-offset-4 hover:underline">
                           {team.name}
@@ -136,31 +157,29 @@ export function StandingsTable({
                     </span>
                   </th>
                   {COLUMNS.map((c) => (
-                    <td key={c.key} className={cx(cell, "figures text-lg", !c.phone && "hidden md:table-cell")}>
+                    <td key={c.key} className={cx(cell, "figures text-lg", !c.phone && LAPTOP)}>
                       {c.value(row)}
                     </td>
                   ))}
-                  <td className={cx("figures py-2 pr-3 pl-1.5 text-right text-xl md:pr-4 md:pl-3", i === 0 && row.played > 0 && "text-gold")}>
+                  {form && <td className={cx(cell, LAPTOP)}><FormMarks form={form[row.teamId] ?? []} /></td>}
+                  <td className={cx(cell, "figures text-lg", LAPTOP)}>{signed(row.gamblePoints)}</td>
+                  <td className="figures pr-4 pl-1.5 text-right text-[1.8125rem] leading-none font-black md:pl-3">
                     {row.points < 0 ? signed(row.points) : row.points}
                   </td>
                 </tr>
                 {expanded && (
-                  <tr id={detailId} className="bg-cloth-raised md:hidden">
+                  <tr id={detailId} className="md:hidden">
                     <td />
-                    <td colSpan={5} className="pr-3 pb-3">
-                      <dl className="flex justify-between gap-2">
+                    <td colSpan={4} className="pt-1 pr-4 pb-2 pl-1.5">
+                      <dl className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                         {COLUMNS.filter((c) => !c.phone).map((c) => (
-                          <div key={c.key}>
-                            <dt className="text-sm text-dust">
-                              <span aria-hidden>{c.short}</span>
-                              <span className="sr-only">{c.full}</span>
-                            </dt>
-                            <dd className="figures text-lg">{c.value(row)}</dd>
-                          </div>
+                          <Detail key={c.key} short={c.short} full={c.full}>{c.value(row)}</Detail>
                         ))}
+                        <Detail short="Gamble">{signed(row.gamblePoints)}</Detail>
+                        {form && <Detail short="Form"><FormMarks form={form[row.teamId] ?? []} /></Detail>}
                       </dl>
                       {linkTeams && (
-                        <Link href={`/teams/${team.id}`} className="mt-1 inline-flex min-h-tap items-center underline underline-offset-4">
+                        <Link href={`/teams/${team.id}`} className="mt-1 inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">
                           See {team.name}
                         </Link>
                       )}
@@ -172,15 +191,23 @@ export function StandingsTable({
           })}
         </tbody>
       </table>
-      <div className="mt-3 flex max-w-prose flex-col gap-1 text-sm text-dust">
-        <p className="flex items-center gap-2">
-          <span aria-hidden className="h-0.5 w-4 shrink-0 bg-gold" />
-          The top 4 go through to the knockouts.
-        </p>
+      <div className="flex flex-col gap-1 border-t border-line px-4 py-3 text-sm text-muted">
+        <p>Top 4 go to the knockouts. Win 4, draw 2, loss 0, plus gamble points.</p>
         {notes.map((n) => (
           <p key={n}>{n}</p>
         ))}
       </div>
+    </div>
+  );
+}
+
+function Detail({ short, full, children }: { short: string; full?: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">
+        {full ? <><span aria-hidden>{short}</span><span className="sr-only">{full}</span></> : short}
+      </dt>
+      <dd className="figures text-lg">{children}</dd>
     </div>
   );
 }

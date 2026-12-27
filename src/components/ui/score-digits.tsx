@@ -8,7 +8,7 @@ const SIZES: Record<ScoreSize, { text: string; gap: string }> = {
   sm: { text: "text-lg", gap: "gap-2" },
 };
 
-/** The score in struck gold. Each side carries data-side so the goal animation can find it. */
+/** Both numbers with a dash. The big scoreboard draws its own, in the team colours. Each side carries data-side so the goal animation can find it. */
 export function ScoreDigits({
   home,
   away,
@@ -34,13 +34,13 @@ export function ScoreDigits({
         {homeName} {home}, {awayName} {away}
         {shootout && `. Penalties: ${shootout.home} to ${shootout.away}`}
       </span>
-      <span aria-hidden className={cx("figures inline-flex items-center text-gold-light", s.text, s.gap)}>
+      <span aria-hidden className={cx("figures font-black inline-flex items-center text-ink", s.text, s.gap)}>
         <span data-side="home">{home}</span>
-        <span className="h-[0.06em] min-h-0.5 w-[0.28em] bg-dust" />
+        <span className="h-[0.06em] min-h-0.5 w-[0.28em] bg-muted" />
         <span data-side="away">{away}</span>
       </span>
       {shootout && (
-        <span aria-hidden className={cx("text-dust", size === "sm" ? "text-sm" : "text-base")}>
+        <span aria-hidden className={cx("text-muted", size === "sm" ? "text-sm" : "text-base")}>
           {shootout.home}-{shootout.away} on penalties
         </span>
       )}

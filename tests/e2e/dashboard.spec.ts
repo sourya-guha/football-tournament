@@ -27,7 +27,8 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
 
   const page = await open(admin);
   await page.goto("/teams");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" }).click();
+  if (info.project.name === "phone") await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Visitors so far")).toBeVisible();
   await expect(page.getByText(/^Working, answered in/)).toBeVisible();
@@ -66,29 +67,39 @@ test("the menu leads each role to its own page", async ({ browser, baseURL }, in
   await resetDb();
   const roles = await Promise.all([createUser("viewer"), createUser("captain", 4), createUser("admin")]);
   const phone = info.project.name === "phone";
-  const matchConsole = phone ? "Console" : "Match console";
-  const own = [[], ["Gamble"], ["Dashboard", matchConsole, ...(phone ? [] : ["People", "Team colours", "Change log"])]];
+  const own = [[], ["Gamble"], ["Dashboard", "Match console", "People", "Team colours", "Change log"]];
   for (const [i, user] of roles.entries()) {
-    const admin = user.role === "admin";
     const context = await browser.newContext({ ...info.project.use, ...(phone && { viewport: { width: 360, height: 740 } }), baseURL });
     await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
     await addSession(context, user, baseURL!);
     const page = await context.newPage();
     await page.goto("/teams");
     const menu = page.getByRole("navigation", { name: "Main" });
-    await expect(menu.getByRole("link")).toHaveText(["Live", "Table", "Matches", "Teams", ...own[i]!.slice(0, admin && !phone ? 2 : undefined), ...(phone ? [] : ["Awards", "Gallery"]), ...(admin && !phone ? own[i]!.slice(2) : [])]);
+    // Phones keep everything but the first four behind "More".
+    const more = page.getByRole("dialog", { name: "More" });
+    const openMore = () => (phone ? menu.getByRole("button", { name: "More" }).click() : Promise.resolve());
+    const main = ["Home", "Table", "Matches", "Teams"];
+    await expect(menu.getByRole("link")).toHaveText(phone ? main : [...main, "Awards", "Gallery", ...own[i]!]);
+    if (phone) {
+      await openMore();
+      await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Rules", ...own[i]!, /^Your account/]);
+      await page.keyboard.press("Escape");
+      await expect(more).toBeHidden();
+    }
     // Every word fits its own space.
     expect(await menu.getByRole("link").evaluateAll((links) => links.filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent))).toEqual([]);
     for (const name of own[i]!) {
-      await menu.getByRole("link", { name }).click();
+      await openMore();
+      await (phone ? more : menu).getByRole("link", { name }).click();
       await expect(page).toHaveURL(PATHS[name] ?? /\/console$/, { timeout: 20_000 });
-      await expect(menu.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+      await expect(phone ? menu.getByRole("button", { name: "More" }) : menu.getByRole("link", { name })).toHaveAttribute("aria-current", phone ? "true" : "page");
+      await expect(more).toBeHidden();
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-${name.replace(" ", "-")}-${info.project.name}.png` });
     }
     await menu.getByRole("link", { name: "Teams" }).click();
     await expect(page).toHaveURL(/\/teams$/);
     if (process.env.SHOTS && !phone) {
-      for (const width of [1280, 1024, 768]) {
+      for (const width of [1280, 1024, 1023, 768]) {
         await page.setViewportSize({ width, height: 500 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-${width}.png` });

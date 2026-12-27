@@ -5,19 +5,19 @@ export type ButtonVariant = "primary" | "quiet" | "danger";
 export type ButtonSize = "md" | "console";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-gold text-ground hover:bg-gold-light",
-  quiet: "border border-dust/50 text-ivory hover:bg-cloth-raised",
-  danger: "bg-ribbon text-ivory hover:bg-ribbon/80",
+  primary: "bg-action text-on-action hover:bg-action-strong",
+  quiet: "border-2 border-current text-ink hover:bg-raised",
+  danger: "bg-loss-deep text-white hover:bg-[#a3161f]",
 };
 const SIZES: Record<ButtonSize, string> = {
-  md: "min-h-tap px-4 py-2",
+  md: "min-h-tap px-5 py-2",
   console: "min-h-tap-console px-4 py-2",
 };
 
 /** For links that should look like buttons: `<Link className={buttonClass("primary")}>`. */
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string): string {
   return cx(
-    "press relative inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold select-none",
+    "press relative inline-flex items-center justify-center gap-2 rounded-control text-center font-bold select-none",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress",
     VARIANTS[variant],
     SIZES[size],
