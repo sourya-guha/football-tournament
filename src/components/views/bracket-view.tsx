@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { Team } from "@/lib/types";
+import { BracketAdvance, useOncePerEvent, type BracketMove } from "../motion";
 import { cx } from "../ui/cx";
 import { Icon } from "../ui/icons";
 import { formatKickoff } from "../ui/labels";
@@ -15,14 +19,40 @@ const ABOUT: Record<number, { title: string; next: string; area: string }> = {
   13: { title: "Final", next: "Winner takes the cup", area: styles.final! },
 };
 
+/** Every team that has a place, with where it came from. */
+function movesIn(slots: KnockoutSlot[], teams: Team[]): BracketMove[] {
+  const sides = slots.flatMap(({ matchId, homeTeamId, awayTeamId }) => [
+    { matchId, place: `${matchId}-home`, teamId: homeTeamId },
+    { matchId, place: `${matchId}-away`, teamId: awayTeamId },
+  ]);
+  return sides.flatMap(({ matchId, place, teamId }) => {
+    const team = teamOf(teams, teamId);
+    if (!team) return [];
+    const from = sides.filter((s) => s.teamId === teamId && s.matchId < matchId).at(-1)?.place;
+    return [{ id: `place-${place}-${team.id}`, to: place, from, message: `${team.name} are in ${matchId === 13 ? "the Final" : matchId === 11 ? "the Eliminator" : ABOUT[matchId]!.title}.` }];
+  });
+}
+
+/** The places filled by the latest update, and only those. */
+function useNewMoves(moves: BracketMove[], epoch?: number): BracketMove[] {
+  const arrived = useOncePerEvent(moves.map((m) => m.id), true, epoch);
+  const [last, setLast] = useState({ arrived, ids: arrived });
+  if (last.arrived !== arrived) setLast({ arrived, ids: arrived.slice(last.arrived.length) });
+  return moves.filter((m) => last.ids.includes(m.id));
+}
+
 /** The four knockout matches: a path down the page on phones, left to right on laptops. */
-export function BracketView({ teams, matches, scores, schedule }: DayData) {
+export function BracketView({ teams, matches, scores, schedule, epoch }: DayData & { epoch?: number }) {
+  const slots = knockoutSlots(matches, scores);
+  const moves = useNewMoves(movesIn(slots, teams), epoch);
   return (
-    <ol className={styles.bracket}>
-      {knockoutSlots(matches, scores).map((slot) => (
-        <Tie key={slot.matchId} slot={slot} teams={teams} score={scores[slot.matchId]} at={slot.match && expectedAt(slot.match, schedule)} />
-      ))}
-    </ol>
+    <BracketAdvance moves={moves}>
+      <ol className={styles.bracket}>
+        {slots.map((slot) => (
+          <Tie key={slot.matchId} slot={slot} teams={teams} score={scores[slot.matchId]} at={slot.match && expectedAt(slot.match, schedule)} />
+        ))}
+      </ol>
+    </BracketAdvance>
   );
 }
 
@@ -39,11 +69,12 @@ function Tie({ slot, teams, score, at }: { slot: KnockoutSlot; teams: Team[]; sc
     const lost = slot.winnerId !== null && !won;
     return (
       <span
-        // The qualification animation moves a team's name into this place.
-        data-slot={`${slot.matchId}-${which}`}
         className={cx("flex min-h-10 items-center justify-between gap-3", lost && "text-dust", won && "font-semibold", won && final && "text-gold")}
       >
-        <TeamName team={teamOf(teams, id)} placeholder={which === "home" ? slot.homeLabel : slot.awayLabel} className={final ? "font-display text-lg font-semibold" : ""} />
+        {/* A team's name travels into this place when it qualifies. */}
+        <span data-bracket-place={`${slot.matchId}-${which}`} className="min-w-0">
+          <TeamName team={teamOf(teams, id)} placeholder={which === "home" ? slot.homeLabel : slot.awayLabel} className={final ? "font-display text-lg font-semibold" : ""} />
+        </span>
         {started && score && (
           <span className="flex shrink-0 items-center gap-2">
             {won && <Icon name="check" size={18} title="Won" />}

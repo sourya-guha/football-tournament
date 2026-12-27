@@ -4,18 +4,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { matchClock } from "@/lib/tournament/clock";
 import type { LiveSnapshot, Match, Player, Team } from "@/lib/types";
+import { ChampionMoment } from "../motion";
 import { MatchRail } from "../rail/match-rail";
 import { Crest } from "../shell/crest";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
 import { formatKickoff, matchLabel } from "../ui/labels";
-import { PlayerAvatar } from "../ui/player-avatar";
 import { ScoreDigits } from "../ui/score-digits";
 import { TeamName } from "../ui/team-name";
 import { BracketView } from "./bracket-view";
 import { expectedAt, formatDay, shootoutOf, sidesOf, teamOf } from "./helpers";
 import { chooseHomeState, type HomeState } from "./home-state";
-import { PHASES, Scoreboard, Scorers, ShootoutKicks } from "./scoreboard";
+import { PHASES, Scoreboard, Scorers, ShootoutKicks, type GoalFeed } from "./scoreboard";
 import { TableBlock } from "./table-view";
 import { Countdown, StaleNotice } from "./time";
 import { useServerNow, type ServerTime } from "./use-server-now";
@@ -23,11 +23,11 @@ import { useServerNow, type ServerTime } from "./use-server-now";
 export interface LiveSlots {
   /** Before everything else. */
   intro?: ReactNode;
-  /** Laid over the score digits. */
-  goalMoment?: ReactNode;
+  /** New goals, from useGoals. */
+  goals?: GoalFeed;
   /** Between the score and the rail. */
   gambleReveal?: ReactNode;
-  /** Laid over the champion screen, for confetti. */
+  /** Instead of the finished champion screen, to play the ceremony. */
   championMoment?: ReactNode;
   /** After the champion, for memories. */
   afterFinal?: ReactNode;
@@ -41,19 +41,21 @@ type Props = LiveSlots & {
   stale?: boolean;
   /** The champion's players, for the champion screen. */
   championSquad?: Player[];
+  /** From useLive: a new number means the changes that came with it are old news. */
+  epoch?: number;
 };
 
-type StateProps<K extends HomeState["kind"]> = { state: Extract<HomeState, { kind: K }>; snapshot: LiveSnapshot; time: ServerTime };
+type StateProps<K extends HomeState["kind"]> = { state: Extract<HomeState, { kind: K }>; snapshot: LiveSnapshot; time: ServerTime; epoch?: number };
 
 const linkClass = "inline-flex min-h-tap items-center underline underline-offset-4";
 
 /** The home page. Goes in a PageShell without a title: each state draws its own h1. */
-export function LiveView({ snapshot, offsetMs, stale = false, championSquad = [], intro, goalMoment, gambleReveal, championMoment, afterFinal }: Props) {
+export function LiveView({ snapshot, offsetMs, stale = false, championSquad = [], epoch, intro, goals, gambleReveal, championMoment, afterFinal }: Props) {
   const time = { serverNow: snapshot.serverNow, offsetMs };
   // Coarse on purpose: only the clock itself needs to redraw every second.
   const nowMs = useServerNow(time, 5000);
   const state = chooseHomeState(snapshot, nowMs);
-  const shared = { snapshot, time };
+  const shared = { snapshot, time, epoch };
 
   return (
     <>
@@ -68,10 +70,18 @@ export function LiveView({ snapshot, offsetMs, stale = false, championSquad = []
         </div>
       )}
       {state.kind === "before" && <Before state={state} {...shared} />}
-      {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goalMoment={goalMoment} gambleReveal={gambleReveal} />}
+      {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} gambleReveal={gambleReveal} />}
       {state.kind === "between" && <Between state={state} {...shared} />}
       {state.kind === "break" && <Break state={state} {...shared} nowMs={nowMs} />}
       {state.kind === "finished" && <Finished state={state} {...shared} squad={championSquad} moment={championMoment} after={afterFinal} />}
+      {/* One place for all three, so the table and bracket are still there to move when the whistle changes the state. */}
+      {(state.kind === "live" || state.kind === "between" || state.kind === "finished") && (
+        <Below
+          snapshot={snapshot} epoch={epoch}
+          knockout={state.kind === "finished" || (state.kind === "live" ? state.match : state.next).stage !== "group"}
+          aside={state.kind === "live" && state.next && <NextMatch match={state.next} snapshot={snapshot} />}
+        />
+      )}
     </>
   );
 }
@@ -135,17 +145,16 @@ function Groups({ snapshot }: { snapshot: LiveSnapshot }) {
   );
 }
 
-function Live({ state, snapshot, time, nowMs, goalMoment, gambleReveal }: StateProps<"live"> & { nowMs: number; goalMoment?: ReactNode; gambleReveal?: ReactNode }) {
-  const { match, next } = state;
+function Live({ state, snapshot, time, nowMs, goals, gambleReveal }: StateProps<"live"> & { nowMs: number; goals?: GoalFeed; gambleReveal?: ReactNode }) {
+  const { match } = state;
   const sides = sidesOf(match, snapshot);
   const events = snapshot.current?.matchId === match.id ? snapshot.current.events : [];
   const clock = matchClock(match, nowMs);
   const details = [["lineups", "Line-ups"], ["stats", "Stats"], ["events", "Events"]] as const;
   return (
-    <>
       <section>
         <h1 className="sr-only">{sides.home?.name ?? sides.homePlaceholder} v {sides.away?.name ?? sides.awayPlaceholder}, live</h1>
-        <Scoreboard match={match} {...sides} score={snapshot.scores[match.id]} expectedAt={expectedAt(match, snapshot.schedule)} time={time} goalMoment={goalMoment} />
+        <Scoreboard match={match} {...sides} score={snapshot.scores[match.id]} expectedAt={expectedAt(match, snapshot.schedule)} time={time} goals={goals} />
         {gambleReveal}
         {match.status === "penalties" && <div className="mt-4 md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>}
         <div className="mt-4 flex flex-col gap-3 md:mt-6 md:gap-6">
@@ -162,17 +171,15 @@ function Live({ state, snapshot, time, nowMs, goalMoment, gambleReveal }: StateP
           <Scorers match={match} {...sides} events={events} className="md:order-first" />
         </div>
       </section>
-      <Below snapshot={snapshot} knockout={match.stage !== "group"} aside={next && <NextMatch match={next} snapshot={snapshot} />} />
-    </>
   );
 }
 
 /** Table and bracket under the headline. During the knockouts the bracket comes first. */
-function Below({ snapshot, knockout, aside }: { snapshot: LiveSnapshot; knockout: boolean; aside?: ReactNode }) {
+function Below({ snapshot, epoch, knockout, aside }: { snapshot: LiveSnapshot; epoch?: number; knockout: boolean; aside?: ReactNode }) {
   const bracket = (
     <section key="bracket">
       <h2 className="mb-3 font-display text-xl font-semibold">Knockouts</h2>
-      <BracketView {...snapshot} />
+      <BracketView {...snapshot} epoch={epoch} />
     </section>
   );
   return (
@@ -181,7 +188,7 @@ function Below({ snapshot, knockout, aside }: { snapshot: LiveSnapshot; knockout
       {knockout && bracket}
       <section>
         <h2 className="mb-3 font-display text-xl font-semibold">{knockout ? "Final table" : "Table"}</h2>
-        <TableBlock data={snapshot} />
+        <TableBlock data={snapshot} epoch={epoch} />
         <LeadersLink />
       </section>
     </div>
@@ -243,12 +250,11 @@ function Between({ state, snapshot }: StateProps<"between">) {
     <>
       <LastResult match={last} snapshot={snapshot} as="h1" />
       <div className="mt-6"><NextMatch match={next} snapshot={snapshot} /></div>
-      <Below snapshot={snapshot} knockout={next.stage !== "group"} />
     </>
   );
 }
 
-function Break({ state, snapshot, nowMs }: StateProps<"break"> & { nowMs: number }) {
+function Break({ state, snapshot, epoch, nowMs }: StateProps<"break"> & { nowMs: number }) {
   const { label, last, next, nextAt } = state;
   const due = Date.parse(nextAt) - nowMs < 60_000;
   return (
@@ -257,14 +263,14 @@ function Break({ state, snapshot, nowMs }: StateProps<"break"> & { nowMs: number
       <p className="mt-2 mb-6 text-lg text-dust">
         {due ? "Play restarts any moment now." : <>Play restarts about <span className="figures text-ivory">{formatKickoff(nextAt)}</span>.</>}
       </p>
-      <TableBlock data={snapshot} />
+      <TableBlock data={snapshot} epoch={epoch} />
       <LeadersLink />
       <div className="mt-10 flex flex-col gap-10">
         <NextMatch match={next} snapshot={snapshot} />
         {next.stage !== "group" && (
           <section>
             <h2 className="mb-3 font-display text-xl font-semibold">Knockouts</h2>
-            <BracketView {...snapshot} />
+            <BracketView {...snapshot} epoch={epoch} />
           </section>
         )}
         <LastResult match={last} snapshot={snapshot} />
@@ -278,30 +284,12 @@ function Finished({ state, snapshot, squad, moment, after }: StateProps<"finishe
   return (
     <>
       {champion && (
-        <section data-champion={champion.id} className="relative mb-10 flex flex-col items-center gap-4 text-center md:mb-16">
-          <Crest size={256} priority className="size-44 md:size-64" />
-          <h1>
-            <span className="block text-lg text-dust">Champions</span>
-            <span className="block font-display text-3xl font-bold break-words text-gold md:text-[5.5rem] md:leading-[0.95]">{champion.name}</span>
-          </h1>
-          {squad.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-x-3 gap-y-4">
-              {squad.map((p) => (
-                <li key={p.id} className="w-18 text-sm">
-                  <Link href={`/players/${p.id}`} className="flex flex-col items-center gap-1 underline-offset-4 hover:underline">
-                    <PlayerAvatar player={p} size={64} />
-                    <span className="w-full break-words">{p.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {moment}
-        </section>
+        <div data-champion={champion.id} className="mb-10 md:mb-16">
+          {moment ?? <ChampionMoment team={champion} players={squad} play={false} headingLevel="h1" />}
+        </div>
       )}
       <LastResult match={state.final} snapshot={snapshot} as={champion ? "h2" : "h1"} />
       {after && <div className="mt-10">{after}</div>}
-      <Below snapshot={snapshot} knockout />
     </>
   );
 }

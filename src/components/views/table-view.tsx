@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import type { LiveSnapshot } from "@/lib/types";
+import { AnimatedStandings } from "../motion";
 import { EmptyState } from "../ui/empty-state";
 import { StandingsTable } from "../ui/standings-table";
 import { isLive, sidesOf } from "./helpers";
@@ -9,18 +11,29 @@ import { StaleNotice } from "./time";
 
 type TableData = Pick<LiveSnapshot, "teams" | "matches" | "scores" | "standings">;
 
-/** StandingsTable, edge to edge on phones. It explains tie-breaks itself. */
-export function TableBlock({ data }: { data: TableData }) {
+/** Keeps the same object for as long as its contents are the same. */
+function useSameContent<T>(value: T): T {
+  const [kept, setKept] = useState(value);
+  if (kept === value || JSON.stringify(kept) === JSON.stringify(value)) return kept;
+  setKept(value);
+  return value;
+}
+
+/** StandingsTable, edge to edge on phones. It explains tie-breaks itself, and rows move when the table changes. */
+export function TableBlock({ data, epoch }: { data: TableData; epoch?: number }) {
+  // Every poll brings a new copy, and a new `rows` means a change.
+  const rows = useSameContent(data.standings);
   if (data.standings.length === 0) return <EmptyState title="No table yet">It appears once the teams are in.</EmptyState>;
   return (
-    <div className="-mx-4 md:mx-0 [&>div>div]:px-4 md:[&>div>div]:px-0">
-      <StandingsTable rows={data.standings} teams={data.teams} />
-    </div>
+    // Changes missed while away are shown at once, by starting afresh.
+    <AnimatedStandings key={epoch} rows={rows} className="-mx-4 md:mx-0 [&>div>div]:px-4 md:[&>div>div]:px-0">
+      <StandingsTable rows={rows} teams={data.teams} />
+    </AnimatedStandings>
   );
 }
 
 /** Goes in a PageShell with the title "Table". */
-export function TableView({ snapshot, offsetMs, stale = false }: { snapshot: LiveSnapshot; offsetMs?: number; stale?: boolean }) {
+export function TableView({ snapshot, offsetMs, stale = false, epoch }: { snapshot: LiveSnapshot; offsetMs?: number; stale?: boolean; epoch?: number }) {
   const live = snapshot.matches.find((m) => m.stage === "group" && isLive(m));
   const sides = live && sidesOf(live, snapshot);
   const played = snapshot.matches.some((m) => m.stage === "group" && m.status === "finished");
@@ -36,7 +49,7 @@ export function TableView({ snapshot, offsetMs, stale = false }: { snapshot: Liv
           is being played now. It counts here at full time.
         </p>
       )}
-      <TableBlock data={snapshot} />
+      <TableBlock data={snapshot} epoch={epoch} />
       <p className="max-w-prose text-sm text-dust">Win 4, draw 2, loss 0. Each captain&apos;s gamble is worth +1 if right and {"\u2212"}1 if wrong.</p>
       <p>
         <Link href="/leaders" className="inline-flex min-h-tap items-center underline underline-offset-4">Top scorers, assists and saves</Link>

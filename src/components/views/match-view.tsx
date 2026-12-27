@@ -15,7 +15,7 @@ import { Tabs, type Tab } from "../ui/tabs";
 import { TeamName } from "../ui/team-name";
 import { isLive, plural, withNames, type MatchTab } from "./helpers";
 import { LineupPitch } from "./lineup-pitch";
-import { Scoreboard, Scorers, ShootoutKicks, type Sides } from "./scoreboard";
+import { Scoreboard, Scorers, ShootoutKicks, type GoalFeed, type Sides } from "./scoreboard";
 import { StaleNotice } from "./time";
 import { useServerNow } from "./use-server-now";
 
@@ -34,12 +34,12 @@ type Props = Sides & {
   stale?: boolean;
   /** From `?tab=`. */
   tab?: MatchTab;
-  goalMoment?: ReactNode;
+  goals?: GoalFeed;
   gambleReveal?: ReactNode;
 };
 
 /** One match. Goes in a PageShell without a title. */
-export function MatchView({ match, expectedAt, events: rawEvents, lineups: allLineups, players, gambles, serverNow, offsetMs, stale = false, tab, goalMoment, gambleReveal, ...sides }: Props) {
+export function MatchView({ match, expectedAt, events: rawEvents, lineups: allLineups, players, gambles, serverNow, offsetMs, stale = false, tab, goals, gambleReveal, ...sides }: Props) {
   const time = { serverNow, offsetMs };
   const nowMs = useServerNow(time, 5000);
   const { home, away } = sides;
@@ -62,7 +62,7 @@ export function MatchView({ match, expectedAt, events: rawEvents, lineups: allLi
     <>
       {stale && <StaleNotice time={time} className="mb-4" />}
       <h1 className="sr-only">{home?.name ?? sides.homePlaceholder ?? "To be decided"} v {away?.name ?? sides.awayPlaceholder ?? "To be decided"}</h1>
-      <Scoreboard match={match} {...sides} score={matchScore(match, events)} expectedAt={expectedAt} time={time} goalMoment={goalMoment} linkTeams />
+      <Scoreboard match={match} {...sides} score={matchScore(match, events)} expectedAt={expectedAt} time={time} goals={goals} linkTeams />
       {gambleReveal}
       {walkover ? (
         <p className="mt-6 max-w-prose md:mx-auto md:text-center">{winner?.name ?? "One team"} were awarded this match 3{"\u2013"}0. Walkovers don&apos;t count towards player stats.</p>

@@ -73,6 +73,14 @@ describe("useOncePerEvent", () => {
     expect(two.result.current).toEqual([]);
   });
 
+  it("counts what was missed while away as old news", () => {
+    const hook = renderHook(({ ids, epoch }) => useOncePerEvent(ids, true, epoch), { initialProps: { ids: ["a"], epoch: 0 } });
+    hook.rerender({ ids: ["a", "b"], epoch: 1 });
+    expect(hook.result.current).toEqual([]);
+    hook.rerender({ ids: ["a", "b", "c"], epoch: 1 });
+    expect(hook.result.current).toEqual(["c"]);
+  });
+
   it("still plays once when storage fails or is damaged", () => {
     vi.stubGlobal("sessionStorage", broken);
     const one = setup([]);
