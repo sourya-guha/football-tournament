@@ -48,7 +48,7 @@ export function EventList({
     <div className="flex flex-col gap-4">
       {sections.map((s) => (
         <section key={s.title}>
-          <h3 className="mb-1 text-sm text-dust">{s.title}</h3>
+          <h2 className="mb-1 text-sm text-dust">{s.title}</h2>
           <ol>
             {s.items.map((e) => (
               <li key={e.id} className="grid grid-cols-[3rem_1.5rem_1fr] items-start gap-x-2 py-1.5">
@@ -66,7 +66,7 @@ export function EventList({
       ))}
       {seals.length > 0 && (
         <section>
-          <h3 className="mb-1 text-sm text-dust">Gambles opened at half time</h3>
+          <h2 className="mb-1 text-sm text-dust">Gambles opened at half time</h2>
           <ul>
             {seals.map((g) => (
               <li key={g.side}>

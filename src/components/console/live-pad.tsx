@@ -204,7 +204,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
                   key={team.id}
                   type="button"
                   aria-pressed={holder === team.id}
-                  aria-label={`${team.name} has the ball`}
+                  aria-label={`Ball: ${team.shortName}, ${team.name}`}
                   title={`${team.name} has the ball (${POSSESSION_KEY} switches)`}
                   disabled={!playing}
                   onClick={() => setPossession(team.id)}
@@ -275,7 +275,7 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
       <button
         type="button"
         aria-pressed={teamSelected}
-        aria-label={`${team.name}, no player named`}
+        aria-label={`${team.name} Whole team`}
         onClick={onTeam}
         className={cx(
           "press flex min-h-tap-console shrink-0 items-center gap-2 rounded-control border px-3 text-left",
