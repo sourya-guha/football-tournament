@@ -79,7 +79,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 - [x] **2.1 Core: Design basics.** Colours, fonts, buttons, inputs, navigation from `DESIGN.md` sections 2 to 6.
   *Done when:* they work at 360 px and laptop width, with visible keyboard focus.
-- [ ] **2.2 Core: Login and roles.** Email and password, Google, admin page for assigning roles.
+- [x] **2.2 Core: Login and roles.** Email and password, Google, admin page for assigning roles.
   *Done when:* new accounts are viewers and each role reaches only its own pages. *Needs:* U6 for Google
 - [ ] **2.3 Core: Console match controls.** Start, half time, second half, full time, stoppage, delay, undo, line-ups.
   *Done when:* a match runs start to finish and survives a refresh.
@@ -87,7 +87,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* all events in `SPEC.md` section 5 can be recorded, corrected and undone.
 - [ ] **2.5 Core: Offline queue.** Saved locally, sent in order, no duplicates, clear status.
   *Done when:* disconnecting mid-match and reconnecting loses and duplicates nothing.
-- [ ] **2.6 Core: Live snapshot.** `/api/live`, caching, 5-second polling, connection-lost message.
+- [x] **2.6 Core: Live snapshot.** `/api/live`, caching, 5-second polling, connection-lost message.
   *Done when:* a goal reaches a phone within about 10 seconds and a test proves no private data is included.
 - [ ] **2.7 Core: Basic live page and table.**
   *Done when:* a viewer sees score, clock, events, table and next match without logging in.
@@ -101,11 +101,11 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 ## Stage 3: Captains (29 Dec)
 
-- [ ] **3.1 Core: Squads.** Add, edit and remove players, photo resizing and upload, lock at first kickoff.
+- [x] **3.1 Core: Squads.** Add, edit and remove players, photo resizing and upload, lock at first kickoff.
   *Done when:* a captain can do it all on a phone and cannot edit another team.
 - [x] **3.2 Core: Gamble encryption.** As in `DESIGN.md` section 13.
   *Done when:* tests cover the correct code, wrong code, tampering, copying to another match, and equal length for win and loss.
-- [ ] **3.3 Core: Place and change a gamble.** Choose match, choose result, seal, save code.
+- [x] **3.3 Core: Place and change a gamble.** Choose match, choose result, seal, save code.
   *Done when:* it locks at kickoff, even if a change arrives at the same moment.
 - [ ] **3.4 Core: Open at half time.** By captain or by code in the console, with limited wrong attempts.
   *Done when:* opening is refused outside half time and appears publicly once opened.
@@ -131,7 +131,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* it plays on iPhone and Android, shows once, and never blocks the score.
 - [ ] **4.6 Core: Goal and table animations.** *Done when:* old goals do not replay on refresh.
 - [ ] **4.7 Core: Accessibility pass.** Reduced motion, keyboard, screen reader, 200% zoom.
-- [ ] **4.8 Core: Data export.** One-click full backup and readable scores file, with a tested restore.
+- [x] **4.8 Core: Data export.** One-click full backup and readable scores file, with a tested restore.
 - [ ] **4.9 Extra: Champion screen with confetti**
 - [ ] **4.10 Extra: Stats comparison charts**
 - [ ] **4.11 Extra: Possession toggle**

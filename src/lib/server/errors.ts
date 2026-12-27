@@ -30,6 +30,8 @@ const MESSAGES = {
   nothing_to_undo: "This match hasn't started, so there is nothing to undo.",
   group_stage_unfinished: "Finish all 9 group matches first.",
   invalid_order: "List each team once, best first.",
+  toss_needed: "Some teams are still level. Record a coin toss for them first.",
+  no_such_tie: "The table changed, so that coin toss is no longer needed.",
   // Events
   invalid_event: "That event is missing something. Check the player and time.",
   event_not_found: "That event doesn't exist.",
