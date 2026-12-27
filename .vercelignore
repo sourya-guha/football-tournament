@@ -1,0 +1,13 @@
+# Never upload secrets, notes with passwords, or files the site doesn't need.
+# A leading / means the top folder only: public/media holds the opening film and must be uploaded.
+.env
+.env.*
+/.claude
+/media
+/tests
+/test-results
+/playwright-report
+/supabase
+/*.md
+/docs
+client_secret*.json
