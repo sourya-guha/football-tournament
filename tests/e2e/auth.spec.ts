@@ -12,6 +12,16 @@ async function logIn(page: Page, email: string, password = PASSWORD) {
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
+/** In the top menu on a laptop, on the account page on a phone. */
+async function openAdminPage(page: Page, name: string) {
+  if (test.info().project.name === "phone") {
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  }
+  await page.getByRole("link", { name, exact: true }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 20_000 });
+}
+
 test("a new account is a viewer and cannot reach admin", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login\?next=/);
@@ -43,9 +53,8 @@ test("an admin makes someone a captain and sets a team colour", async ({ page })
   const [admin, person] = await Promise.all([createUser("admin"), createUser("viewer", null, "Test Captain")]);
   await page.goto("/login?next=/admin");
   await logIn(page, admin.email);
-  await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "People" })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-${test.info().project.name}.png` });
-  await page.getByRole("tab", { name: "People" }).click();
   await page.getByLabel("Find a person").fill(person.email);
   const row = page.getByRole("listitem").filter({ hasText: "Test Captain" });
   await row.getByLabel("Role").selectOption("captain");
@@ -54,11 +63,11 @@ test("an admin makes someone a captain and sets a team colour", async ({ page })
   await row.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Test Captain is now captain")).toBeVisible();
 
-  await page.getByRole("tab", { name: "Team colours" }).click();
+  await openAdminPage(page, "Team colours");
   await page.getByLabel("Gooners FC").fill("#d02030");
   await page.getByRole("listitem").filter({ hasText: "Gooners FC" }).getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Gooners FC's colour saved")).toBeVisible();
-  await page.getByRole("tab", { name: "Change log" }).click();
+  await openAdminPage(page, "Change log");
   await expect(page.getByText("Set team colour").first()).toBeVisible();
 });
 

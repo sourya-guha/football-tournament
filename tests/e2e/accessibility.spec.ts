@@ -12,6 +12,8 @@ async function problems(page: Page, path: string): Promise<string[]> {
   await page.goto(path, { timeout: 30_000 });
   await expect(page.locator("main, [role=main]").first()).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(400); // entrance motion
+  // An error page would pass every check below.
+  await expect(page.getByText("This page didn't load")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).exclude("nextjs-portal").analyze();
   const found = violations.map((v) => `${path}: ${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
@@ -33,7 +35,7 @@ test("every page meets WCAG AA for every role", async ({ browser, baseURL }, inf
     [null, ["/", "/table", "/matches", "/matches/1", "/matches/1?tab=stats", "/matches/1?tab=events", "/matches/2?tab=lineups", "/matches/13",
       "/teams", "/teams/4", `/players/${squads[4].playerIds[3]}`, "/leaders", "/login", "/nothing-here"]],
     [captain, ["/captain"]],
-    [admin, ["/admin", "/dashboard", "/console/knockouts"]],
+    [admin, ["/admin", "/admin/colours", "/admin/log", "/login", "/dashboard", "/console/knockouts"]],
     // The console is for laptops.
     [organizer, info.project.name === "laptop" ? ["/console", "/console/1", "/console/3"] : []],
   ];

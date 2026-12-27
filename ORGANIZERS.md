@@ -19,7 +19,7 @@ Print this. Log in on a laptop and open **/console**.
 3. **Record.** Press the event, then the player. After a goal, choose who assisted or press **No assist**.
 4. **Stoppage.** Press **+1**, **+2** or **+3** when the referee announces it.
 5. **Half time.** Hold **Half time** at the whistle.
-6. **Gambles** open by themselves at half time. Nobody has to press anything. **Don't press Half time early:** it shows everyone the picks, and that can't be undone.
+6. **Gambles.** At half time, hold **Open gambles**, beside Start second half. If the button isn't there, there is nothing to open. If you forget, they open once the second half starts.
 7. **Start second half**, then **Full time** at the end. Check the score with the referee.
 8. **Save a copy:** Knockouts and final table, then Save full backup (admin) or Save scores for Excel.
 
@@ -47,7 +47,7 @@ A goal already counts as a shot on target, so do not record both. For an own goa
 | Missed an event | **Add missed event**, then set the time |
 | Pressed a clock button too early | **More**, then undo it |
 | Internet drops | Keep recording and **keep the tab open**. It sends everything when the connection returns. Turn on the hotspot. |
-| Internet drops at half time | Carry on. Gambles open by themselves when the connection returns. |
+| Internet drops at half time | Carry on. If you can't open the gambles, start the second half anyway: they open by themselves when the connection returns. |
 | Laptop dies | Open the match on the other laptop. The clock is still right. Events that laptop had not sent stay on it until it is switched on again. |
 | Running late | **+5** on the match list. Later times move too. Lunch and breaks can be shortened. |
 | Team does not turn up | **More**, then Walkover. The score is 3-0 and gambles on that match do not count. |

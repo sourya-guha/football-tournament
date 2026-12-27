@@ -56,7 +56,7 @@ Until this works, ask captains and organizers to use Google.
    node --env-file=.env.production.local scripts/make-admin.mjs person@example.com
    ```
 
-3. Captains and organizers log in once. The admin then sets their roles and the team colours at `/admin`.
+3. Captains and organizers log in once. The admin then sets their roles under **People** (`/admin`) and the shirts under **Team colours**.
 
 ## 6. Check it
 

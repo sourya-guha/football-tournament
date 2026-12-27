@@ -11,19 +11,20 @@ beforeEach(async () => {
   await createSquads();
 });
 
-it("says nothing about a gamble until half time, and never sends the sealed parts", async () => {
+it("says that a gamble is on the match only from half time, and never sends the sealed parts", async () => {
   const sealed = await placeGamble(1, 4, "win");
   const seen = async () => {
     const state = await loadConsoleState(organizer, 1);
     for (const part of Object.values(sealed)) expect(JSON.stringify(state)).not.toContain(part);
-    expect(Object.keys(state).filter((k) => /gamble/i.test(k))).toEqual(["openedGambles"]);
-    return state.openedGambles.map((g) => g.teamId);
+    return [state.sealedTeamIds, state.openedGambles.map((g) => g.teamId)];
   };
-  expect(await seen()).toEqual([]);
+  expect(await seen()).toEqual([null, []]);
   await playMatch(1, "first_half", organizer);
-  expect(await seen()).toEqual([]);
+  expect(await seen()).toEqual([null, []]);
   await sql("select public.end_first_half(1::smallint, 1, $1)", [organizer.id]);
-  expect(await seen()).toEqual([4]);
+  expect(await seen()).toEqual([[4], []]);
+  await sql("select public.start_second_half(1::smallint, 2, $1)", [organizer.id]);
+  expect(await seen()).toEqual([null, [4]]);
 });
 
 it("offers each team's last line-up and names the live match", async () => {

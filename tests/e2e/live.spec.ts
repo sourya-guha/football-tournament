@@ -126,7 +126,8 @@ test("an opened gamble plays once, and not again after a reload", async ({ page 
   const spoken = page.getByText("Inter Mommy opened their gamble: we win.");
   await expect(page.locator("main")).not.toContainText(/gamble:|sealed/i);
 
-  await step("end_first_half", 1, organizer); // nobody presses anything else
+  await step("end_first_half", 1, organizer);
+  await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1"); // what the organizer's button does
   await expect(page.getByRole("button", { name: "Tap to skip" })).toBeVisible(SOON);
   await shot(page, "reveal");
   await expect(spoken).toBeAttached(SOON);
@@ -138,7 +139,6 @@ test("an opened gamble plays once, and not again after a reload", async ({ page 
   await page.waitForTimeout(7000); // long enough for another update
   await expect(spoken).toHaveCount(0);
   await expect(page.getByText(/^Goal for/)).toHaveCount(0);
-  await step("start_second_half", 1, organizer);
 });
 
 test("the champions are crowned once on each device", async ({ page }) => {

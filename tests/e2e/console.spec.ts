@@ -73,7 +73,7 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
   await shot(page, "live");
 });
 
-test("a full match, with a refresh and a gamble that opens by itself", async ({ context, baseURL }) => {
+test("a full match, with a refresh and a gamble opened at half time", async ({ context, baseURL }) => {
   await createLineups(1);
   await placeGamble(1, 4, "win");
   const page = await open(context, organizer, baseURL!, "/console/1");
@@ -127,10 +127,16 @@ test("a full match, with a refresh and a gamble that opens by itself", async ({ 
   await shot(page, "live-stoppage");
 
   await hold(button(page, "Half time"));
-  await expect(page.getByTestId("gamble-4")).toContainText("Opened: a win", { timeout: 15_000 });
-  await expect(page.getByTestId("gamble-5")).toContainText("No gamble opened");
-  await expect(button(page, /open.*gamble/i)).toHaveCount(0);
+  await expect(page.getByTestId("gamble-4")).toContainText("Not opened yet", { timeout: 15_000 });
+  await expect(page.getByTestId("gamble-5")).toContainText("No gamble on this match");
   await shot(page, "half-time");
+  await button(page, "Open gambles").click(); // a tap is not enough
+  await expect(page.getByText("Keep holding until the bar fills")).toBeVisible();
+  await expect(page.getByTestId("gamble-4")).toContainText("Not opened yet");
+  await hold(button(page, "Open gambles"));
+  await expect(page.getByTestId("gamble-4")).toContainText("Opened: a win", { timeout: 15_000 });
+  await expect(button(page, "Open gambles")).toHaveCount(0);
+  await shot(page, "half-time-opened");
 
   await player(page, "Player 4-5").click();
   await expect(page.getByTestId("prompt")).toContainText("Player 4-5: what happened?");
@@ -184,7 +190,7 @@ test("nothing is lost or doubled offline", async ({ context, baseURL }) => {
   await expect(page.getByTestId("connection")).toContainText("Offline, still recording (3 waiting)");
   await hold(button(page, "Half time"));
   await expect(page.getByTestId("phase")).toContainText("Half time");
-  await expect(page.getByText("Gambles open by themselves once half time reaches the server.")).toBeVisible();
+  await expect(page.getByText("it can't open gambles yet")).toBeVisible();
   await shot(page, "offline");
   expect(await events()).toHaveLength(0);
 

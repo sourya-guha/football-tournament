@@ -118,7 +118,7 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 1. Choose one of the three matches.
 2. Choose "We win" or "We lose". The screen shows: right +1, wrong -1, draw 0.
 3. Press "Seal my gamble". The envelope closes and a wax seal stamps it.
-4. Before kickoff: "Change my gamble". After kickoff: "Locked. It opens by itself at half time." After that: "Opened."
+4. Before kickoff: "Change my gamble". After kickoff: "Locked. An organizer opens it at half time." After that: "Opened."
 
 ### Match console (laptop)
 
@@ -142,11 +142,11 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 - Start Match, Half Time, Second Half and Full Time need a one-second hold, or a confirmation by keyboard.
 - Event shortcuts are shown on the buttons and are ignored while typing in a field.
 - Connection state is always written out: "Synced", "4 events waiting", or "Offline, still recording".
-- At half time, each captain's gamble shows as "Opened" or "No gamble opened". Nothing has to be pressed.
+- At half time, each captain's gamble shows as "Not opened yet", "Opened" or "No gamble on this match".
 - No decorative animation.
 
 ### Admin
-A people list (search, set role, set team), coin tosses, data export, and the audit log.
+Three pages, each in the top menu after Match console: **People** (search, set role, set team), **Team colours** and **Change log**. On screens too narrow for them, the account page links to them. The account button opens "Your account" for every role.
 
 ## 7. Motion
 
@@ -232,7 +232,7 @@ scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
 | Change | Server does, in one transaction |
 |---|---|
 | Start Match | Checks no other match is live, 6 starters per side and any missing third-match gamble; locks gambles; stamps the time |
-| Half Time | Stamps the time. This match's gambles then open by themselves |
+| Half Time | Stamps the time. **Open gambles** then appears beside **Start second half** if there are any |
 | Second Half | Stamps the time |
 | Full Time | Finishes. A level knockout goes to penalties. |
 | Undo | Returns to the previous state, clears its stamp, keeps the audit entry. Undoing Start Match does **not** unlock a gamble. |
@@ -247,7 +247,7 @@ Each change sends the match `version` it expects. If another laptop acted first,
 
 **Save, on the server:** locks the match row, then accepts only if the match is `scheduled`, the user captains that team, and the team is playing in it. Because Start Match locks the same row, a change cannot slip in during kickoff.
 
-**Open, on the server:** `openDueGambles` runs whenever the tournament or a console is loaded. It opens every locked gamble whose first half is over, so no timer is needed and a missed or offline half time is caught up. The database refuses to open one earlier.
+**Open, on the server:** at half time an organizer's button calls `openGambles`. From the second half on, `openDueGambles` opens any that are left whenever the tournament or a console is loaded, so no timer is needed. The database refuses anything earlier.
 
 **Who sees a pick before that:** only the account that placed it (`placed_by`), so an admin cannot make themselves captain to look.
 

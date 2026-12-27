@@ -32,8 +32,9 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
       .eq("match_id", matchId).is("voided_at", null)),
   ]);
 
-  // Only opened ones may leave the server: which match a sealed gamble is on is private.
-  const opened = (await openDueGambles(gambles as StoredGamble[], () => match.status)).filter((g) => g.opened_at);
+  // Until half time only opened ones may leave the server: which match a sealed gamble is on is private.
+  const current = await openDueGambles(gambles as StoredGamble[], () => match.status);
+  const opened = current.filter((g) => g.opened_at);
 
   const entries = lineups.map(toLineupEntry);
   const previousLineups = match.status !== "scheduled" ? [] : teamIds.flatMap((teamId): LineupEntry[] => {
@@ -53,6 +54,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
     openedGambles: opened.map((g) => ({
       matchId: g.match_id, teamId: g.team_id, pick: g.opened_pick!, openedAt: new Date(g.opened_at!).toISOString(),
     })),
+    sealedTeamIds: match.status === "half_time" ? current.filter((g) => !g.opened_at).map((g) => g.team_id) : null,
     previousLineups,
     otherLiveMatchId: live && live.id !== matchId ? live.id : null,
     nextMatchId: matches.find((m) => m.status === "scheduled" && m.id !== matchId)?.id ?? null,

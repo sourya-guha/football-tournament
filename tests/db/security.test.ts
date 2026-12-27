@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { listAudit, listUsers, setRole } from "@/lib/server/admin";
 import { loadUser } from "@/lib/server/auth";
 import { recordEvent, voidEvent } from "@/lib/server/events";
-import { myGamble, saveGamble } from "@/lib/server/gambles";
+import { myGamble, openGambles, saveGamble } from "@/lib/server/gambles";
 import { confirmBracket, recordToss, setLineup, startMatch } from "@/lib/server/matches";
 import { savePlayer } from "@/lib/server/players";
 import type { AppUser } from "@/lib/server/roles";
@@ -80,7 +80,7 @@ describe("server functions check the role", () => {
       const calls = [
         startMatch(user, { matchId: 1, expectedVersion: 0 }), recordEvent(user, event), voidEvent(user, { id: ID }),
         setLineup(user, { matchId: 1, teamId: 4, starters: [], keeperId: null }), recordToss(user, { winningOrder: [1, 2] }),
-        confirmBracket(user, { order: [1, 2, 3, 4] }), listAudit(user),
+        confirmBracket(user, { order: [1, 2, 3, 4] }), listAudit(user), openGambles(user, { matchId: 1 }),
       ];
       for (const call of calls) expect(await code(call)).toBe(expected);
     }

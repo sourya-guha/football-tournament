@@ -171,7 +171,7 @@ If time runs short, cut from 4.13 upward.
 
 **Each match**
 - [ ] Line-ups set, any third-match gamble warning handled, then Start Match
-- [ ] Half time: check that the gambles opened by themselves
+- [ ] Half time: hold **Open gambles**
 - [ ] Full time: check score and scorers with the referee, then export
 
 **After match 9**

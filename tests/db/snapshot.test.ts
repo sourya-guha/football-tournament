@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { saveGamble } from "@/lib/server/gambles";
+import { openGambles, saveGamble } from "@/lib/server/gambles";
 import { voidEvent } from "@/lib/server/events";
 import { endFirstHalf } from "@/lib/server/matches";
 import { loadTournament } from "@/lib/server/data";
@@ -39,6 +39,7 @@ describe("public snapshot", () => {
   it("shows the gamble once opened, resolves names and leaves out undone events", async () => {
     const version = (await loadTournament()).matches[0]!.version;
     expect((await endFirstHalf(organizer, { matchId: 1, expectedVersion: version })).ok).toBe(true);
+    expect((await openGambles(organizer, { matchId: 1 })).ok).toBe(true);
     let s = await take();
     expect(s.openedGambles).toMatchObject([{ matchId: 1, teamId: 4, pick: "win" }]);
     const goal = s.current!.events.find((e) => e.type === "goal")!;

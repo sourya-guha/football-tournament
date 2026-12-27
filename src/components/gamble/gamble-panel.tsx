@@ -65,10 +65,10 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
         {published ? <StatusMessage tone="success">Opened. Everyone can see it now.</StatusMessage>
           : match.status === "scheduled" ? (
             <>
-              <StatusMessage tone="success">Sealed. You can change it until kickoff. It opens by itself at half time.</StatusMessage>
+              <StatusMessage tone="success">Sealed. You can change it until kickoff. An organizer opens it at half time.</StatusMessage>
               <Button variant="quiet" className="self-start" onClick={() => { setJustSealed(false); setChanging(true); }}>Change my gamble</Button>
             </>
-          ) : match.status === "first_half" ? <StatusMessage>Locked. It opens by itself at half time.</StatusMessage>
+          ) : match.status === "first_half" || match.status === "half_time" ? <StatusMessage>Locked. An organizer opens it at half time.</StatusMessage>
           : <StatusMessage>Your gamble is being opened.</StatusMessage>}
       </div>
     );
@@ -132,7 +132,7 @@ function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel,
     <form onSubmit={seal} className="flex flex-col gap-6">
       <p className="max-w-prose text-dust">
         Every captain gambles once, on one group match. Right adds 1 point, wrong takes 1 away, and a draw changes nothing.
-        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until half time, when the gamble opens by itself.
+        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until an organizer opens the gamble at half time.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
       {open.length === 1 && !replacing && <StatusMessage>This is your last chance. Without a gamble you lose 1 point.</StatusMessage>}

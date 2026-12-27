@@ -55,8 +55,9 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   expect(await state()).toEqual({ ...none, status: "sealed" });
   const step = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [organizer.id]);
   await step("end_first_half");
-  expect(await state()).toEqual({ ...none, status: "opened", pick: "win" });
+  expect(await state()).toEqual({ ...none, status: "sealed" });
   await step("start_second_half");
+  expect(await state()).toEqual({ ...none, status: "opened", pick: "win" });
   await step("end_second_half");
   expect(await state()).toEqual({ ...none, status: "opened", pick: "win", result: "correct" });
   await sql("update public.gambles set voided_at = now()");

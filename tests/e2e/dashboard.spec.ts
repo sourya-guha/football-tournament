@@ -58,12 +58,16 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
   if (process.env.SHOTS) await laptop.screenshot({ path: `${process.env.SHOTS}/console-gambled.png`, fullPage: true });
 });
 
+const PATHS: Record<string, RegExp> = {
+  Gamble: /\/captain$/, Dashboard: /\/dashboard$/, People: /\/admin$/, "Team colours": /\/admin\/colours$/, "Change log": /\/admin\/log$/,
+};
+
 test("the menu leads each role to its own page", async ({ browser, baseURL }, info) => {
   await resetDb();
   const roles = await Promise.all([createUser("viewer"), createUser("captain", 4), createUser("organizer"), createUser("admin")]);
   const phone = info.project.name === "phone";
   const matchConsole = phone ? "Console" : "Match console";
-  const own = [[], ["Gamble"], [matchConsole], ["Dashboard", matchConsole]];
+  const own = [[], ["Gamble"], [matchConsole], ["Dashboard", matchConsole, ...(phone ? [] : ["People", "Team colours", "Change log"])]];
   for (const [i, user] of roles.entries()) {
     const context = await browser.newContext({ ...info.project.use, ...(phone && { viewport: { width: 360, height: 740 } }), baseURL });
     await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
@@ -76,15 +80,18 @@ test("the menu leads each role to its own page", async ({ browser, baseURL }, in
     expect(await menu.getByRole("link").evaluateAll((links) => links.filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent))).toEqual([]);
     for (const name of own[i]!) {
       await menu.getByRole("link", { name }).click();
-      await expect(page).toHaveURL(name === "Gamble" ? /\/captain$/ : name === "Dashboard" ? /\/dashboard$/ : /\/console$/, { timeout: 20_000 });
+      await expect(page).toHaveURL(PATHS[name] ?? /\/console$/, { timeout: 20_000 });
       await expect(menu.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-${name.replace(" ", "-")}-${info.project.name}.png` });
     }
     await menu.getByRole("link", { name: "Teams" }).click();
     await expect(page).toHaveURL(/\/teams$/);
     if (process.env.SHOTS && !phone) {
-      await page.setViewportSize({ width: 768, height: 500 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+      for (const width of [1280, 1024, 768]) {
+        await page.setViewportSize({ width, height: 500 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-${width}.png` });
+      }
       await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-narrow.png` });
     }
     await context.close();

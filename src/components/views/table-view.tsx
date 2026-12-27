@@ -56,7 +56,7 @@ export function TableView({ snapshot, offsetMs, stale = false, epoch }: { snapsh
         <section aria-labelledby="gambles-title" className="mt-6">
           <h2 id="gambles-title" className="mb-3 font-display text-xl font-semibold">Gambles</h2>
           <GambleList teams={snapshot.teams} gambles={snapshot.gambles} />
-          <p className="mt-3 max-w-prose text-sm text-dust">Each captain gambles once. The match and the pick stay secret until it opens by itself at half time.</p>
+          <p className="mt-3 max-w-prose text-sm text-dust">Each captain gambles once. The match and the pick stay secret until an organizer opens it at half time.</p>
         </section>
       )}
       <p>

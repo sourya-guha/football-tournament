@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/types";
 import { cx } from "../ui/cx";
 import { Icon, type IconName } from "../ui/icons";
+import { ADMIN_PAGES } from "./admin-pages";
 
 type Item = { href: string; label: string; /** Where space is short. */ short?: string; icon: IconName };
 
@@ -24,14 +25,16 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
 };
 const itemsFor = (role?: Role) => [...ITEMS, ...(role ? ROLE_ITEMS[role] : [])];
 
-const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const isCurrent = (path: string, href: string) => (href === "/" || href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));
 
 /** Laptop navigation, along the top. */
 export function TopNav({ role }: { role?: Role }) {
   const path = usePathname();
+  const admin = role === "admin";
+  const items = [...itemsFor(role).map((i) => ({ ...i, wide: false })), ...(admin ? ADMIN_PAGES.map((i) => ({ ...i, wide: true })) : [])];
   return (
     <nav aria-label="Main" className="hidden self-stretch md:flex">
-      {itemsFor(role).map(({ href, label }) => {
+      {items.map(({ href, label, wide }) => {
         const current = isCurrent(path, href);
         return (
           <Link
@@ -39,7 +42,9 @@ export function TopNav({ role }: { role?: Role }) {
             href={href}
             aria-current={current ? "page" : undefined}
             className={cx(
-              "flex items-center border-b-2 px-3 whitespace-nowrap lg:px-4 -outline-offset-2 transition-colors",
+              "items-center border-b-2 whitespace-nowrap -outline-offset-2 transition-colors",
+              wide ? "hidden lg:flex" : "flex",
+              admin ? "px-3 lg:px-2 xl:px-3" : "px-3 lg:px-4",
               current ? "border-ivory font-semibold" : "border-transparent text-dust hover:text-ivory",
             )}
           >

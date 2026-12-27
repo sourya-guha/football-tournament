@@ -2,6 +2,7 @@
 
 import { requireRole, type AppUser } from "@/lib/server/auth";
 import { attempt, type ServerResult } from "@/lib/server/errors";
+import { openGambles } from "@/lib/server/gambles";
 import { setBreak, setDelay, setHalfLength, setLineup, setWalkover, startMatch, undoMatch } from "@/lib/server/matches";
 import { savePlayer } from "@/lib/server/players";
 import type { LineupEntry, Match, Player } from "@/lib/types";
@@ -16,6 +17,9 @@ type Input<F extends (user: never, input: never) => unknown> = Parameters<F>[1];
 
 export async function startMatchAction(input: Input<typeof startMatch>): Promise<ServerResult<Match>> {
   return asOrganizer((user) => startMatch(user, input));
+}
+export async function openGamblesAction(input: Input<typeof openGambles>): Promise<ServerResult> {
+  return asOrganizer((user) => openGambles(user, input));
 }
 export async function undoMatchAction(input: Input<typeof undoMatch>): Promise<ServerResult<Match>> {
   return asOrganizer((user) => undoMatch(user, input));

@@ -54,7 +54,7 @@ Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-
 
 ## Constraints that are easy to break
 
-- **Gamble secrecy:** organizers must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them by itself once half time is recorded; nobody has a button for it. Gambles lock on Start Match, never at a clock time.
+- **Gamble secrecy:** organizers must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them when an organizer presses Open gambles at half time, or by itself once the second half starts. Gambles lock on Start Match, never at a clock time.
 - **Derived scores:** scores, stats and rankings are calculated from match events, never stored as typed-in values. Undo voids events rather than deleting them.
 - **Live updates use cached polling, not Supabase Realtime.** The free Realtime limit of 100 messages per second cannot fan out a goal to about 150 phones.
 - **No local SQLite:** Vercel's filesystem is not persistent. The database is Supabase Free, which has no automatic backups and can pause after a week of low activity.

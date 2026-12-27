@@ -61,8 +61,9 @@ test("captain, organizer and viewer go through a whole match together", async ({
 
   await shot(viewer, "goal");
 
-  // Nobody presses anything: both open by themselves, everywhere.
+  // One button opens both, everywhere.
   await hold(laptop, "Half time");
+  await hold(laptop, "Open gambles");
   await expect(captain.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
   await expect(laptop.getByTestId("gamble-5")).toContainText("Opened: a win", SOON);
   await expect(laptop.getByTestId("gamble-4")).toContainText("Opened: a win", SOON);

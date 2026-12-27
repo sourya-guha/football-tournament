@@ -18,7 +18,7 @@ export default async function CaptainPage() {
   if (user.role !== "captain" || user.teamId === null) redirect("/login");
   const [data, gamble] = await Promise.all([loadTournament(), myGamble(user), noteCaptainVisit(user)]);
   return (
-    <PageShell account={{ name: user.displayName || user.email, role: user.role, href: "/login" }}>
+    <PageShell account={{ name: user.displayName || user.email, role: user.role }}>
       {gamble.ok ? (
         <LiveProvider initial={buildSnapshot(data, new Date().getTime())}>
           <CaptainView teamId={user.teamId} players={data.players.filter((p) => p.teamId === user.teamId)} gamble={gamble.data} />

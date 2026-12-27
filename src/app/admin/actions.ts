@@ -12,6 +12,6 @@ export async function setRoleAction(input: Parameters<typeof setRole>[1]) {
 
 export async function setTeamColourAction(input: Parameters<typeof setTeamColour>[1]) {
   const result = await setTeamColour(await getUser(), input);
-  if (result.ok) revalidatePath("/admin");
+  if (result.ok) revalidatePath("/admin/colours");
   return result;
 }

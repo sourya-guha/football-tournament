@@ -7,7 +7,7 @@ import { Button, buttonClass, cx, EmptyState, HoldButton, matchLabel, Sheet } fr
 import { matchOutcome } from "@/lib/tournament";
 import { EventLog } from "./event-log";
 import { ConsoleFrame } from "./frame";
-import { HalfTimeGambles } from "./half-time-gambles";
+import { HalfTimeGambles, OpenGamblesButton } from "./half-time-gambles";
 import { LineupEditor, missingForTeam } from "./lineup-editor";
 import { LivePad } from "./live-pad";
 import { MatchBar } from "./match-bar";
@@ -163,7 +163,7 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
           ))}
         </div>
         {half === 1 ? (
-          <HoldButton key="ht" onConfirm={() => void recorder.clock("end_first_half")} confirmText={match.stage === "group" ? "End the first half? Any gamble on this match opens now." : "End the first half?"}>Half time</HoldButton>
+          <HoldButton key="ht" onConfirm={() => void recorder.clock("end_first_half")} confirmText="End the first half?">Half time</HoldButton>
         ) : (
           <HoldButton key="ft" onConfirm={() => void recorder.clock("end_second_half")} confirmText="End the match?">Full time</HoldButton>
         )}
@@ -172,7 +172,12 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
   }
 
   if (match.status === "half_time") {
-    return <HoldButton onConfirm={() => void recorder.clock("start_second_half")} confirmText="Start the second half?">Start second half</HoldButton>;
+    return (
+      <>
+        <OpenGamblesButton view={view} />
+        <HoldButton onConfirm={() => void recorder.clock("start_second_half")} confirmText="Start the second half?">Start second half</HoldButton>
+      </>
+    );
   }
 
   if (match.status === "penalties" && home && away) {
