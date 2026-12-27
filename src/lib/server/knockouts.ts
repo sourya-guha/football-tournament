@@ -83,6 +83,9 @@ export const makeBackup = (user: User): Promise<ServerResult<Record<string, unkn
       }
       backup[table] = rows;
     }
+    // The dashboard shows when the last one was saved. A backup in hand matters more than this note.
+    const note = await db().from("audit_log").insert({ actor: user.id, action: "save_backup", target: "tournament" });
+    if (note.error) console.error(`Could not note the backup: ${note.error.message}`);
     return backup;
   });
 

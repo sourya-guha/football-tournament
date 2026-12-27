@@ -11,15 +11,16 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/matches", label: "Matches", icon: "matches" },
   { href: "/teams", label: "Teams", icon: "teams" },
 ];
+const ADMIN_ITEMS: typeof ITEMS = [...ITEMS, { href: "/dashboard", label: "Dashboard", icon: "dashboard" }];
 
 const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 /** Laptop navigation, along the top. */
-export function TopNav() {
+export function TopNav({ admin = false }: { admin?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="hidden self-stretch md:flex">
-      {ITEMS.map(({ href, label }) => {
+      {(admin ? ADMIN_ITEMS : ITEMS).map(({ href, label }) => {
         const current = isCurrent(path, href);
         return (
           <Link
@@ -40,12 +41,12 @@ export function TopNav() {
 }
 
 /** Phone navigation, within thumb reach. */
-export function BottomNav() {
+export function BottomNav({ admin = false }: { admin?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 bg-cloth pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="flex">
-        {ITEMS.map(({ href, label, icon }) => {
+        {(admin ? ADMIN_ITEMS : ITEMS).map(({ href, label, icon }) => {
           const current = isCurrent(path, href);
           return (
             <li key={href} className="flex-1">

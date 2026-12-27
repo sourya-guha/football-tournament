@@ -4,7 +4,8 @@ import { loadListState } from "@/app/console/load";
 import { loadTournament } from "@/lib/server/data";
 import type { AppUser } from "@/lib/server/roles";
 import { buildSnapshot } from "@/lib/server/snapshot";
-import { captainChecks, noteCaptainVisit, recordVisit, visitSummary } from "@/lib/server/visits";
+import { makeBackup } from "@/lib/server/knockouts";
+import { captainChecks, noteCaptainVisit, recordVisit, siteHealth, visitSummary } from "@/lib/server/visits";
 import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, playMatch } from "../helpers/factories";
 
@@ -77,4 +78,19 @@ it("shows admins how ready each captain is", async () => {
     expect((await captainChecks(user, tournament)).ok).toBe(false);
     expect((await visitSummary(user)).ok).toBe(false);
   }
+});
+
+it("says when the last backup was saved, and what has finished since", async () => {
+  const health = async () => {
+    const result = await siteHealth(admin, await loadTournament());
+    if (!result.ok) throw new Error(result.error);
+    return result.data;
+  };
+  expect(await health()).toMatchObject({ lastBackupAt: null, finishedSinceBackup: 0, lastEventAt: null });
+  await createSquads([5]);
+  await playMatch(1, "finished", organizer, { home: 1 });
+  expect(await health()).toMatchObject({ lastBackupAt: null, finishedSinceBackup: 1, lastEventAt: expect.any(String) });
+  expect((await makeBackup(admin)).ok).toBe(true);
+  expect(await health()).toMatchObject({ lastBackupAt: expect.any(String), finishedSinceBackup: 0 });
+  for (const user of [null, viewer, captain, organizer]) expect((await siteHealth(user, await loadTournament())).ok).toBe(false);
 });

@@ -42,7 +42,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
 
 ## 4. Emails
 
-Supabase's own email service sends only a couple of messages an hour, so confirmations and password resets need another sender. Create an account with an email service such as Resend, verify your domain, and enter its SMTP details in Supabase under Authentication, Emails. Then raise the email limit under Rate Limits.
+Supabase's own email service sends only a couple of messages an hour, and only to members of the Supabase project, so confirmations and password resets need another sender. Create an account with an email service such as Resend, verify your domain, and enter its SMTP details in Supabase under Authentication, Emails. Then raise the email limit under Rate Limits.
 
 Until this works, ask captains and organizers to use Google.
 

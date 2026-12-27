@@ -33,7 +33,7 @@ test("every page meets WCAG AA for every role", async ({ browser, baseURL }, inf
     [null, ["/", "/table", "/matches", "/matches/1", "/matches/1?tab=stats", "/matches/1?tab=events", "/matches/2?tab=lineups", "/matches/13",
       "/teams", "/teams/4", `/players/${squads[4].playerIds[3]}`, "/leaders", "/login", "/nothing-here"]],
     [captain, ["/captain"]],
-    [admin, ["/admin", "/console/knockouts"]],
+    [admin, ["/admin", "/dashboard", "/console/knockouts"]],
     // The console is for laptops.
     [organizer, info.project.name === "laptop" ? ["/console", "/console/1", "/console/3"] : []],
   ];

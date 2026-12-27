@@ -73,6 +73,33 @@ export const captainChecks = (user: User, tournament: TournamentData): Promise<S
     });
   });
 
+export interface SiteHealth {
+  databaseMs: number;
+  /** When an admin last downloaded a full backup. */
+  lastBackupAt: string | null;
+  finishedSinceBackup: number;
+  lastEventAt: string | null;
+}
+
+export const siteHealth = (user: User, { matches }: TournamentData): Promise<ServerResult<SiteHealth>> =>
+  attempt(async () => {
+    assertRole(user, "admin");
+    const start = performance.now();
+    const [backup, event] = await Promise.all([
+      db().from("audit_log").select("at").eq("action", "save_backup").order("id", { ascending: false }).limit(1).maybeSingle(),
+      db().from("match_events").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const databaseMs = Math.round(performance.now() - start);
+    const error = backup.error ?? event.error;
+    if (error) throw new Error(`Could not check the site: ${error.message}`);
+    const lastBackupAt: string | null = backup.data?.at ?? null;
+    const since = lastBackupAt ? Date.parse(lastBackupAt) : 0;
+    return {
+      databaseMs, lastBackupAt, lastEventAt: event.data?.created_at ?? null,
+      finishedSinceBackup: matches.filter((m) => m.finishedAt && Date.parse(m.finishedAt) > since).length,
+    };
+  });
+
 /** Never stops the page from opening. */
 export async function noteCaptainVisit(user: AppUser): Promise<void> {
   const { error } = await db().from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("user_id", user.id);

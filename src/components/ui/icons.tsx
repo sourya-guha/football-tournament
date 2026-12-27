@@ -110,6 +110,7 @@ const ICONS = {
     </>
   ),
   teams: <path d="M8.5 3.5 3 6.5l1.8 4.6 2.7-.9v10.3h9V10.2l2.7.9L21 6.5l-5.5-3a3.6 3.6 0 0 1-7 0z" />,
+  dashboard: <path d="M4 4h7v9H4zM13.5 4H20v5h-6.5zM13.5 11.5H20V20h-6.5zM4 15.5h7V20H4z" />,
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

@@ -114,7 +114,7 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 - `src/lib/gamble/crypto.ts`
 - `src/lib/offline/queue.ts`
 - `src/app/api/live/route.ts`
-- `src/app/(public)/`, `src/app/captain/`, `src/app/console/`, `src/app/admin/`
+- `src/app/(public)/`, `src/app/captain/`, `src/app/console/`, `src/app/admin/`, `src/app/dashboard/` (admin only: visits, captain checks, site health)
 - `supabase/migrations/`, `supabase/seed.sql` (teams, fixtures)
 - `tests/e2e/`
 

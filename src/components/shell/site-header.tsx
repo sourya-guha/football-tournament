@@ -23,7 +23,7 @@ export function SiteHeader({ account }: { account?: Account | null }) {
           Boots &amp; Brotherhood Cup
         </span>
       </Link>
-      <TopNav />
+      <TopNav admin={account?.role === "admin"} />
       <div className="ml-auto min-w-0">
         {account ? (
           <Link href={account.href ?? ROLES[account.role].href} className="flex min-h-tap items-center gap-2 text-dust hover:text-ivory">

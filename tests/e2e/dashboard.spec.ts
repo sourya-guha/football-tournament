@@ -26,17 +26,28 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
   }
 
   const page = await open(admin);
-  await page.goto("/admin");
-  const overview = page.getByRole("tabpanel", { name: "Overview" });
-  await expect(overview.getByText("Visitors so far")).toBeVisible({ timeout: 20_000 });
-  await expect(overview.getByRole("listitem").filter({ hasText: "Inter Mommy" }).first()).toBeVisible();
+  await page.goto("/teams");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Visitors so far")).toBeVisible();
+  await expect(page.getByText(/^Working, answered in/)).toBeVisible();
+  await expect(page.getByText("None saved yet")).toBeVisible();
   const check = page.getByTestId("captain-check-4");
   for (const text of ["Test Captain", "Hasn't opened their team page yet", "8 players, 0 with a photo", "Gambled, not opened"]) await expect(check).toContainText(text);
   await expect(page.getByTestId("captain-check-5")).toContainText("No account for Mehraj yet");
   expect(sent).toEqual(["/", "/teams/4"]);
-  await expect(overview.getByText("Most viewed pages")).toBeVisible();
+  await expect(page.getByText("Most viewed pages")).toBeVisible();
   expect((await sql<{ path: string }>("select path from public.page_counts")).map((r) => r.path)).toEqual(expect.arrayContaining(["/", "/teams/4"]));
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/overview-${info.project.name}.png`, fullPage: true });
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dashboard-${info.project.name}.png`, fullPage: true });
+
+  // Only an admin has it, by the menu or by its address.
+  await visitor.goto("/teams");
+  await expect(visitor.getByRole("link", { name: "Teams" }).first()).toBeAttached();
+  await expect(visitor.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
+  const other = await open(organizer);
+  await other.goto("/dashboard");
+  await expect(other).toHaveURL(/\/login$/);
+  await expect(other.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
 
   if (info.project.name !== "laptop") return; // the console is for laptops
   const laptop = await open(organizer);

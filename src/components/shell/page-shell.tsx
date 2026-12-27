@@ -36,7 +36,7 @@ export function PageShell({
         {title && <h1 className="mb-4 font-display text-2xl font-bold md:mb-6 md:text-3xl">{title}</h1>}
         {children}
       </main>
-      <BottomNav />
+      <BottomNav admin={account?.role === "admin"} />
     </>
   );
 }
