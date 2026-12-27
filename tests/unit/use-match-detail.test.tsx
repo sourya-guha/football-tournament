@@ -67,4 +67,22 @@ describe("useMatchDetail", () => {
     await setup(snapshot, null, null);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("asks again by itself after an old answer, because the next snapshot can be a minute away", async () => {
+    const { snapshot } = tournamentAt("09:40");
+    const { show, result } = await setup({ ...snapshot, version: 1 } as LiveSnapshot);
+    fetchMock.mockClear();
+    vi.useFakeTimers();
+    try {
+      answers = [later(snapshot, 29).serverNow, later(snapshot, 33).serverNow];
+      await show({ ...later(snapshot, 30), version: 2 } as LiveSnapshot); // a line-up change: match and score look the same
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      expect(result.current?.serverNow).toBe(later(snapshot, 33).serverNow);
+      await act(() => vi.advanceTimersByTimeAsync(20_000));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
