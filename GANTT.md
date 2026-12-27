@@ -1,138 +1,149 @@
-# Boots & Brotherhood Cup: parallel build plan
+# Boots & Brotherhood Cup: Season 1 redesign, parallel build plan
 
-Splits `TASK.md` into tracks that can be built at the same time. Build started 27 Dec 2026.
+Splits `TASK.md` Stage 7 between agents that work at the same time. **Status: waiting. Nothing starts until the user says "start".**
 
-**Answer: 3 subagents at a time**, plus the main session, which sets up, merges and checks.
+The plan for the first build (27 Dec) is in this file's git history.
+
+**Answer: 3 agents at a time**, plus the main session, which prepares, merges and checks.
 
 ## 1. Gantt chart
 
-Minutes from "start". These are Claude's working-time estimates, not measurements; allow **2 to 4 hours** in total for failed tests, fixes and permission prompts.
+Minutes from "start". Estimates, based on the first build, which took about 2 hours of working time with 3 agents. Allow **3 to 5 hours** in total for failed tests, fixes and permission questions.
 
 ```
-Minutes     0    10   20   30   40   50   60   70   80   90   100  110  120
-            |----|----|----|----|----|----|----|----|----|----|----|----|
-Main        [ S0  ]          G1                   G2         [ Final     ]
-Agent A            [ T1 ][T4 ] [ T5 ][  T8    ]    [ T11  ]
-Agent B            [   T2    ] [   T7   ][ T10 ]   [   T13   ]
-Agent C            [  T3  ]    [  T6  ][  T9   ]   [T12 ]
+Minutes     0    15   30   45   60   75   90   105  120  135  150
+            |----|----|----|----|----|----|----|----|----|----|
+Main        [ S0 Prepare ]        [G1]      [G2]      [G3][ Final    ]
+Agent A                  [T1 Awards ][T4 Gallery  ][T7 Private pages]
+Agent B                  [T2 Look   ][T5 Home     ][T8 Public pages ]
+Agent C                  [T3 Instant][T6 Teams    ][T9 3D trophies  ]
 ```
 
 ```mermaid
 gantt
-    title Build plan (hours:minutes from start)
+    title Season 1 redesign (hours:minutes from start)
     dateFormat HH:mm
     axisFormat %H:%M
 
     section Main session
-    S0 Setup and shared contracts      :crit, s0, 00:00, 15m
-    G1 Merge and check                 :crit, g1, 00:37, 3m
-    G2 Merge and check                 :crit, g2, 01:16, 2m
-    Final review and local load test   :crit, fin, 01:38, 27m
+    S0 Prepare shared parts            :crit, s0, 00:00, 30m
+    G1 Merge and check                 :crit, g1, 00:55, 5m
+    G2 Merge and check                 :crit, g2, 01:25, 5m
+    G3 Merge and check                 :crit, g3, 01:55, 5m
+    Final checks and review            :crit, fin, 02:00, 35m
 
     section Agent A
-    T1 Tournament rules                :t1, 00:15, 12m
-    T4 Encryption and offline queue    :t4, 00:27, 10m
-    T5 Login and admin                 :t5, 00:40, 12m
-    T8 Captains and gamble             :t8, 00:54, 20m
-    T11 Intro and animations           :t11, 01:18, 14m
+    T1 Awards                          :t1, 00:30, 25m
+    T4 Gallery and backups             :t4, 01:00, 25m
+    T7 Console, captain, admin pages   :t7, 01:30, 25m
 
     section Agent B
-    T2 Database and security           :crit, t2, 00:15, 22m
-    T7 Match console                   :crit, t7, 00:40, 22m
-    T10 Knockouts and export           :crit, t10, 01:04, 12m
-    T13 Browser tests                  :crit, t13, 01:18, 20m
+    T2 Look, scoreboard, points table  :crit, t2, 00:30, 25m
+    T5 Home, film, moving matches      :crit, t5, 01:00, 25m
+    T8 Matches, bracket, player pages  :crit, t8, 01:30, 25m
 
     section Agent C
-    T3 Design system and match rail    :t3, 00:15, 17m
-    T6 Live data, live page and table  :t6, 00:40, 14m
-    T9 Public pages                    :t9, 00:56, 16m
-    T12 Extras                         :t12, 01:18, 10m
+    T3 Instant scores                  :t3, 00:30, 20m
+    T6 Teams, rules, login rings       :t6, 01:00, 20m
+    T9 3D trophies                     :t9, 01:30, 20m
 ```
 
 ## 2. Why 3 agents
 
-| Agents | Estimated time | Verdict |
-|---|---|---|
-| 1 | about 4 h | Slow, but the safest fallback |
-| **3** | **about 2 h** | **Best fit** |
-| 4 or more | about 2 h | No faster |
+- **There are three separate lines of work at any time.** Every page needs the new look first, so a fourth agent would mostly wait.
+- **Browser tests take turns.** They share one test database, where only one match can be live at a time.
+- **This laptop is nearly full.** Checked 28 Dec: 3 GB of 15.7 GB memory free, 8.8 GB of disk free.
 
-- **The chart never has more than 3 useful tracks at once.** The longest chain, S0 → T2 → T7 → T10 → T13 → Final, sets the finish time, and extra agents cannot shorten it.
-- **This laptop has limits:** 8 cores and 15.7 GB of memory, with only 2.8 GB free when checked, and 21 GB of free disk. Three agents plus the test database need more free memory than that.
-- Aim for at least 6 GB free before starting. If memory stays low, use 2 agents.
+| Free memory at start | Agents |
+|---|---|
+| 6 GB or more | 3 |
+| 4 to 6 GB | 2: Agent C's tracks follow Agent A's |
+| Under 4 GB | 1, or close other programs first |
+
+Also needs at least 5 GB of free disk. The main session checks both before starting and tells the user.
 
 ## 3. Tracks
 
-Each track owns its folders. No other running track may edit them.
+Each track owns its files. No other running track may edit them.
 
-| Track | Branch | Tasks | Owns | Needs |
-|---|---|---|---|---|
-| S0 | `main` | 1.1 | Config, all packages, shared types, database tables, folder layout | None |
-| T1 | `feat/rules` | 1.2, 1.3, 1.4, scoring part of 3.5 | `src/lib/tournament/` | S0 |
-| T2 | `feat/database` | 1.5, 1.6, 1.7, server side of 3.3 and 3.4 | `supabase/`, `src/lib/server/` | S0 |
-| T3 | `feat/design-system` | 2.1, 4.3 | `src/components/ui/`, `src/components/rail/`, global styles | S0 |
-| T4 | `feat/crypto-queue` | 3.2, queue part of 2.5 | `src/lib/gamble/`, `src/lib/offline/` | S0 |
-| T5 | `feat/auth-admin` | 2.2 | `src/app/(auth)/`, `src/app/admin/` | T2, T3 |
-| T6 | `feat/live` | 2.6, 2.7 | `src/app/api/live/`, home and table pages | T1, T2, T3 |
-| T7 | `feat/console` | 2.3, 2.4, rest of 2.5 | `src/app/console/` | T1, T2, T3, T4 |
-| T8 | `feat/captains` | 3.1, 3.3, 3.4, rest of 3.5 | `src/app/captain/`, `src/components/gamble/` | T4, T5 |
-| T9 | `feat/public-pages` | 4.2 | Matches, teams, players and leaders pages | T6 |
-| T10 | `feat/knockouts` | 4.1, 4.8 | `src/app/console/knockouts/`, bracket page, export | T7 |
-| T11 | `feat/motion` | 4.4, 4.5, 4.6 | `src/components/motion/`, `public/media/` | T8, T9 |
-| T12 | `feat/extras` | 4.9 to 4.12 | `src/components/extras/` | T9, T10 |
-| T13 | `test/e2e` | Automated checks for Gates 2, 3 and 4 | `tests/e2e/` | T8, T10 |
-| Final | `main` | 4.7, 5.1, local 5.2, 5.5 | Everything | All |
+| Track | Branch | Tasks | Owns |
+|---|---|---|---|
+| S0 Main | `main` | 7.2, 7.3, colours in 7.4 | Everything. See section 4 |
+| T1 A | `s1/awards` | 7.9 | `src/app/(public)/awards/`, `src/components/awards/`, `src/lib/server/awards.ts`, Man of the Match button in `src/components/console/` |
+| T2 B | `s1/look` | 7.5, 7.6, shirt outlines in 7.4 | `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ui/`, `shell/`, `rail/`, `views/scoreboard.tsx`, `views/table-view.tsx` |
+| T3 C | `s1/instant` | 7.12, 7.13 | `src/app/api/live/`, `src/components/live/`, `src/lib/server/snapshot.ts` |
+| T4 A | `s1/gallery` | 7.10, 7.11 | `src/app/(public)/gallery/`, `src/components/gallery/`, `src/lib/server/gallery.ts`, backup part of `src/lib/server/knockouts.ts`, `scripts/restore-backup.mjs` |
+| T5 B | `s1/home` | 7.7, moving matches in 7.15 | `src/app/(public)/page.tsx`, `views/live-view.tsx`, `views/home-state.ts`, `views/fixtures.tsx`, `src/components/motion/` |
+| T6 C | `s1/teams` | 7.8, 7.14b | `src/app/(public)/teams/`, `views/teams-view.tsx`, `views/team-view.tsx`, `src/app/(auth)/`, `src/components/auth/login-form.tsx`, `new-password-form.tsx` |
+| T7 A | `s1/private-pages` | 7.14, private half | `src/app/console/`, `captain/`, `admin/`, `dashboard/` and their components, `src/components/gamble/` |
+| T8 B | `s1/public-pages` | 7.14, public half; rest of 7.15 | Matches, match, player and leaders pages, other files in `views/`, `src/components/motion/`, `src/app/preview/` |
+| T9 C | `s1/trophies` | 7.15b | `src/app/(public)/awards/[award]/`, `src/components/trophies/` |
+| Final Main | `main` | 7.16, 7.17 | Everything |
 
-**Where tracks meet:** S0 defines empty slots and shared types first. For example, T7 leaves a half-time slot in the console and T8 supplies the gamble panel for it. The main session connects the pieces during merges.
+**What each track needs:** T1 to T3 need S0. T4 to T6 need G1. T7 to T9 need G2. The final checks need G3.
 
-## 4. Worktrees and commits
+**If time runs short,** drop T9, then the extras in T5 and T8, then T3. Never drop S0, T1, T2 or T7.
 
-Worktrees live in an ignored folder inside the project, so agents can work there without extra permission prompts and share one `node_modules`:
+## 4. What the main session prepares first (S0)
+
+Done alone, because these touch nearly every folder and would make agents break each other's work.
+
+1. Commit this plan, check memory and disk, and save a local test backup.
+2. **Remove the organizer role** everywhere (about 55 files) and prove it with tests.
+3. **20-minute knockouts:** new lengths, new times, tests.
+4. **All database structure in one go:** awards, gallery, live version number, hidden posters, shirt colours. Agents then share one test database that never changes shape under them.
+5. Shared types, new colour names and fonts added beside the old ones, and Three.js installed.
+6. Empty pages with menu links for Awards and Gallery, so no two agents need to edit the menu.
+7. Run all tests, then create the three worktrees.
+
+## 5. Worktrees and commits
 
 ```
-alumni                       main
-alumni\.claude\worktrees\a     Agent A's current branch
-alumni\.claude\worktrees\b     Agent B's current branch
-alumni\.claude\worktrees\c     Agent C's current branch
+alumni                         main      main session   port 3104
+alumni\.claude\worktrees\a     Agent A   its branch     port 3101
+alumni\.claude\worktrees\b     Agent B   its branch     port 3102
+alumni\.claude\worktrees\c     Agent C   its branch     port 3103
 ```
 
-Three folders are reused for all tracks, which saves disk space and reinstalling.
+The three folders are reused for all tracks and share one `node_modules`. Each gets its own copy of `.env.local`, which is never committed. The old, fully merged worktree `d` is removed.
 
 **Commits**
-- At least one commit per task number, made only when its own tests pass: `feat(rules): add standings tie-breaks (1.2)`
-- Tests are committed with the code they check.
-- Agents commit only to their own branch and never merge.
+- At least one for each task number, only when its own tests pass: `feat(awards): announce and withdraw winners (7.9)`
+- Tests go in the same commit as the code they check.
+- Agents commit only to their own branch. They never merge, and never upload anything.
 
-**Merging**
-1. The agent reports what passed, what failed and anything unfinished.
-2. The main session reviews the changes and runs typecheck, lint and tests.
-3. It merges with `--no-ff`, so every branch stays visible in the history.
-4. It reruns the checks on `main`, ticks `TASK.md`, and starts the next track from the updated `main`.
+**The automatic loop**, without asking the user between steps:
+1. The agent builds, tests, commits, and reports what passed, failed or is unfinished.
+2. The main session reads the changes and compares the pages with `designs/`.
+3. It merges with `--no-ff`, then runs typecheck, lint, unit, database and browser tests on `main`.
+4. If something fails, it goes back to the agent that wrote it. Nothing new starts on a broken `main`.
+5. It ticks `TASK.md`, updates the worktrees from `main` and starts the next tracks.
 
-Branches are kept after merging. Everything stays on this computer unless the user asks to push it.
+**If it stops** (laptop sleeps, internet drops or a usage limit is reached), finished work is safe in commits. It continues from the last commit when the user says "continue".
 
-## 5. Rules that prevent clashes
+## 6. Rules that prevent clashes
 
 | Shared thing | Rule |
 |---|---|
-| Packages | All installed in S0. Agents ask the main session for new ones. |
-| Database structure | T2 owns it. Later changes go through the main session as new migrations. |
-| Test database | One shared copy, because only one match can be live at a time. A lock lets one agent run database or browser tests at a time. Only the main session resets it. |
-| Ports | Agents use 3101, 3102 and 3103. Port 3000 is already used by another of the user's Docker projects, which must be left alone. |
-| Docs | Only the main session edits the `.md` files. |
+| Database structure | Only S0 changes tables. A track may add functions, in its own migration file: T1 `…0010`, T3 `…0011`, T4 `…0012`, T6 `…0013`. |
+| Test database | One lock: one agent at a time runs database or browser tests. Only the main session resets it. |
+| Browser tests | Each track updates the tests of the pages it owns, and runs only those. The full set runs at G1, G2, G3 and Final. |
+| Packages, shared types, `.md` files | Only the main session. Agents ask. |
+| Something needed in another track's file | Ask the main session. Don't edit it. |
+| Other programs | Port 3000 and the user's other Docker projects are left alone. |
+| Live site, live database, GitHub | No agent touches them. |
 
-## 6. What waits for the user
+## 7. What still needs the user
 
-Everything above can be built and tested on this laptop with Docker, without any accounts. These need the user's tasks first:
+**At the start**
+- Close programs that aren't needed, plug the laptop in and stop it from sleeping.
+- U15: any last changes to the designs.
 
-| Waiting | Needs |
-|---|---|
-| 2.8 Deployment, Sentry connection | U2 |
-| Google login test | U5, U6 |
-| 3.6 Password reset emails | U5, U8 |
-| 5.2 Load test on the real site | U2 |
-| Real accounts, squads and team colours | U3, U7, U9, U10 |
-| 5.3 Mock match, then 5.4 fixes, 5.6 clean start, 5.7 freeze | U13 |
-| 4.13 Memories page | Finished after the event |
+**After the final checks, each only when the user approves**
+1. Try the new site on this computer.
+2. Back up the live database, update it, and put the new site live. This includes the three changes already waiting (7.1).
+3. 7.18: load test on the live site.
+4. Try it on real phones, then the mock match, clean start and freeze on 31 Dec.
+5. Upload to GitHub, using the script. `designs/` holds the team posters, so faces and names would become public there too.
 
-**Latest safe date for accounts and domain: 29 December.** That leaves 30 December for deployment and squads, and 31 December for the mock match.
+**Can be answered while it builds:** ground lights (U16), who runs matches (U17), players' agreement to posters (U18), name spellings (U19).

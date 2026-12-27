@@ -185,7 +185,7 @@ If time runs short, cut from 4.13 upward.
 
 ## Stage 7: Season 1 redesign (28 to 31 Dec)
 
-Asked for on 28 Dec. **Not started: waits for the user to say go.** Look: `designs/index.html` and `DESIGN.md` Part A. Every step ends with the unit, database and browser tests passing, and goes live only when the user approves.
+Asked for on 28 Dec. **Not started: waits for the user to say "start".** `GANTT.md` splits it between 3 agents, and its order replaces the one below. Look: `designs/index.html` and `DESIGN.md` Part A. Every step ends with the unit, database and browser tests passing, and goes live only when the user approves.
 
 **Your tasks**
 - [ ] **U15** Look through `designs/index.html` and say what to change
@@ -266,3 +266,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 27 Dec 2026 | Added parallel plan; account-dependent work moved after the local build |
 | 27 Dec 2026 | Site built and tested locally. Everything left needs accounts, real phones or people. |
 | 28 Dec 2026 | Added stage 7: the redesign, awards, gallery, 20-minute knockouts, no organizer role, instant scores |
+| 28 Dec 2026 | Planned stage 7 as 9 tracks for 3 agents in `GANTT.md` |
