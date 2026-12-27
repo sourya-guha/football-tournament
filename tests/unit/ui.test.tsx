@@ -34,6 +34,19 @@ describe("HoldButton", () => {
       expect(screen.queryByText("Start the match?")).toBeNull();
     });
 
+    it("counts a long press even when the page was too busy to run its timer", () => {
+      const { onConfirm, button } = setup();
+      const at = (type: string, timeStamp: number) => {
+        const e = new MouseEvent(type, { bubbles: true, button: 0 });
+        Object.defineProperties(e, { timeStamp: { value: timeStamp }, isPrimary: { value: true } });
+        fireEvent(button, e);
+      };
+      at("pointerdown", 100);
+      at("pointerup", 1150); // no timer has run
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(onConfirm).toHaveBeenCalledOnce();
+    });
+
     it("does nothing when let go early, and says why", () => {
       const { onConfirm, button } = setup();
       down(button);
