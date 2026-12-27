@@ -1,0 +1,52 @@
+import type { NextRequest } from "next/server";
+import { z } from "zod";
+import type { SyncResult } from "@/components/console/types";
+import { requireRole } from "@/lib/server/auth";
+import { AppError, attempt, type ServerResult } from "@/lib/server/errors";
+import { editEvent, recordEvent, restoreEvent, voidEvent } from "@/lib/server/events";
+import { matchId, uuid } from "@/lib/server/inputs";
+import { endFirstHalf, endSecondHalf, finishShootout, setStoppage, startSecondHalf } from "@/lib/server/matches";
+import type { Match, MatchEvent } from "@/lib/types";
+import { statusFor } from "../guard";
+
+const itemInput = z.object({
+  id: uuid,
+  matchId,
+  kind: z.enum(["record_event", "edit_event", "void_event", "restore_event", "end_first_half", "start_second_half",
+    "end_second_half", "finish_shootout", "set_stoppage"]),
+  payload: z.record(z.string(), z.unknown()),
+});
+
+const asEvent = (r: ServerResult<MatchEvent>): SyncResult => (r.ok ? { ok: true, data: { event: r.data } } : r);
+const asMatch = (r: ServerResult<Match>): SyncResult => (r.ok ? { ok: true, data: { match: r.data } } : r);
+
+/**
+ * Takes one change from the console's offline queue. A route handler rather than a server action because
+ * Next.js sends actions one at a time and they cannot be cancelled: one stuck on bad Wi-Fi would hold up
+ * everything behind it. Sending the same item again is harmless.
+ */
+export async function POST(request: NextRequest) {
+  const result = await attempt(async (): Promise<SyncResult> => {
+    const user = await requireRole("organizer");
+    // A page on another site cannot send this type without asking first.
+    if (!request.headers.get("content-type")?.startsWith("application/json")) throw new AppError("invalid_input");
+    const item = itemInput.parse(await request.json());
+    // The functions below check every field again, so an odd payload is refused there.
+    const payload = item.payload as never as Record<string, never>;
+    const event = { ...payload, id: payload.eventId, matchId: item.matchId, requestId: item.id } as never;
+    const change = { ...payload, matchId: item.matchId, requestId: item.id } as never;
+    switch (item.kind) {
+      case "record_event": return asEvent(await recordEvent(user, event));
+      case "edit_event": return asEvent(await editEvent(user, event));
+      case "void_event": return asEvent(await voidEvent(user, event));
+      case "restore_event": return asEvent(await restoreEvent(user, event));
+      case "end_first_half": return asMatch(await endFirstHalf(user, change));
+      case "start_second_half": return asMatch(await startSecondHalf(user, change));
+      case "end_second_half": return asMatch(await endSecondHalf(user, change));
+      case "finish_shootout": return asMatch(await finishShootout(user, change));
+      case "set_stoppage": return asMatch(await setStoppage(user, change));
+    }
+  });
+  const flat = result.ok ? result.data : result;
+  return Response.json(flat, { status: statusFor(flat), headers: { "Cache-Control": "private, no-store" } });
+}
