@@ -21,13 +21,23 @@ const REASONS = {
 
 /** One sentence for each pair separated by a tie-break. Teams yet to play are level by default, so say nothing. */
 export function tieBreakNotes(rows: StandingRow[], teamName: (id: number) => string): string[] {
-  return rows.flatMap((row, i) => {
-    const next = rows[i + 1];
-    if (!row.tieBreak || !next || (row.played === 0 && next.played === 0)) return [];
-    const [a, b] = [teamName(row.teamId), teamName(next.teamId)];
-    if (row.tieBreak === "unresolved") return [`${a} and ${b} can't be separated yet. If they finish level, a coin toss decides.`];
-    return [`${a} are ahead of ${b} ${REASONS[row.tieBreak]}.`];
-  });
+  const notes: string[] = [];
+  for (let i = 0; i < rows.length - 1; i++) {
+    const row = rows[i]!;
+    const next = rows[i + 1]!;
+    if (!row.tieBreak || (row.played === 0 && next.played === 0)) continue;
+    if (row.tieBreak !== "unresolved") {
+      notes.push(`${teamName(row.teamId)} are ahead of ${teamName(next.teamId)} ${REASONS[row.tieBreak]}.`);
+      continue;
+    }
+    // Everyone in one unresolved tie shares a single note.
+    const tied = [row.teamId];
+    while (rows[i]?.tieBreak === "unresolved" && rows[i + 1]) tied.push(rows[++i]!.teamId);
+    i--; // the last team may be tied with the next one for another reason
+    const names = tied.map(teamName);
+    notes.push(`${names.slice(0, -1).join(", ")} and ${names.at(-1)} can't be separated yet. If they finish level, a coin toss decides.`);
+  }
+  return notes;
 }
 
 type Column = { key: string; short: string; full: string; value: (r: StandingRow) => string | number; phone: boolean };

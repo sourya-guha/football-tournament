@@ -101,6 +101,9 @@ describe("StandingsTable", () => {
     const name = (id: number) => teams.find((t) => t.id === id)!.name;
     expect(tieBreakNotes(standings, name)).toEqual(["Gooners FC are ahead of Khela Hobe Syndicate on goal difference."]);
     expect(tieBreakNotes(standings.map((r) => ({ ...r, played: 0, tieBreak: "unresolved" })), name)).toEqual([]);
+    // One note for a whole tie, not one per pair.
+    const level = standings.map((r, i) => ({ ...r, played: 3, tieBreak: i < 2 ? ("unresolved" as const) : null }));
+    expect(tieBreakNotes(level, name)).toHaveLength(1);
   });
 });
 
