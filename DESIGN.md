@@ -116,7 +116,7 @@ The rail appears full size on the match page, compact on the home page, and as a
 One page answering "what do I need to do now?", with squad progress and the gamble.
 
 1. Choose one of the three matches.
-2. Choose "We win" or "We lose". The screen shows: right +1, wrong -1, draw 0.
+2. Choose "We win" or "We lose". The screen shows: right +1, wrong -1, draw -1.
 3. Press "Seal my gamble". The envelope closes and a wax seal stamps it.
 4. Before kickoff: "Change my gamble". After kickoff: "Locked. An organizer opens it at half time." After that: "Opened."
 
@@ -257,7 +257,8 @@ Each change sends the match `version` it expects. If another laptop acted first,
 |---|---|
 | Correct | +1 |
 | Wrong | -1 |
-| Drawn match or walkover | 0 |
+| Drawn match | -1 |
+| Walkover | 0 |
 | None placed by the third match | -1 |
 
 Gamble points enter the table at full time, not while the match is live.

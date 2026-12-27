@@ -159,7 +159,7 @@ export function gambleSeals(match: Match, events: MatchEvent[], gambles: OpenedG
     .map((g) => {
       const side: Side = g.teamId === match.homeTeamId ? "home" : "away";
       const lead = side === "home" ? goals.home - goals.away : goals.away - goals.home;
-      const points = match.status !== "finished" ? null : match.walkoverWinnerId !== null || lead === 0 ? 0 : lead > 0 === (g.pick === "win") ? 1 : -1;
+      const points = match.status !== "finished" ? null : match.walkoverWinnerId !== null ? 0 : lead !== 0 && lead > 0 === (g.pick === "win") ? 1 : -1;
       return { side, pick: g.pick, points };
     });
 }

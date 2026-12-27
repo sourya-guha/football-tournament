@@ -18,7 +18,7 @@ Six teams play 13 matches in a day. Organizers record each match on a laptop, an
 
 - **Scores are never typed in.** The score, table and stats are worked out from the recorded events, so undoing a goal corrects everything.
 - **It survives bad internet.** The match console keeps recording offline and sends everything once the connection returns, without doubles.
-- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong. Everyone can see who has gambled, but not the match or the pick. It locks at kickoff, and an organizer opens it at half time.
+- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. It locks at kickoff, and an organizer opens it at half time.
 
 ## How it works
 

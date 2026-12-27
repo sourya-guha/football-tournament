@@ -80,8 +80,8 @@ describe("gamble seals", () => {
     expect(points("half_time")).toEqual([null, null]);
     expect(points("finished")).toEqual([1, -1]);
   });
-  it("gives 0 for a draw or a walkover", () => {
-    expect(points("finished", [])).toEqual([0, 0]);
+  it("takes a point for a draw, whatever the pick, and gives 0 for a walkover", () => {
+    expect(points("finished", [])).toEqual([-1, -1]);
     expect(points("finished", win, 4)).toEqual([0, 0]);
   });
 });

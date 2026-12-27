@@ -62,7 +62,7 @@ A goal already counts as a shot on target, so do not record both. For an own goa
 
 ## Points
 
-Win 4, draw 2, loss 0. Gamble right +1, wrong -1, drawn match 0. Never gambling is -1.
+Win 4, draw 2, loss 0. Gamble right +1, wrong -1, drawn match -1. Never gambling is -1.
 
 Level on points: result between them (only if exactly two teams are level), goal difference, goals scored, fewest cards (yellow 1, red 3), coin toss.
 

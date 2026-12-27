@@ -51,7 +51,7 @@ export function TableView({ snapshot, offsetMs, stale = false, epoch }: { snapsh
         </p>
       )}
       <TableBlock data={snapshot} epoch={epoch} />
-      <p className="max-w-prose text-sm text-dust">Win 4, draw 2, loss 0. Each captain&apos;s gamble is worth +1 if right and {"\u2212"}1 if wrong.</p>
+      <p className="max-w-prose text-sm text-dust">Win 4, draw 2, loss 0. Each captain&apos;s gamble is worth +1 if right and {"\u2212"}1 if wrong or if the match is drawn.</p>
       {snapshot.gambles.length > 0 && (
         <section aria-labelledby="gambles-title" className="mt-6">
           <h2 id="gambles-title" className="mb-3 font-display text-xl font-semibold">Gambles</h2>

@@ -14,7 +14,7 @@ const GAMBLES: { matchId: number; teamId: number; pick: Pick }[] = [
   { matchId: 6, teamId: 1, pick: "win" }, // lost: -1
   { matchId: 7, teamId: 2, pick: "win" }, // won: +1
   { matchId: 4, teamId: 3, pick: "loss" }, // lost, as predicted: +1
-  { matchId: 3, teamId: 4, pick: "win" }, // drew: 0
+  { matchId: 3, teamId: 4, pick: "win" }, // drew: -1
   { matchId: 5, teamId: 6, pick: "loss" }, // won: -1
   // Team 5 never gambles: -1
 ];
@@ -43,7 +43,7 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
   const table = async () => buildSnapshot(await loadTournament(), Date.now());
   // Teams 1, 6 and 2 are level on 7. Three teams, so no head-to-head: goal difference +3, +2, 0.
   expect((await table()).standings.map((r) => [r.teamId, r.won, r.drawn, r.lost, r.goalDifference, r.gamblePoints, r.points])).toEqual([
-    [4, 2, 1, 0, 2, 0, 10],
+    [4, 2, 1, 0, 2, -1, 9],
     [1, 2, 0, 1, 3, -1, 7],
     [6, 1, 2, 0, 2, -1, 7],
     [2, 1, 1, 1, 0, 1, 7],
@@ -61,5 +61,5 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
   const end = await table();
   expect(currentBracket(data).championId).toBe(4);
   // Knockout goals never change the table.
-  expect(end.standings.map((r) => r.points)).toEqual([10, 7, 7, 7, 5, -1]);
+  expect(end.standings.map((r) => r.points)).toEqual([9, 7, 7, 7, 5, -1]);
 });

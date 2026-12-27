@@ -41,7 +41,7 @@ Order is fixed; times are estimates. Later start times are recalculated from act
 
 ## 3. Gamble
 
-One compulsory gamble per captain, win or loss, on one of their three group matches: +1 right, -1 wrong, 0 if drawn. Betting on your own loss is allowed.
+One compulsory gamble per captain, win or loss, on one of their three group matches: +1 right, -1 wrong, -1 if the match is drawn. Betting on your own loss is allowed.
 
 | Stage | What happens |
 |---|---|

@@ -131,7 +131,7 @@ function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel,
   return (
     <form onSubmit={seal} className="flex flex-col gap-6">
       <p className="max-w-prose text-dust">
-        Every captain gambles once, on one group match. Right adds 1 point, wrong takes 1 away, and a draw changes nothing.
+        Every captain gambles once, on one group match. Right adds 1 point. Wrong takes 1 away, and so does a draw.
         Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until an organizer opens the gamble at half time.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}

@@ -40,7 +40,7 @@ export function gamblePoints(
     const result = (points: number, status: GambleStatus) => ({ points, status, matchId: gamble.matchId });
     if (match?.status !== "finished" || gamble.openedPick === null) return result(0, "pending");
     const winner = matchOutcome(match, events);
-    if (winner === null) return result(0, "drawn");
+    if (winner === null) return result(-1, "drawn"); // neither a win nor a loss, so both picks are wrong
     return (gamble.openedPick === "win") === (winner === teamId) ? result(1, "correct") : result(-1, "wrong");
   }
 

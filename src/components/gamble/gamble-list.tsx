@@ -4,7 +4,7 @@ import type { GambleState, Team } from "@/lib/types";
 const RESULTS: Record<NonNullable<GambleState["result"]>, string> = {
   correct: "Right, +1 point",
   wrong: "Wrong, −1 point",
-  drawn: "Match drawn, 0 points",
+  drawn: "Match drawn, \u22121 point",
   missed: "Out of matches, −1 point",
 };
 
@@ -38,7 +38,7 @@ export function GambleStatus({ gamble: { status, pick, result }, className }: { 
       {status === "sealed" && <span className="font-semibold text-gold">Gambled, not opened</span>}
       {status === "opened" && <span className="font-semibold text-ivory">Opened: {pick === "win" ? "a win" : "a loss"}</span>}
       {detail && (
-        <span className={cx("block text-sm", result === "correct" ? "text-win" : result && result !== "drawn" ? "text-loss" : "text-dust")}>{detail}</span>
+        <span className={cx("block text-sm", result === "correct" ? "text-win" : result ? "text-loss" : "text-dust")}>{detail}</span>
       )}
     </span>
   );
