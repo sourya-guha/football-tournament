@@ -4,7 +4,8 @@ export function safePath(path: string | null | undefined, fallback = "/"): strin
   const base = "http://internal.invalid";
   try {
     const url = new URL(path, base);
-    return url.origin === base ? url.pathname + url.search : fallback;
+    // "/.//evil.com" stays on this origin but tidies up to "//evil.com", which is another website.
+    return url.origin === base && !url.pathname.startsWith("//") ? url.pathname + url.search : fallback;
   } catch {
     return fallback;
   }

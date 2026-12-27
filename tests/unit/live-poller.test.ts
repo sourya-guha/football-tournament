@@ -56,7 +56,7 @@ describe("live poller", () => {
 describe("safePath", () => {
   it("keeps paths on this site and refuses everything else", () => {
     expect(safePath("/captain?x=1")).toBe("/captain?x=1");
-    for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "javascript:alert(1)", "", null, "/\t/evil.com"]) {
+    for (const bad of ["/.//evil.com", "/a/..//evil.com", "/%2e//evil.com", "//evil.com", "/\\evil.com", "https://evil.com", "javascript:alert(1)", "", null, "/\t/evil.com"]) {
       expect(safePath(bad, "/login")).toBe("/login");
     }
   });
