@@ -132,14 +132,14 @@ describe("LiveView", () => {
   });
 
   it("puts the animation slots in place", () => {
-    render(<LiveView snapshot={tournamentAt("09:45").snapshot} intro={<i>intro</i>} goalMoment={<i>goal</i>} gambleReveal={<i>reveal</i>} />);
-    expect(screen.getByText("goal").closest("[data-scoreboard='1']")).toBeTruthy();
+    render(<LiveView snapshot={tournamentAt("09:45").snapshot} intro={<i>intro</i>} goals={{ goal: { id: "g", side: "home", headline: "Goal!", detail: "Dipto, 3'", spoken: "Goal for Inter Mommy." }, onDone() {} }} gambleReveal={<i>reveal</i>} />);
+    expect(screen.getByText("Goal!").closest("[data-scoreboard='1']")).toBeTruthy();
     expect(screen.getByText("intro") && screen.getByText("reveal")).toBeTruthy();
   });
 
   it("names the champion", () => {
     render(<LiveView snapshot={tournamentAt("18:40").snapshot} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("ChampionsInter Mommy");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Inter Mommy");
   });
 });
 
@@ -182,8 +182,8 @@ describe("the other views", () => {
 
   it("marks each knockout place for the qualification animation", () => {
     const { container } = render(<BracketView {...tournamentAt("17:04").snapshot} />);
-    expect(container.querySelector("[data-slot='13-home']")?.textContent).toBe("Inter Mommy");
-    expect(container.querySelector("[data-slot='13-away']")?.textContent).toBe("Winner of Qualifier 2");
+    expect(container.querySelector("[data-bracket-place='13-home']")?.textContent).toBe("Inter Mommy");
+    expect(container.querySelector("[data-bracket-place='13-away']")?.textContent).toBe("Winner of Qualifier 2");
   });
 
   it("explains a walkover instead of showing empty stats", () => {

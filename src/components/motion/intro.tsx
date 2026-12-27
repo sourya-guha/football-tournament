@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Crest } from "../shell/crest";
 import { Button } from "../ui/button";
-import { decideIntro, introSeen, markIntroSeen, type IntroMode } from "./intro-gate";
+import styles from "./cover.module.css";
+import { COVER_SCRIPT, decideIntro, introSeen, markIntroSeen, type IntroMode } from "./intro-gate";
 import { prefersReducedMotion } from "./reduced-motion";
+import { useHydrated } from "./use-hydrated";
 import { useLatest } from "./use-latest";
 
 const STALL_MS = 4000;
@@ -26,31 +28,30 @@ function currentMode(): IntroMode {
 /** Very old browsers know the tag but not its methods; there it is a plain overlay. */
 const closeDialog = (box: HTMLDialogElement) => (typeof box.close === "function" ? box.close() : box.removeAttribute("open"));
 
-const never = () => () => {};
-
 /**
  * The film, once per device, over a page that is already live underneath. Put `<Intro />` anywhere in the home page.
- * It then hands the crest over to the header.
+ * It then hands the crest over to the header. `onDone` is called as soon as the page is clear, film or no film.
  */
 export function Intro({ force, onDone }: { /** Show it whatever the gate says, for previews. */ force?: "still" | "video"; onDone?: () => void }) {
-  // Nothing on the server or while hydrating, so the page is never held up.
-  const hydrated = useSyncExternalStore(never, () => true, () => false);
-  return hydrated ? <Gate force={force} onDone={onDone} /> : null;
+  const hydrated = useHydrated();
+  if (hydrated) return <Gate force={force} onDone={onDone} />;
+  // On a first visit this hides the page until the film is ready, so the score doesn't flash first. It lifts by itself.
+  return (
+    <>
+      <div aria-hidden hidden suppressHydrationWarning className={`fixed inset-0 z-50 bg-ground ${styles.cover}`} />
+      <script dangerouslySetInnerHTML={{ __html: COVER_SCRIPT }} />
+    </>
+  );
 }
 
 function Gate({ force, onDone }: { force?: "still" | "video"; onDone?: () => void }) {
   // Decided once: marking it as seen must not remove it half way through.
   const [mode, setMode] = useState<IntroMode>(() => force ?? currentMode());
-  if (mode === "none") return null;
-  return (
-    <IntroOverlay
-      mode={mode}
-      onDone={() => {
-        setMode("none");
-        onDone?.();
-      }}
-    />
-  );
+  const done = useLatest(onDone);
+  useEffect(() => {
+    if (mode === "none") done.current?.();
+  }, [mode, done]);
+  return mode === "none" ? null : <IntroOverlay mode={mode} onDone={() => setMode("none")} />;
 }
 
 function IntroOverlay({ mode, onDone }: { mode: "still" | "video"; onDone: () => void }) {
@@ -132,7 +133,8 @@ function IntroOverlay({ mode, onDone }: { mode: "still" | "video"; onDone: () =>
     };
   }, [done]);
 
-  useEffect(() => {
+  // Before the browser paints, so nothing shows between the cover and the film.
+  useLayoutEffect(() => {
     const box = dialog.current;
     if (!box) return;
     if (!box.open) {

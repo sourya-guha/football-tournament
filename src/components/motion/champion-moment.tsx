@@ -1,6 +1,7 @@
 "use client";
 
 import { backOut, circOut, easeOut } from "motion";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Player, Team } from "@/lib/types";
 import { cx } from "../ui/cx";
@@ -24,9 +25,11 @@ function SquadCard({ player, index, count, t }: { player: SquadPlayer; index: nu
   const rotate = useTransform(t, (v) => (index % 2 ? 14 : -14) * (1 - ramp(v, start, start + 0.5, backOut)) + [-1.5, 1, -0.5, 2, -1][index % 5]!);
   const opacity = useTransform(t, (v) => ramp(v, start, start + 0.12));
   return (
-    <m.li className="flex w-18 flex-col items-center gap-1 text-center" style={{ y, rotate, opacity }}>
-      <PlayerAvatar player={player} size={72} />
-      <span className="w-full text-sm leading-4 break-words">{player.name}</span>
+    <m.li className="w-18 text-center" style={{ y, rotate, opacity }}>
+      <Link href={`/players/${player.id}`} className="flex w-full flex-col items-center gap-1 underline-offset-4 hover:underline">
+        <PlayerAvatar player={player} size={72} />
+        <span className="w-full text-sm leading-4 break-words">{player.name}</span>
+      </Link>
     </m.li>
   );
 }

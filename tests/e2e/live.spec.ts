@@ -2,9 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
-import { addEvents, createSquads, createUser, playMatch } from "../helpers/factories";
+import { createSquads, createUser, playGroupStage, playMatch } from "../helpers/factories";
 
 test.describe.configure({ timeout: 180_000 });
+// These visitors have already seen the intro.
+const origin = `http://127.0.0.1:${process.env.PORT ?? 3101}`;
+test.use({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "bbc-intro-seen", value: "1" }] }] } });
 
 const FIRST_VISIT = { timeout: 20_000 }; // the first visit compiles the page
 /** How soon viewers must see a change (SPEC.md section 10). */
@@ -82,7 +85,7 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
 test("a goal and the final whistle reach open pages without reloading", async ({ page, context }) => {
   await resetDb();
   const organizer = await createUser("organizer");
-  await createSquads([4, 5]);
+  const squads = await createSquads([4, 5]);
   await playMatch(1, "first_half", organizer);
   await page.waitForTimeout(1100);
 
@@ -94,8 +97,11 @@ test("a goal and the final whistle reach open pages without reloading", async ({
   await expect(page.getByText("Inter Mommy 0, Gooners FC 0").first()).toBeAttached();
   for (const p of [page, match, table]) await mark(p);
 
-  await addEvents(1, 4, "goal", 1, organizer);
-  await Promise.all([page, match].map((p) => expect(p.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached(SOON)));
+  await sql("select public.record_event(gen_random_uuid(), 1::smallint, 4::smallint, 'goal', $1, null, 1::smallint, 1000, now(), $2)", [squads[4].playerIds[3], organizer.id]);
+  await Promise.all([page, match].flatMap((p) => [
+    expect(p.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached(SOON),
+    expect(p.getByText("Goal for Inter Mommy. Scored by Player 4-4, minute 1.")).toBeAttached(SOON).then(() => shot(p, p === page ? "goal-home" : "goal-match")),
+  ]));
   await expect(match.getByRole("tabpanel", { name: "Events" })).toContainText("Goal");
   const leader = table.locator("tr[data-team-id='4'] td");
   await expect(leader.last()).toHaveText("0");
@@ -107,6 +113,101 @@ test("a goal and the final whistle reach open pages without reloading", async ({
     expect(match.getByText("Match 1, full time")).toBeVisible(SOON),
   ]);
   for (const p of [page, match, table]) expect(await kept(p)).toBe(true);
+});
+
+test("an opened gamble plays once, and not again after a reload", async ({ page }) => {
+  await resetDb();
+  const organizer = await createUser("organizer");
+  await createSquads([4, 5]);
+  const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "win", code: generateCode() });
+  await sql(
+    "insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, $1, $2, $3, $4)",
+    [sealed.ciphertext, sealed.salt, sealed.iv, sealed.commitment],
+  );
+  await playMatch(1, "half_time", organizer, { home: 1 });
+  await page.waitForTimeout(1100);
+  await page.goto("/", FIRST_VISIT);
+  await expect(page.getByText("Half time").first()).toBeAttached();
+  const spoken = page.getByText("Inter Mommy opened their gamble: we win.");
+  await expect(page.locator("main")).not.toContainText(/gamble:|sealed/i);
+
+  await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1");
+  await expect(page.getByRole("button", { name: "Tap to skip" })).toBeVisible(SOON);
+  await shot(page, "reveal");
+  await expect(spoken).toBeAttached(SOON);
+  await expect(page.getByRole("button", { name: "Tap to skip" })).toBeHidden(SOON);
+  await shot(page, "revealed");
+
+  await page.reload();
+  await expect(page.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached();
+  await page.waitForTimeout(7000); // long enough for another update
+  await expect(spoken).toHaveCount(0);
+  await expect(page.getByText(/^Goal for/)).toHaveCount(0);
+  await step("start_second_half", 1, organizer);
+});
+
+test("the champions are crowned once on each device", async ({ page }) => {
+  await resetDb();
+  const organizer = await createUser("organizer");
+  await createSquads();
+  await playGroupStage(organizer);
+  for (const [id, home, away] of [[10, 4, 1], [11, 5, 2], [12, 1, 5]] as const) {
+    await sql("update public.matches set home_team_id = $2, away_team_id = $3 where id = $1", [id, home, away]);
+    await playMatch(id, "finished", organizer, { home: 1 });
+  }
+  await sql("update public.matches set home_team_id = 4, away_team_id = 1 where id = 13");
+  await playMatch(13, "second_half", organizer, { home: 1 });
+  await page.waitForTimeout(1100);
+  await page.goto("/", FIRST_VISIT);
+  await expect(page.getByTestId("match-clock")).toBeVisible();
+
+  await step("end_second_half", 13, organizer);
+  await expect(page.getByTestId("confetti")).toBeVisible(SOON);
+  await expect(page.getByRole("heading", { level: 1, name: "Inter Mommy" })).toBeVisible();
+  await page.waitForTimeout(2500);
+  await shot(page, "champion");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Inter Mommy" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("confetti")).toHaveCount(0);
+});
+
+test.describe("on a first visit", () => {
+  test.use({ storageState: { cookies: [], origins: [] }, contextOptions: { reducedMotion: "reduce" } });
+  const intro = (page: Page) => page.getByRole("dialog", { name: "Intro film" });
+
+  test("the intro shows, can be skipped and does not return", async ({ page }) => {
+    await resetDb();
+    await page.goto("/table", FIRST_VISIT);
+    await expect(page.getByRole("heading", { level: 1, name: "Table" })).toBeVisible();
+    await expect(intro(page)).toHaveCount(0);
+    await page.goto("/", FIRST_VISIT);
+    await expect(intro(page)).toBeVisible(FIRST_VISIT);
+    await shot(page, "intro");
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect(intro(page)).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(intro(page)).toHaveCount(0);
+  });
+
+  test("the page is covered until the intro, but never for long", async ({ page }) => {
+    await resetDb();
+    await page.goto("/", FIRST_VISIT);
+    await page.evaluate(() => localStorage.clear());
+    // Scripts that never arrive: the cover has to lift by itself.
+    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+    await page.goto("/", { waitUntil: "commit" });
+    const cover = page.locator("[class*=cover]");
+    await expect(cover).toBeVisible();
+    await expect(cover).toBeHidden({ timeout: 4000 });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.evaluate(() => localStorage.setItem("bbc-intro-seen", "1"));
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(cover).toBeHidden();
+  });
 });
 
 test("unknown pages say so, with status 404", async ({ page }) => {

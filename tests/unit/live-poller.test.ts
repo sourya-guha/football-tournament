@@ -30,6 +30,17 @@ describe("live poller", () => {
     expect(p.getState().snapshot).toEqual(snap(9000));
   });
 
+  it("tells missed updates from ordinary ones", async () => {
+    const replies = [snap(6000), snap(12_000), snap(600_000), snap(605_000), snap(1000)];
+    const p = make(async () => replies.shift()!);
+    const epochs: number[] = [];
+    p.subscribe(() => epochs.push(p.getState().epoch));
+    p.start();
+    await vi.advanceTimersByTimeAsync(POLL_MS * 4 + 10);
+    expect(epochs).toEqual([0, 0, 1, 1, 1]);
+    p.stop();
+  });
+
   it("warns after two failures with the age of the data, backs off, then recovers", async () => {
     let fail = true;
     const f = vi.fn(async () => {

@@ -1,0 +1,23 @@
+/* Lifts by itself, so a page whose script never arrives still shows the score. */
+.cover,
+.wait {
+  animation: lift 1ms 2.5s forwards;
+}
+
+.wait {
+  visibility: hidden;
+}
+
+@keyframes lift {
+  to {
+    visibility: var(--lifted);
+  }
+}
+
+.cover {
+  --lifted: hidden;
+}
+
+.wait {
+  --lifted: visible;
+}

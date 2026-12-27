@@ -37,10 +37,11 @@ const NONE: string[] = [];
  * Ids that arrived while this component was mounted, oldest first, for moments that must play once.
  * Whatever is there when `ready` first becomes true counts as old news. The list only grows, and stays
  * the same array until something new arrives, so it can feed a queue. Pass `ready` false until real data has loaded.
+ * When `epoch` changes, updates were missed (see LiveState), so what is there then counts as old news too.
  */
-export function useOncePerEvent(eventIds: readonly string[], ready: boolean): string[] {
+export function useOncePerEvent(eventIds: readonly string[], ready: boolean, epoch = 0): string[] {
   const [arrived, setArrived] = useState<string[]>(NONE);
-  const started = useRef(false);
+  const startedIn = useRef<number | null>(null);
   const key = JSON.stringify(eventIds);
 
   useEffect(() => {
@@ -49,13 +50,13 @@ export function useOncePerEvent(eventIds: readonly string[], ready: boolean): st
     const seen = readSeen();
     const fresh = [...new Set(ids)].filter((id) => !seen.has(id));
     if (fresh.length) writeSeen(new Set([...seen, ...fresh]));
-    if (!started.current) {
-      started.current = true;
+    if (startedIn.current !== epoch) {
+      startedIn.current = epoch;
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is outside React, so what is new can only be known here
     if (fresh.length) setArrived((before) => [...before, ...fresh]);
-  }, [key, ready]);
+  }, [key, ready, epoch]);
 
   return arrived;
 }
