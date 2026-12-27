@@ -9,19 +9,22 @@ import { useConnection, useStore } from "./provider";
 import { itemText } from "./words";
 
 /** Header, connection status and anything that needs attention, for every console page. */
-export function ConsoleFrame({ title, back, userName, fit = false, view, children }: {
+export function ConsoleFrame({ title, back, userName, underMenu = false, fit = false, view, children }: {
   title: string;
   back?: { href: string; label: string };
   userName: string | null;
+  /** The site header is above, and a page may have only one. */
+  underMenu?: boolean;
   /** Fill the window exactly on a laptop, so nothing needed during play is below the fold. */
   fit?: boolean;
   /** Puts names to refused changes for this match. */
   view?: { matchId: number; player: (id: string | null) => Player | null; events: MatchEvent[] } | null;
   children: ReactNode;
 }) {
+  const Bar = underMenu ? "section" : "header";
   return (
     <div className={cx("flex min-h-dvh flex-col", fit && "lg:h-dvh lg:min-h-160 lg:overflow-hidden")}>
-      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 bg-cloth px-4">
+      <Bar aria-label={underMenu ? title : undefined} className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 bg-cloth px-4">
         {back && (
           <Link href={back.href} className="flex min-h-tap-console items-center gap-1 text-dust hover:text-ivory">
             <Icon name="chevron" className="rotate-90" />
@@ -31,7 +34,7 @@ export function ConsoleFrame({ title, back, userName, fit = false, view, childre
         <h1 className="font-display text-lg font-semibold">{title}</h1>
         <ConnectionStatus />
         {userName && <span className="max-w-48 truncate text-sm text-dust">{userName}</span>}
-      </header>
+      </Bar>
       <Attention view={view ?? null} />
       <main id="main" className="flex min-h-0 flex-1 flex-col">{children}</main>
     </div>

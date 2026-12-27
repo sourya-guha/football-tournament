@@ -111,6 +111,13 @@ const ICONS = {
   ),
   teams: <path d="M8.5 3.5 3 6.5l1.8 4.6 2.7-.9v10.3h9V10.2l2.7.9L21 6.5l-5.5-3a3.6 3.6 0 0 1-7 0z" />,
   dashboard: <path d="M4 4h7v9H4zM13.5 4H20v5h-6.5zM13.5 11.5H20V20h-6.5zM4 15.5h7V20H4z" />,
+  console: (
+    <>
+      <circle cx="12" cy="13.5" r="7" />
+      <path d="M12 10v3.5l2.5 1.5M9.5 3.5h5M12 3.5v3m5.5 1.5 1.5-1.5" />
+    </>
+  ),
+  gamble: <path d="M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5" />,
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

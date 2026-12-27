@@ -57,3 +57,36 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
   await expect(laptop.getByRole("heading", { name: "Gambles", exact: true })).toBeVisible();
   if (process.env.SHOTS) await laptop.screenshot({ path: `${process.env.SHOTS}/console-gambled.png`, fullPage: true });
 });
+
+test("the menu leads each role to its own page", async ({ browser, baseURL }, info) => {
+  await resetDb();
+  const roles = await Promise.all([createUser("viewer"), createUser("captain", 4), createUser("organizer"), createUser("admin")]);
+  const phone = info.project.name === "phone";
+  const matchConsole = phone ? "Console" : "Match console";
+  const own = [[], ["Gamble"], [matchConsole], ["Dashboard", matchConsole]];
+  for (const [i, user] of roles.entries()) {
+    const context = await browser.newContext({ ...info.project.use, ...(phone && { viewport: { width: 360, height: 740 } }), baseURL });
+    await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
+    await addSession(context, user, baseURL!);
+    const page = await context.newPage();
+    await page.goto("/teams");
+    const menu = page.getByRole("navigation", { name: "Main" });
+    await expect(menu.getByRole("link")).toHaveText(["Live", "Table", "Matches", "Teams", ...own[i]!]);
+    // Every word fits its own space.
+    expect(await menu.getByRole("link").evaluateAll((links) => links.filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent))).toEqual([]);
+    for (const name of own[i]!) {
+      await menu.getByRole("link", { name }).click();
+      await expect(page).toHaveURL(name === "Gamble" ? /\/captain$/ : name === "Dashboard" ? /\/dashboard$/ : /\/console$/, { timeout: 20_000 });
+      await expect(menu.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-${name.replace(" ", "-")}-${info.project.name}.png` });
+    }
+    await menu.getByRole("link", { name: "Teams" }).click();
+    await expect(page).toHaveURL(/\/teams$/);
+    if (process.env.SHOTS && !phone) {
+      await page.setViewportSize({ width: 768, height: 500 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+      await page.screenshot({ path: `${process.env.SHOTS}/menu-${i}-narrow.png` });
+    }
+    await context.close();
+  }
+});

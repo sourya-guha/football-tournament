@@ -19,7 +19,7 @@ const SLOTS: Record<Exclude<Stage, "group">, [string, string]> = {
 };
 const POLL_MS = 5_000;
 
-export function MatchList({ initial, userName }: { initial: ListState | null; userName: string | null }) {
+export function MatchList({ initial, underMenu = false }: { initial: ListState | null; underMenu?: boolean }) {
   const store = useStore();
   const { connected } = useConnection();
   const [list, setList] = useState(initial);
@@ -59,7 +59,7 @@ export function MatchList({ initial, userName }: { initial: ListState | null; us
 
   if (!list) {
     return (
-      <ConsoleFrame title="Match console" userName={userName}>
+      <ConsoleFrame title="Match console" userName={null} underMenu={underMenu}>
         <p className="px-4 py-6">The matches can&apos;t be loaded right now. Trying again.</p>
         <nav aria-label="Matches" className="flex flex-wrap gap-2 px-4">
           {Array.from({ length: 13 }, (_, i) => <Link key={i} href={`/console/${i + 1}`} className={buttonClass("quiet", "console")}>Match {i + 1}</Link>)}
@@ -75,7 +75,7 @@ export function MatchList({ initial, userName }: { initial: ListState | null; us
   const off = busy || !connected;
 
   return (
-    <ConsoleFrame title="Match console" userName={userName}>
+    <ConsoleFrame title="Match console" userName={null} underMenu={underMenu}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
         {error && <StatusMessage tone="error">{error}</StatusMessage>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

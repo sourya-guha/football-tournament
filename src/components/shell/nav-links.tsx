@@ -2,25 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Role } from "@/lib/types";
 import { cx } from "../ui/cx";
 import { Icon, type IconName } from "../ui/icons";
 
-const ITEMS: { href: string; label: string; icon: IconName }[] = [
+type Item = { href: string; label: string; /** Where space is short. */ short?: string; icon: IconName };
+
+const ITEMS: Item[] = [
   { href: "/", label: "Live", icon: "live" },
   { href: "/table", label: "Table", icon: "table" },
   { href: "/matches", label: "Matches", icon: "matches" },
   { href: "/teams", label: "Teams", icon: "teams" },
 ];
-const ADMIN_ITEMS: typeof ITEMS = [...ITEMS, { href: "/dashboard", label: "Dashboard", icon: "dashboard" }];
+const CONSOLE: Item = { href: "/console", label: "Match console", short: "Console", icon: "console" };
+/** Each role's own pages come after the public ones. The pages check the role themselves. */
+const ROLE_ITEMS: Record<Role, Item[]> = {
+  viewer: [],
+  captain: [{ href: "/captain", label: "Gamble", icon: "gamble" }],
+  organizer: [CONSOLE],
+  admin: [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }, CONSOLE],
+};
+const itemsFor = (role?: Role) => [...ITEMS, ...(role ? ROLE_ITEMS[role] : [])];
 
 const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 /** Laptop navigation, along the top. */
-export function TopNav({ admin = false }: { admin?: boolean }) {
+export function TopNav({ role }: { role?: Role }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="hidden self-stretch md:flex">
-      {(admin ? ADMIN_ITEMS : ITEMS).map(({ href, label }) => {
+      {itemsFor(role).map(({ href, label }) => {
         const current = isCurrent(path, href);
         return (
           <Link
@@ -28,7 +39,7 @@ export function TopNav({ admin = false }: { admin?: boolean }) {
             href={href}
             aria-current={current ? "page" : undefined}
             className={cx(
-              "flex items-center border-b-2 px-4 -outline-offset-2 transition-colors",
+              "flex items-center border-b-2 px-3 whitespace-nowrap lg:px-4 -outline-offset-2 transition-colors",
               current ? "border-ivory font-semibold" : "border-transparent text-dust hover:text-ivory",
             )}
           >
@@ -41,25 +52,27 @@ export function TopNav({ admin = false }: { admin?: boolean }) {
 }
 
 /** Phone navigation, within thumb reach. */
-export function BottomNav({ admin = false }: { admin?: boolean }) {
+export function BottomNav({ role }: { role?: Role }) {
   const path = usePathname();
+  const items = itemsFor(role);
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 bg-cloth pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="flex">
-        {(admin ? ADMIN_ITEMS : ITEMS).map(({ href, label, icon }) => {
+        {items.map(({ href, label, short, icon }) => {
           const current = isCurrent(path, href);
           return (
-            <li key={href} className="flex-1">
+            <li key={href} className="min-w-0 flex-1">
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cx(
-                  "press flex h-bottom-nav flex-col items-center justify-center gap-0.5 border-t-2 text-sm -outline-offset-2",
+                  "press flex h-bottom-nav flex-col items-center justify-center gap-0.5 border-t-2 -outline-offset-2",
+                  items.length > 5 ? "text-[0.6875rem] leading-4" : "text-sm",
                   current ? "border-ivory bg-cloth-raised font-semibold" : "border-transparent text-dust",
                 )}
               >
                 <Icon name={icon} size={24} />
-                {label}
+                {short ?? label}
               </Link>
             </li>
           );
