@@ -90,10 +90,10 @@ Each track owns its folders. No other running track may edit them.
 Worktrees live in an ignored folder inside the project, so agents can work there without extra permission prompts and share one `node_modules`:
 
 ```
-C:\Users\soury\projects\alumni                       main
-C:\Users\soury\projects\alumni\.claude\worktrees\a     Agent A's current branch
-C:\Users\soury\projects\alumni\.claude\worktrees\b     Agent B's current branch
-C:\Users\soury\projects\alumni\.claude\worktrees\c     Agent C's current branch
+alumni                       main
+alumni\.claude\worktrees\a     Agent A's current branch
+alumni\.claude\worktrees\b     Agent B's current branch
+alumni\.claude\worktrees\c     Agent C's current branch
 ```
 
 Three folders are reused for all tracks, which saves disk space and reinstalling.
