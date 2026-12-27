@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLive } from "@/components/live/live-provider";
 import { GamblePanel } from "@/components/gamble/gamble-panel";
+import { SealGamble } from "@/components/motion";
 import { TeamName } from "@/components/ui";
 import type { MyGamble } from "@/lib/server/gambles";
 import type { Player } from "@/lib/types";
@@ -20,7 +21,7 @@ export function CaptainView({ teamId, players: initial, gamble }: { teamId: numb
         <TeamName team={team} shirtSize={36} />
       </h1>
       <div className="grid gap-12 lg:grid-cols-[5fr_6fr] lg:gap-16">
-        <GamblePanel team={team} initial={gamble} />
+        <GamblePanel team={team} initial={gamble} renderSealed={(pick) => <SealGamble team={team} pick={pick} />} />
         <SquadPanel teamId={teamId} players={players} onChange={setPlayers} locked={locked} />
       </div>
     </>

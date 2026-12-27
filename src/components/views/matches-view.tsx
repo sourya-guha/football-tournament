@@ -10,7 +10,7 @@ import { StaleNotice } from "./time";
 import { useServerNow } from "./use-server-now";
 
 /** The whole day, then the bracket. Goes in a PageShell with the title "Matches". */
-export function MatchesView({ snapshot, offsetMs, stale = false }: { snapshot: LiveSnapshot; offsetMs?: number; stale?: boolean }) {
+export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snapshot: LiveSnapshot; offsetMs?: number; stale?: boolean; epoch?: number }) {
   const time = { serverNow: snapshot.serverNow, offsetMs };
   const nowMs = useServerNow(time, 10_000);
   const matches = inOrder(snapshot.matches);
@@ -52,7 +52,7 @@ export function MatchesView({ snapshot, offsetMs, stale = false }: { snapshot: L
       <section id="knockouts" className="mt-10 scroll-mt-4 md:mt-16">
         <h2 className="font-display text-xl font-semibold md:text-2xl">Knockouts</h2>
         <p className="mt-1 mb-4 max-w-prose text-dust">The top 4 play on. First and second get two chances to reach the Final.</p>
-        <BracketView {...snapshot} />
+        <BracketView {...snapshot} epoch={epoch} />
       </section>
     </>
   );

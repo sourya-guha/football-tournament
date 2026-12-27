@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import type { Match, Team } from "@/lib/types";
+import { GoalMoment, type Goal } from "../motion";
 import type { RailEvent } from "../rail/layout";
 import { cx } from "../ui/cx";
 import { Icon } from "../ui/icons";
@@ -28,16 +28,18 @@ export interface Sides {
   awayPlaceholder?: string;
 }
 
+export type GoalFeed = { goal: Goal | null; onDone: () => void };
+
 /** Status, teams and score. Before kickoff the time stands where the score will be. */
 export function Scoreboard({
-  match, home, away, homePlaceholder, awayPlaceholder, score, expectedAt, time, goalMoment, linkTeams = false,
+  match, home, away, homePlaceholder, awayPlaceholder, score, expectedAt, time, goals, linkTeams = false,
 }: Sides & {
   match: Match;
   score: Score | undefined;
   expectedAt: string;
   time: ServerTime;
-  /** Drawn over the score. The digits carry data-side="home" and "away". */
-  goalMoment?: ReactNode;
+  /** From useGoals. A new goal rolls the score over and names the scorer below it. */
+  goals?: GoalFeed;
   linkTeams?: boolean;
 }) {
   const live = isLive(match);
@@ -54,7 +56,7 @@ export function Scoreboard({
   };
 
   return (
-    <div data-scoreboard={match.id} className="relative">
+    <div data-scoreboard={match.id} className={cx("relative", live && "mb-10 md:mb-16")}>
       <div className="flex min-h-8 items-baseline justify-between gap-3">
         <span className="flex flex-wrap items-baseline gap-x-3">
           {live ? <LiveBadge phase={PHASES[match.status].toLowerCase()} /> : null}
@@ -69,7 +71,7 @@ export function Scoreboard({
         {name(home, homePlaceholder, false, "justify-self-start md:hidden")}
         {name(away, awayPlaceholder, true, "justify-self-end md:hidden")}
         {name(home, homePlaceholder, true, "justify-self-end max-md:hidden")}
-        <span className="relative col-span-2 justify-self-center font-sans font-normal md:col-span-1">
+        <div className="col-span-2 justify-self-center font-sans font-normal md:col-span-1">
           {scheduled ? (
             <span className="flex flex-col items-center">
               <span className="text-base text-dust">{kickoff === planned ? "Kickoff" : "Kickoff about"}</span>
@@ -77,13 +79,14 @@ export function Scoreboard({
               {kickoff !== planned && <span className="text-base text-dust">was {planned}</span>}
             </span>
           ) : (
-            <ScoreDigits
-              size="hero" home={score?.home ?? 0} away={score?.away ?? 0} shootout={shootoutOf(score)}
-              homeName={home?.name ?? "Home"} awayName={away?.name ?? "Away"}
-            />
+            <GoalMoment goal={goals?.goal ?? null} onDone={goals?.onDone}>
+              <ScoreDigits
+                size="hero" home={score?.home ?? 0} away={score?.away ?? 0} shootout={shootoutOf(score)}
+                homeName={home?.name ?? "Home"} awayName={away?.name ?? "Away"}
+              />
+            </GoalMoment>
           )}
-          {goalMoment}
-        </span>
+        </div>
         {name(away, awayPlaceholder, false, "justify-self-start max-md:hidden")}
       </div>
     </div>

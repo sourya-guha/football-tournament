@@ -86,7 +86,7 @@ export function GamblePanel({ team, initial, renderSealed }: {
           <>
             <StatusMessage tone="success">Sealed. You can change it until kickoff.</StatusMessage>
             <CodeCard code={mine?.code ?? null} checked={known?.for === ciphertext} />
-            <Button variant="quiet" className="self-start" onClick={() => setChanging(true)}>Change my gamble</Button>
+            <Button variant="quiet" className="self-start" onClick={() => { setJustSealed(false); setChanging(true); }}>Change my gamble</Button>
           </>
         )}
         {match.status === "first_half" && (

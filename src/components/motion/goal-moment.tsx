@@ -44,9 +44,9 @@ export function toGoal(event: NamedEvent, home: Team, away: Team, halfLengthS: n
 }
 
 /** New goals of the match on screen, one at a time. `<GoalMoment {...useGoals(...)}>` is all a page needs. */
-export function useGoals(events: readonly NamedEvent[], home: Team | null, away: Team | null, halfLengthS: number, ready: boolean) {
+export function useGoals(events: readonly NamedEvent[], home: Team | null, away: Team | null, halfLengthS: number, ready: boolean, epoch = 0) {
   const goals = home && away ? events.flatMap((e) => toGoal(e, home, away, halfLengthS) ?? []) : [];
-  const arrived = useOncePerEvent(goals.map((g) => g.id), ready && !!home && !!away);
+  const arrived = useOncePerEvent(goals.map((g) => g.id), ready && !!home && !!away, epoch);
   const [played, setPlayed] = useState(0);
   // A goal undone before its turn has gone from the list, so it is passed over.
   const waiting = arrived.slice(played);
@@ -138,7 +138,7 @@ export function GoalMoment({ goal, onDone, children, className }: { goal: Goal |
       {goal && (
         <m.div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-full z-10 flex justify-center pt-2"
+          className="pointer-events-none absolute top-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-2"
           style={{ y: nameY, opacity: nameOpacity }}
         >
           <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 rounded-control bg-gold px-4 py-1.5 text-center text-ground">

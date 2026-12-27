@@ -104,8 +104,8 @@ test("the last whistle of the final crowns the champion everywhere", async ({ br
   await viewer.goto(new URL("/", baseURL).href, FIRST_VISIT);
   await expect(viewer.getByText("Inter Mommy 2").first()).toBeAttached(FIRST_VISIT);
   await sql("select public.end_second_half(13::smallint, (select version from public.matches where id = 13), $1)", [organizer.id]);
-  await expect(viewer.getByRole("heading", { name: /Inter Mommy/ }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(viewer.getByText(/champions/i).first()).toBeVisible();
+  await expect(viewer.getByText(/champions/i).first()).toBeVisible(SOON);
+  await expect(viewer.getByRole("heading", { level: 1, name: "Inter Mommy", exact: true })).toBeVisible();
   await shot(viewer, "champion");
   await viewer.reload();
   await expect(viewer.getByText(/champions/i).first()).toBeVisible(FIRST_VISIT);
