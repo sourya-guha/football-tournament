@@ -119,9 +119,11 @@ test("a full match, with a refresh and a gamble opened by code", async ({ contex
   await synced(page);
 
   // Every live control fits on a laptop.
-  for (const name of ["Half time", "More", "Undo last"]) await expect(button(page, new RegExp(name)).first()).toBeInViewport({ ratio: 1 });
-  await expect(pad(page, "Substitution")).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  if (test.info().project.name === "laptop") {
+    for (const name of ["Half time", "More", "Undo last"]) await expect(button(page, new RegExp(name)).first()).toBeInViewport({ ratio: 1 });
+    await expect(pad(page, "Substitution")).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  }
   await shot(page, "live-events");
 
   // The clock survives a refresh in the middle of a half.
