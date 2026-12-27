@@ -1,10 +1,14 @@
 # Boots & Brotherhood Cup: production spec
 
+**An initiative of MB22 Batch, RKMV.**
+
+**Status, 28 Dec 2026:** this describes the Season 1 redesign the user asked for on 28 Dec. The live site is still the earlier maroon version. What is left to build is `TASK.md` Stage 7. Mockups are in `designs/`; open `designs/index.html`.
+
 ## 1. Rules
 
 - 6 teams, 2 groups of 3, 9 group-stage matches in the fixed order below, one at a time. One combined table.
 - Win 4, draw 2, loss 0, plus gamble points. Totals may go negative.
-- Group match: 13 + 2 break + 13 minutes, plus referee stoppage in each half. Knockouts use the same length unless an organizer changes it.
+- Group match: 13 + 2 break + 13 minutes. Qualifier 1, Eliminator, Qualifier 2 and Final: **20 + 2 + 20 minutes**. Both have referee stoppage in each half.
 - Exactly 6 on the pitch at kickoff, unlimited rolling subs, no squad size limit. A red card reduces the allowed number on the pitch.
 - Knockouts: Q1 (1st v 2nd), Eliminator (3rd v 4th), Q2 (Q1 loser v Eliminator winner), Final (Q1 winner v Q2 winner). Level at full time: straight to penalties.
 - Walkover: 3-0. Gambles on a walkover are void (0), and the captain may gamble again if they have a match left.
@@ -13,7 +17,7 @@
 1. Exactly two teams tied: head-to-head, if they met and it was not a draw
 2. Goal difference, then goals for (goals against is shown but cannot separate teams at this point)
 3. Fewest card points (yellow 1, red 3)
-4. Coin toss, recorded by an organizer
+4. Coin toss, recorded by an admin
 
 With three or more tied, skip step 1 for the whole group of tied teams.
 
@@ -33,11 +37,11 @@ With three or more tied, skip step 1 for the whole group of tied teams.
 | 2:55 | 9. NP Oh Yeah FC v Khela Hobe Syndicate |
 | 3:30 | Break |
 | 3:50 | Qualifier 1 |
-| 4:25 | Eliminator |
-| 5:10 | Qualifier 2 |
-| 5:55 | Final (ends about 6:25, plus any penalties) |
+| 4:39 | Eliminator |
+| 5:38 | Qualifier 2 |
+| 6:37 | Final (ends about 7:21, plus any penalties) |
 
-Order is fixed; times are estimates. Later start times are recalculated from actual kickoffs and finishes plus an organizer "Delay +5" button. Lunch and breaks can be shortened. All times are IST.
+Order is fixed; times are estimates. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 49 (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
 
 ## 3. Gamble
 
@@ -48,27 +52,28 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 | Place | The captain chooses a match and win or loss. The server encrypts the pick before saving it. There is no code to keep. |
 | Change | Allowed until kickoff by replacing the sealed gamble. |
 | Lock | When the server records Start Match. Never at a clock time. |
-| Open | An organizer or admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. |
+| Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. |
 | Never placed | At the captain's third match: place it before kickoff or take -1. |
 
 **Crypto:** AES-256-GCM with a random salt and IV; the key comes from `GAMBLE_KEY` by HKDF-SHA-256, bound to the match and team. `GAMBLE_KEY` is only in the hosting settings, never in the database.
 
 **What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
-**Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). The main admin should therefore not be a captain. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
+**Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). Admins should therefore not be captains. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
 
 ## 4. Roles
 
 | Role | Can do |
 |---|---|
-| Viewer (no login) | Table, live match, line-ups, stats, schedule, team and player pages, top scorers, bracket |
+| Viewer (no login) | Scores, table, line-ups, stats, schedule, teams, rules, bracket, awards, gallery |
 | Captain | The above, plus own squad (name, photo, jersey, position, batch year; locks at first kickoff) and own gamble |
-| Organizer | Run matches, record, edit and undo events, set line-ups, manage delays, open gambles at half time, edit squads |
-| Admin | Organizer powers, plus assigning roles and captains. The user will choose this person. |
+| Admin | Run matches, record, edit and undo events, set line-ups, manage delays, open gambles at half time, edit squads, announce awards, manage the gallery, assign roles and captains |
+
+There is no organizer role. **Everyone who runs a match gets an Admin account**, so two laptops can still record the same match. Every admin can also change roles, so choose them carefully. One account has one role: a captain who also runs matches needs a second account. The last admin cannot be removed.
 
 Login: Google, or email and password. New accounts are viewers until an admin assigns a role.
 
-## 5. Match console (organizer laptop)
+## 5. Match console (admin laptop)
 
 - Start Match (hold to confirm), Half Time, Start Second Half, Add Stoppage (+1/+2/+3), Full Time, Penalties, Undo.
 - **Team and player events:** goals (including own goals and penalties), assists, shots, shots on target, saves, fouls, yellow and red cards, corners, offsides, substitutions. Playing time comes from substitutions.
@@ -79,13 +84,40 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 - **Clock:** worked out from saved server timestamps, so a refresh or closed laptop loses nothing.
 - **Weak internet:** events queue in the browser (IndexedDB) with unique IDs and sync later without duplicates. Start Match needs a connection, because the server must lock the gambles, and so does opening gambles; keep a phone hotspot ready.
 
-## 6. Design
+## 6. Pages and design
 
-- Maroon, deep red and gold from the logo, on near-black. Phone first for viewers, laptop first for the console.
-- First visit: the video plays muted with "Sound on" and "Skip", then transitions into the crest and live scoreboard. Later visits skip it. Compress the video with the installed ffmpeg and add a poster image.
-- Key moments: goal celebration, half-time gamble reveal as a sealed envelope opening, animated table position changes, bracket progression, champion screen with confetti.
-- Motion for interface animation, GSAP for the intro only. Respect reduced-motion settings; keep the console free of decorative animation.
-- After the event: a memories page with champion, top scorer and final stats.
+`DESIGN.md` holds the look. In short: a deep blue stadium behind the scoreboard, white pages below, and each team's own colour everywhere it appears.
+
+**Home**
+1. Scoreboard, then points table. Both are visible on a phone without scrolling during a match.
+2. All 13 matches, moving sideways at a steady pace, with a Pause button.
+3. The film. It plays silently when scrolled into view and pauses when it leaves. A tap turns the sound on. **No intro, and nobody is asked to skip anything.**
+4. Awards, gallery, credit line.
+
+**Teams:** a card for each team, its complete poster as supplied, its squad and results. A **Rules of the cup** section covers format, match length, points, gamble, substitutions and cards, ties, knockouts and walkovers. An admin can hide a poster.
+
+**Awards** (everyone can see it)
+
+| Award | Trophy | Given to |
+|---|---|---|
+| Winner | Big gold cup | Team |
+| Runner-up | Cup with a wreath | Team |
+| MVP | Gold ball | Player |
+| Golden Boot | Boot | Player |
+| Golden Glove | Glove | Player |
+| Best Playmaker | Five-star globe | Player |
+| Best Defender | Open two-handled cup | Player |
+| Man of the Match | Gold medal | One player in each of the 13 matches |
+
+**Every award opens in 3D on its own page**, where dragging turns the trophy any way. The Awards page itself shows only pictures, so it stays quick.
+
+An admin picks every winner by hand. Goals, assists, saves and goals let in are shown beside the choice as a help; the site never fills in a winner itself. Until announced, an award shows its trophy and "To be announced". An announcement can be corrected or withdrawn, and is logged.
+
+**Gallery** (everyone can see it): admins add, caption and delete pictures. It starts with the posters, trophies and medals.
+
+**Credit line**, always "An initiative of MB22 Batch, RKMV": under the scoreboard, in the footer, on login, awards and gallery, and in the picture shown when the link is shared.
+
+**After the event:** the champion leads the home page.
 
 ## 7. Architecture
 
@@ -99,21 +131,26 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 | Errors | Sentry |
 | Password and confirmation emails | Custom SMTP (such as Resend) on the user's domain |
 
-**Live scores use cached polling, not Supabase Realtime.** Free Realtime allows 100 messages per second, and one update to 150 phones uses about 150, so a goal could disconnect viewers. Instead, phones request one public snapshot (`/api/live`) about every 5 seconds while the page is visible. Vercel's cache serves it for about 2 seconds, so the database load stays almost the same however many people watch.
+**Instant scores use server-sent events, with cached polling behind them.**
+- `GET /api/live/stream` stays open and says only "something changed". The phone then fetches the cached `GET /api/live`. A goal should show in about 1 to 2 seconds, instead of 5 to 7.
+- Database triggers raise one version number on every public change. Each server checks it about once a second, however many phones it serves.
+- Vercel's free plan ends a connection after 5 minutes, so phones reconnect by themselves at staggered times. If the stream fails, polling every 5 seconds takes over.
+- For 120 phones over 9 hours, that is about 13,000 connections instead of about 780,000 requests, plus one cached fetch per phone per change. The free monthly allowance is 1,000,000 requests, 4 CPU-hours and 360 GB-hours of memory.
+- **Not Supabase Realtime:** its free limit is 100 messages per second, and one goal to 150 phones uses about 150.
 
-**Data:** `profiles`, `teams`, `players`, `matches`, `lineups`, `match_events`, `gambles`, `tiebreak_tosses`, `audit_log`. Scores, stats and rankings are calculated from events, never typed in.
+**Data:** `awards`, `gallery_photos`, `profiles`, `teams`, `players`, `matches`, `lineups`, `match_events`, `gambles`, `tiebreak_tosses`, `audit_log`. Scores, stats and rankings are calculated from events, never typed in.
 
 **Security**
 - Row-level security on every table. No client can read `gambles`; the server returns a gamble only to its captain, or publicly once opened.
 - All writes go through server code that verifies the session with `getClaims()`, then checks the role in the database.
-- The Supabase secret key stays on the server. Reveal attempts and logins are rate limited. Photo uploads are limited by type and size.
+- The Supabase secret key stays on the server. Reveal attempts and logins are rate limited. Photo uploads are limited by type and size. Each gallery picture is stored small (about 40 KB, for the grid) and large (about 250 KB, loaded only when opened), because free storage and downloads are limited.
 
 **Critical files (to be created)**
 - `src/lib/tournament/`: `standings.ts`, `schedule.ts`, `clock.ts`, `bracket.ts`, `stats.ts` (pure functions, tested first)
 - `src/lib/gamble/crypto.ts`
 - `src/lib/offline/queue.ts`
-- `src/app/api/live/route.ts`
-- `src/app/(public)/`, `src/app/captain/`, `src/app/console/`, `src/app/admin/`, `src/app/dashboard/` (admin only: visits, captain checks, site health)
+- `src/app/api/live/route.ts`, `src/app/api/live/stream/route.ts`
+- `src/app/(public)/`, `src/app/captain/`, `src/app/console/`, `src/app/admin/`, `src/app/(public)/awards/`, `src/app/(public)/gallery/`, `src/app/dashboard/` (admin only: visits, captain checks, site health)
 - `supabase/migrations/`, `supabase/seed.sql` (teams, fixtures)
 - `tests/e2e/`
 
@@ -149,13 +186,14 @@ Each stage ends working and tested. Dates are the latest finish.
 | 3. Captains | 29 Dec | Squads, photos, gamble, half-time reveal |
 | 4. Experience | 30 Dec | Public pages, intro, animations, knockouts and penalties |
 | 5. Prove it | 31 Dec | Load test, reviews, full mock match, reset data, freeze features |
+| 7. Season 1 redesign | 31 Dec | Everything asked for on 28 Dec: `TASK.md` Stage 7. Its last step repeats stage 5. |
 
-If time runs short, cut in this order: memories page, possession, stats charts, extra animations. Never cut the clock, undo, gamble secrecy or rankings.
+If time runs short, cut in this order: scroll effects, gallery opening animation, instant scores (5-second updates already work), memories page, possession, stats charts, extra animations. Never cut the clock, undo, gamble secrecy or rankings.
 
 **Needed from the user**
 - By 27 Dec: Supabase and Vercel accounts, plugins installed
 - By 28 Dec: domain, Google Cloud OAuth client (guided), main admin's email
-- By 29 Dec: email service account; captains' and organizers' emails
+- By 29 Dec: email service account; emails of the captains and of everyone who will run matches
 - By 30 Dec: squads and photos from captains; any old reunion photos
 
 If the domain is late, launch on the `vercel.app` address with Google login first.
@@ -163,9 +201,10 @@ If the domain is late, launch on the `vercel.app` address with Google login firs
 ## 10. Verification
 
 - **Unit (Vitest):** points, every tie-break including three-way ties, gamble outcomes, delays, clock across stoppage and refresh, bracket, red cards; gamble encryption round trip, wrong key and tampering.
-- **Database:** anonymous, viewer, captain and organizer accounts each attempt forbidden reads and writes. An organizer reading `gambles` must fail.
-- **End to end (Playwright, phone and laptop sizes):** captain places gamble; organizer starts match; late change rejected; nothing revealed early; an organizer opens the gambles at half time, and forgotten ones open at the second half; full time; table updates on a viewer's phone. Also undo, going offline mid-match, a knockout to penalties, and a full 13-match tournament.
-- **Load:** 150 simulated viewers for about one minute against the deployed site, with no failed requests and scores visible within about 10 seconds. Confirm current Vercel Hobby request limits first.
+- **Database:** anonymous, viewer, captain and admin accounts each attempt forbidden reads and writes. An admin reading `gambles` must fail.
+- **End to end (Playwright, phone and laptop sizes):** captain places gamble; admin starts match; late change rejected; nothing revealed early; an admin opens the gambles at half time, and forgotten ones open at the second half; full time; table updates on a viewer's phone. Also undo, going offline mid-match, a knockout to penalties, and a full 13-match tournament.
+- **Redesign:** awards announced and withdrawn, gallery upload and delete, live stream dropping and reconnecting, fallback polling, 20-minute knockouts, no organizer access left anywhere.
+- **Load:** 150 simulated viewers for about one minute against the deployed site, with no failed requests and scores visible within about 3 seconds (10 on the fallback). Measure requests, CPU-hours and memory GB-hours. Confirm current Vercel Hobby request limits first.
 - **Reviews:** `/code-review` and `/security-review` before the mock match.
 - **Mock match, 31 Dec:** real people, laptops, phones and venue internet.
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Match console | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>
+html,body{background:var(--pale);padding:0}.cb{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 20px;background:var(--navy);color:#fff}.cb .num{font-size:46px;line-height:1}.cb .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.cb .btn{min-height:56px}
+.sc{display:flex;align-items:center;gap:12px;font:800 25px/1 var(--display)}
+.cg{display:grid;gap:14px;padding:14px 20px 24px}@media(min-width:1000px){.cg{grid-template-columns:1fr 1.4fr 1fr}}
+.cg h2{font-size:25px;padding:14px 16px;background:var(--c);color:var(--i);display:flex;gap:10px;align-items:center;min-height:56px}.cg h2.w{box-shadow:inset 0 0 0 2px var(--line)}
+.ps,.es{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.es{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:0}
+.ps button,.es button{min-height:56px;border:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:600;text-align:left}.ps b{font:800 25px/1 var(--display);width:26px}.ps button:hover,.es button:hover{box-shadow:inset 0 0 0 2px var(--royal)}.ps [aria-pressed=true]{background:var(--royal);color:#fff}
+.ask{background:#fff;padding:16px;font-weight:700;margin-bottom:8px;min-height:56px}kbd{margin-left:auto;font:600 14px/20px var(--display);border:1px solid;border-radius:4px;padding:0 6px;opacity:.75}
+</style>
+<main><h1 style="position:absolute;clip-path:inset(50%)">Match console</h1><div class="cb"><div>Second half<br><span class="num">04:24</span></div><div class="sc"><span id="h"></span>1 – 1<span id="aw"></span></div><div class="r"><button class="btn line">+1</button><button class="btn line">+2</button><button class="btn line">+3</button><button class="btn lime">Full time</button></div><span style="font-weight:600">● Synced</span></div>
+<div class="cg"><section id="l"></section><section><p class="ask" id="ask" aria-live="polite">Pick a player, then what happened.</p><div class="es" id="e"></div><h3 style="margin:18px 0 6px">Events</h3><div style="background:#fff;padding:4px 16px" id="lg"></div></section><section id="r"></section></div></main>
+<script>
+const col=(k,p,o)=>`<h2 class="${T[k].w?"w":""}" style="${vars(k)}">${shirt(k,28,T[k].i==="#fff"?"dark":"light")}${T[k].name}</h2><div class="ps">${p.map(([n,x],i)=>`<button aria-pressed="false" data-n="${n} ${x}"><b>${n}</b>${x}<kbd>${"1234567890-="[i+o]}</kbd></button>`).join("")}</div>`;
+$("#l").innerHTML=col("NP",[[1,"Joydeep"],[4,"Souvik"],[6,"Neel"],[8,"Joy"],[9,"Mainak"],[10,"Debu"]],0);$("#r").innerHTML=col("RE",[[1,"Raktim"],[4,"Arup"],[6,"Debayan"],[7,"Saptaswa"],[8,"Ayan"],[10,"Tridip"]],6);
+$("#h").innerHTML=shirt("NP",30,"dark");$("#aw").innerHTML=shirt("RE",30,"dark");
+$("#e").innerHTML=[["Goal","G"],["Shot on target","T"],["Shot off target","S"],["Save","V"],["Foul","F"],["Corner","C"],["Yellow card","Y"],["Red card","R"],["Offside","O"],["Own goal","W"],["Penalty scored","P"],["Substitution","X"]].map(([l,k])=>`<button>${l}<kbd>${k}</kbd></button>`).join("");
+$("#lg").innerHTML=[["10:12","Goal, 10 Tridip"],["06:03","Goal, 10 Debu"]].map(([t,x])=>`<p style="display:flex;gap:14px;align-items:center;min-height:56px;border-bottom:1px solid var(--line)"><span class="num" style="font-size:20px">${t}</span>${x}<button class="link" style="margin-left:auto;background:none;border:0;min-width:56px;min-height:56px">Undo</button></p>`).join("");
+let who="";$$(".ps button").forEach(b=>b.onclick=()=>{$$(".ps button").forEach(x=>x.setAttribute("aria-pressed",x===b));who=b.dataset.n;$("#ask").textContent=who+": what happened?";});$$("#e button").forEach(b=>b.onclick=()=>{const l=b.firstChild.textContent;$("#ask").textContent=who?`${l}, ${who}. Saved.`:`${l}: who?`;$$(".ps button").forEach(x=>x.setAttribute("aria-pressed",false));who="";});
+</script>
+
+</body></html>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boots & Brotherhood Cup designs</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>.ix{display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.ix a{text-decoration:none}.ix .f{overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line),0 14px 34px #06163a24;margin-bottom:12px}.ix img{aspect-ratio:16/10;object-fit:cover;object-position:0 0;width:100%}</style>
+<main class="wrap sec"><h1>New design</h1><p style="max-width:62ch;margin:10px 0 36px;font-size:20px">Mockups with made-up scores. Nothing here changes the real site. Buttons inside a dashed box marked "Try it" show the animations.</p><div class="ix" id="i"></div></main>
+<script>
+$("#i").innerHTML=[["home","Home","The score and points table come first, then the next matches, film, awards and gallery."],["match","Matches","Live match and the road to the Final."],["teams","Teams and rules","Every full team poster, the squads and the rules."],["awards","Awards","The real trophies, before and after the winners are announced."],["trophy","Trophies in 3D","Every award opens on its own page. Drag a trophy to turn it."],["gallery","Gallery","Everyone can look. Only admins can add pictures."],["login","Log in","Rings of light move outward behind the box."],["console","Match console","For admins on laptops. Plain and fast, with no decoration."],["style","Style","Colours, team colours, type and buttons."]].map(([f,h,p])=>`<a class="lift" href="${f}.html"><div class="f"><img src="screens/${f}-laptop.png" alt=""></div><h2 style="font-size:29px">${h}</h2><p class="muted">${p}</p></a>`).join("");
+</script>
+
+</body></html>

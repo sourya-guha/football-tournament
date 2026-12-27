@@ -19,6 +19,7 @@ Work list for `SPEC.md` (what) and `DESIGN.md` (how). Build started 27 Dec 2026.
 | 4. Experience | 30 Dec | Public site, intro and knockouts finished |
 | 5. Prove it | 31 Dec | Mock match passed, features frozen |
 | 6. Match day | 1 Jan | Tournament runs |
+| **7. Season 1 redesign** | 31 Dec | New look, awards, gallery, instant scores. **Comes before the rest of stage 5** |
 
 ---
 
@@ -37,8 +38,8 @@ Work list for `SPEC.md` (what) and `DESIGN.md` (how). Build started 27 Dec 2026.
 
 ### By 29 Dec
 - [ ] **U8** Create an email service account for password resets
-- [ ] **U9** Give the login emails of the 6 captains and all organizers
-- [ ] **U10** Give each team's shirt or bib colour
+- [ ] **U9** Give the login emails of the 6 captains and everyone who will run matches (they become admins)
+- [x] **U10** Give each team's shirt or bib colour
 
 ### By 30 Dec
 - [ ] **U11** Check that all squads are entered
@@ -166,7 +167,7 @@ If time runs short, cut from 4.13 upward.
 
 **Before 9:30**
 - [ ] Site and database working; both laptops logged in; hotspot tested
-- [ ] All 6 captains can log in and know the rule: unopened by the second half is -1
+- [ ] All 6 captains can log in and know the rule: a draw is -1, and so is never gambling
 - [ ] First line-ups entered
 
 **Each match**
@@ -178,7 +179,69 @@ If time runs short, cut from 4.13 upward.
 - [ ] Check the table, record any coin toss, confirm the bracket
 
 **After the final**
-- [ ] Final export, then publish the memories page
+- [ ] Final export, then announce the awards
+
+---
+
+## Stage 7: Season 1 redesign (28 to 31 Dec)
+
+Asked for on 28 Dec. **Not started: waits for the user to say go.** Look: `designs/index.html` and `DESIGN.md` Part A. Every step ends with the unit, database and browser tests passing, and goes live only when the user approves.
+
+**Your tasks**
+- [ ] **U15** Look through `designs/index.html` and say what to change
+- [ ] **U16** Confirm the ground has lights after 5:30 pm, because the Final now ends about 7:21
+- [ ] **U17** Say who runs the matches. They get Admin accounts; a captain needs a second account for this
+- [ ] **U18** Check that the players agree to the posters being public
+- [ ] **U19** Confirm poster spellings and shirt numbers (`DESIGN.md` section 17)
+- [ ] **U20** Optional: a clear photo of the winner's cup
+
+**A. Rules and roles (28 Dec)**
+- [ ] **7.1 Core: Release what is waiting.** Draw is -1, Open gambles button, admin menu. *Done when:* live and checked, after a backup.
+- [ ] **7.2 Core: 20-minute knockouts.** Migration for matches 10 to 13 (`half_length_s` 1200, new times). Rail, clock, schedule and wording follow each match's own length.
+  *Done when:* tests cover the four new times, a late day, and a clock passing 20:00.
+- [ ] **7.3 Core: Remove the organizer role.** Types, server checks, database functions, menus, words, tests. Existing organizers become viewers, and the change log says so.
+  *Done when:* no organizer can be created, admins can do everything organizers could, and two admins can record one match.
+- [ ] **7.4 Core: Shirt colours.** Set all six; outline every shirt.
+
+**B. Look (29 Dec)**
+- [ ] **7.5 Core: Colours, type and frame.** New tokens in `src/app/globals.css`, Saira Condensed, header, phone bar with More, footer, credit line, icons and shared-link picture.
+- [ ] **7.6 Core: Scoreboard and points table.** *Done when:* both show on a 390x844 phone without scrolling, and goals and table changes animate once.
+- [ ] **7.7 Core: Home and film.** Remove the intro, its cover and its skip button.
+  *Done when:* the score is the first thing seen, the film plays silently in view, and a tap adds sound on a real iPhone and Android phone.
+
+**C. New pages (29 Dec)**
+- [ ] **7.8 Core: Teams and rules.** Full posters, a switch to hide one, rules section. *Done when:* the rules match `SPEC.md` section 1.
+- [ ] **7.9 Core: Awards.** Table, database function, public page, admin choice with numbers beside it, Man of the Match after full time.
+  *Done when:* only admins can announce, correct or withdraw; nothing unannounced reaches the public; every change is logged.
+- [ ] **7.10 Core: Gallery.** Table, storage, two sizes, upload from a phone, caption, delete, full-screen view.
+  *Done when:* a phone photo uploads on mobile data, and wrong file types and non-admins are refused.
+- [ ] **7.11 Core: Backup and restore** include awards and the gallery list. *Done when:* a restore test brings both back.
+
+**D. Instant scores (30 Dec)**
+- [ ] **7.12 Core: Version number and stream.** Triggers, `/api/live/stream`, reconnecting. *Done when:* a goal reaches another device within 3 seconds.
+- [ ] **7.13 Core: Fallback.** *Done when:* blocking the stream still updates scores every 5 seconds, and nobody sees an error.
+
+**E. Finish (30 Dec)**
+- [ ] **7.14 Core: Remaining pages.** Matches, bracket, match, player, captain, login, dashboard, people, console.
+  *Done when:* no maroon is left, and the console works exactly as before.
+- [ ] **7.14b Extra: Login rings** from `designs/rings.js`. *Done when:* they are smooth on a mid-range Android phone and never delay logging in.
+- [ ] **7.15 Extra: Hover and scroll effects** from `DESIGN.md` section 7, including the matches that keep moving sideways.
+  *Done when:* the matches move smoothly on a real Android phone and an iPhone, can be swiped and paused, and a live update doesn't make them jump. If cut, the row stays and is swiped by hand.
+- [ ] **7.15b Extra: 3D trophies.** A page for each of the eight awards, `/awards/<award>`, from `designs/trophies3d-src/`. Needs 7.9.
+  *Done when:* all eight turn smoothly on a real mid-range Android phone and an iPhone, the page still scrolls beside them, the picture shows if 3D fails, and no other page downloads the 3D code.
+- [ ] **7.16 Core: Accessibility pass** at 360, 390 and 1366 px, by keyboard and with reduced motion.
+- [ ] **7.17 Core: Update** `CLAUDE.md`, `ORGANIZERS.md` (now for admins), `DEPLOY.md` and `README.md`.
+
+**F. Prove it (31 Dec)**
+- [ ] **7.18 Core: Load test** with 120 to 150 viewers on the live site. Compare requests, CPU-hours and memory with the free limits.
+- [ ] Then the unfinished parts of stage 5: mock match, fixes, clean start, freeze.
+
+If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's opening animation, then 7.12 and 7.13 (5-second updates already work). Never cut 7.1 to 7.4 or 7.11.
+
+**Gate 7**
+- [ ] The user has seen the new site on their own phone and approved it
+- [ ] All tests pass; no old colours, organizer wording or intro left
+- [ ] A backup is saved, and rolling back has been tried
 
 ---
 
@@ -189,9 +252,11 @@ If time runs short, cut from 4.13 upward.
 | Late start | Extras are cut first; core tasks are not |
 | Domain arrives late | Launch on the `vercel.app` address |
 | Google login not ready | Admin creates email and password accounts |
-| Squads arrive late | Organizers enter names and jersey numbers first, photos later |
+| Squads arrive late | Admins enter names and jersey numbers first, photos later |
 | Venue internet fails | Offline queue, then hotspot, then paper sheets |
-| Captain loses the code | It cannot be recovered; remind captains to write it down |
+| `GAMBLE_KEY` is lost or changed | Sealed gambles can never be opened; don't touch it in Vercel |
+| Redesign breaks match day | The last good version stays one click away in Vercel; nothing new after the freeze |
+| Dark by 5:30 pm | Confirm the ground has lights |
 
 ## Change log
 
@@ -200,3 +265,4 @@ If time runs short, cut from 4.13 upward.
 | 27 Dec 2026 | First version |
 | 27 Dec 2026 | Added parallel plan; account-dependent work moved after the local build |
 | 27 Dec 2026 | Site built and tested locally. Everything left needs accounts, real phones or people. |
+| 28 Dec 2026 | Added stage 7: the redesign, awards, gallery, 20-minute knockouts, no organizer role, instant scores |

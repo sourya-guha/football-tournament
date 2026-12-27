@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>.sw{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sw div{min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:end;font-weight:700;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line)}.sw code{font:600 15px var(--text)}</style>
+<main class="wrap sec"><h1>Style</h1><p class="muted" style="margin:8px 0 32px">The colours come from the stadium picture. Gold is only for trophies and winners. Lime is only for "happening now" and the main button on blue.</p>
+<h2>Colours</h2><div class="sw" id="c" style="margin:16px 0 40px"></div><h2>Team colours</h2><div class="sw" id="t" style="margin:16px 0 40px"></div>
+<h2>Type</h2><p class="disp" style="font-size:clamp(60px,14vw,140px);font-weight:900">2 – 1</p><p class="disp" style="font-size:46px">Saira Condensed for scores and titles</p><p style="font-size:20px;margin-block:8px 40px">Sofia Sans for everything you read. 16 px or larger for text, never below 14 px.</p>
+<h2>Buttons</h2><p style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0"><button class="btn">Main action</button><button class="btn line">Second action</button></p><p class="navy" style="display:flex;gap:12px;flex-wrap:wrap;padding:20px;border-radius:8px"><button class="btn lime">Main action on blue</button><button class="btn line">Second action</button><span class="live">Live</span></p></main>
+<script>
+$("#c").innerHTML=[["Stadium navy","#06163a","#fff"],["Royal blue","#1657e0","#fff"],["Sky","#4cc3ff","#06163a"],["White","#ffffff","#06163a"],["Pale blue","#eef5ff","#06163a"],["Second text","#4a5d85","#fff"],["Lime, live now","#c6ff3d","#06163a"],["Gold, winners","#f5b82e","#06163a"],["Win","#0a7a43","#fff"],["Loss","#c4202b","#fff"]].map(([n,h,i])=>`<div style="background:${h};color:${i}">${n}<code>${h}</code></div>`).join("");
+$("#t").innerHTML=Object.entries(T).map(([k,t])=>`<div style="background:${t.c};color:${t.i}">${shirt(k,44,t.i==="#fff"?"dark":"light")}${t.name}<code>${t.c}</code></div>`).join("");
+shell("");
+</script>
+
+</body></html>

@@ -6,166 +6,171 @@ How the product in `SPEC.md` should look, behave and fit together. `SPEC.md` dec
 
 # Part A: Experience
 
+**See it:** open `designs/index.html`. The mockups use sample scores. If a mockup and this file disagree, this file wins.
+
 ## 1. Direction
 
-**A cup night among old friends.** The crest supplies the ceremony: maroon cloth, struck gold, a wax seal. The people supply the warmth: real names, old photos, plain language.
+**Match night under floodlights.** The supplied stadium picture sets the scene: deep blue, white light, bright shirts. The teams bring the colour.
 
-- **One bold thing:** the sealed gamble opening at half time. It is the only moment of its kind in the tournament, so it gets the richest animation. Everything around it stays quiet.
-- **Gold means achievement.** Use it for the crest, the leader, goals, winners and the main action. Never for ordinary borders or decoration.
-- **The score is the hero.** During a match, a viewer opening the site sees score and clock without scrolling.
-- **Maroon, not black.** The page ground is the logo's own dark maroon.
-- **Avoid:** identical rounded cards everywhere, gradient washes, metallic-effect text outside the logo, all-caps labels, and fade-up entrances on every section.
+- **One bold thing:** the scoreboard, two slabs of team colour meeting on a slant, with the biggest numbers on the page. Everything else is calmer.
+- **Team colour is information.** It marks the scoreboard, table rows, fixtures, bracket and team pages. It is never decoration.
+- **Gold means won.** Trophies and winners only. **Lime means now:** live marks, current page, and the main button on blue.
+- **White pages below the scoreboard,** because most people will read this outdoors.
+- **Avoid:** gradients as decoration, a fade-up on every section, all-caps labels, boxes inside boxes.
 
 ## 2. Colour
 
-Ground colours are sampled from the logo; golds are adjusted from its highlights for legibility.
-
 | Token | Hex | Use |
 |---|---|---|
-| `ground` | `#1E0305` | Page background |
-| `cloth` | `#2B0808` | Panels, table |
-| `cloth-raised` | `#3D0E12` | Selected rows, sheets, inputs |
-| `ribbon` | `#8E1526` | Crest ribbon, wax seal, filled areas (not text) |
-| `gold` | `#E3AE4F` | Main action, leader, goals |
-| `gold-light` | `#F9DC8F` | Score digits, brief highlights |
-| `ivory` | `#F8EEDC` | Main text |
-| `dust` | `#C4A99A` | Secondary text |
+| `navy` | `#06163A` | Header, scoreboard area, footer, main text on white |
+| `navy-2` | `#0D2659` | Empty bracket places |
+| `royal` | `#1657E0` | Buttons and links on white, top-4 line |
+| `sky` | `#4CC3FF` | Links and bracket lines on navy |
+| `white` / `pale` | `#FFFFFF` / `#EEF5FF` | Page / alternate sections |
+| `line` | `#CFDCF2` | Dividers |
+| `muted` | `#4A5D85` | Second text on white |
+| `on-navy` | `#C3D4F5` | Second text on navy |
+| `lime` | `#C6FF3D` | Live, current page, main button on navy |
+| `gold` | `#F5B82E` | Winners' names, empty Final places |
+| `win` / `loss` | `#0A7A43` / `#C4202B` | Always with "W", "L", "+1" or "−1" |
 
-| State | Hex | Always paired with |
-|---|---|---|
-| Live | `#FF5A4F` | The word "Live" |
-| Win / correct | `#5CCB8A` | "W" or "+1" |
-| Loss / wrong | `#FF8A80` | "L" or "-1" |
-| Draw / void | `#B9B2C9` | "D" or "0" |
+| Team | Shirt | Hex | Text on it |
+|---|---|---|---|
+| NP Oh Yeah FC | Black | `#15171C` | White |
+| Khela Hobe Syndicate | Red | `#D81F2A` | White |
+| Revengers FC | Yellow | `#FFD21F` | Navy |
+| Inter Mommy | White | `#FFFFFF` | Navy |
+| Gooners FC | Deep blue | `#1F3FB8` | White |
+| Comeback 11 | Sky blue | `#5BC4F5` | Navy |
 
-Button text on gold is `ground`; text on `ribbon` is `ivory`. Colour never carries meaning alone. The site has one theme, dark; the console uses the same tokens with less gold.
-
-**Team colours:** each team gets one identifying colour, shown as a small shirt beside its name. Use the actual bib or jersey colours. Until known, use neutral shirts with initials.
+All of these pairs pass 4.5:1. Every shirt has an outline, navy on light and white on dark, so white shows on white and black shows on navy. A team's name always goes with its colour.
 
 ## 3. Type
 
-| Role | Typeface | Notes |
-|---|---|---|
-| Display | Grenze, 600-700 | Sharp, flared letters that sit well with the crest. Page titles, team names in the match header, champion screen. |
-| Everything else | Sofia Sans, 400-700 | Clear at small sizes. |
-| Score, clock, table numbers | Sofia Sans Condensed, 700 | Tabular figures, so digits do not jump. |
+| Role | Typeface |
+|---|---|
+| Scores, titles, team names, table numbers | Saira Condensed, 800 and 900, figures of equal width |
+| Everything else | Sofia Sans, 400 to 700 |
 
-Both families are on Google Fonts; self-host through `next/font`. Confirm tabular figures work when scaffolding.
-
-Scale in px: 14, 16, 20, 25, 31, 49, and 88 for the live score on phones (up to 160 on large screens). Body is 16; nothing is below 14. Use sentence case, with left-aligned text and right-aligned table numbers.
+Replaces Grenze and Sofia Sans Condensed. Self-host through `next/font`. Score digits are 92 px on phones and up to 190 on laptops. Page titles are 40 to 72, section titles 31 to 46, text 16, and nothing is below 14. Sentence case, left-aligned text, right-aligned table numbers.
 
 ## 4. Space, shape and icons
 
-- Spacing: 4, 8, 12, 16, 24, 40, 64. Phone side margin 16.
-- Corners: 4 for controls, 0 for tables and full-width bands, 16 for bottom sheets. Shape signals purpose.
-- Separate sections with space and changes of ground colour, not boxes or shadows.
-- Tap targets: at least 44 px for viewers and 56 px on the console.
-- One simple line icon set; every console icon also has a text label.
+- Spacing: 4, 8, 12, 16, 24, 40, 64, 80. Phone side margin 16; content is at most 1160 wide.
+- **The slant** belongs to the competition: scoreboard, table positions and bracket places. Nothing else is slanted.
+- Corners: 6 for controls, 10 for pictures and the points table, 16 for bottom sheets.
+- Tap targets: at least 44 px for viewers and 56 px on the console. One simple line icon set.
 
 ## 5. The match rail
 
-A reusable timeline for every match, drawn from the 13 + 2 + 13 format. Home events sit above the line, away events below, stoppage extends each half, and half time is a gap where opened gambles appear as seals.
-
-```
-Inter Mommy     ⚽4'        🟨11'  |  ◉ +1  |      ⚽19'
-             ───●──────────●──────┤   HT   ├──────●─────────▸
-Gooners FC              ⚽9'       |  ◉ -1  |
-```
-
-The rail appears full size on the match page, compact on the home page, and as a thin progress line in the schedule. Every event is also available as a text list.
+A timeline under every scoreboard. Home events sit above the line, away events below, stoppage extends each half, and half time is a gap where opened gambles appear. Its length follows the match: 13 + 13 or 20 + 20. Every event is also in a text list.
 
 ## 6. Screens
 
-**Navigation.** Phones have a bottom bar: Live, Table, Matches, Teams. Laptops use the same items along the top. "Log in" sits quietly in the header.
+**Navigation.** Phones: Home, Table, Matches, Teams, More. "More" opens a sheet with Awards, Gallery, Rules and the account. Laptops: Home, Table, Matches, Teams, Awards, Gallery along the top, then the pages for that person's role.
 
-### Home / Live (phone)
-
+### Home
 ```
 ┌───────────────────────────┐
-│ [crest]            Log in │
-│                           │
-│ Live, second half   21:34 │
-│ Inter Mommy    Gooners FC │
-│       2     –     1       │
-│ [match rail]              │
-│ Line-ups  Stats  Events   │
+│ [crest] Boots & Broth...  │  navy
+│   Live  Second half 17:24 │  stadium, floodlights
+│ ▛ NP Oh Yeah ╱ Revengers▜ │  team colours
+│ ▙ 1         ╱         1 ▟ │
+│ ──●──────── HT ───▸────── │
 ├───────────────────────────┤
-│ Next: Khela Hobe v        │
-│ Revengers, about 10:12    │
+│ Points table              │  white
+│ 1▌Inter Mommy   2  −1   5 │
 ├───────────────────────────┤
-│ Table (top 4 marked)      │
+│ Matches · Film · Awards · │
+│ Gallery · credit line     │
 └───────────────────────────┘
 ```
 
-| When | What leads the page |
+| When | What the scoreboard shows |
 |---|---|
-| Before the event | Countdown, crest, first fixture |
+| Before the event | Countdown and first fixture |
 | Match live | Live score |
-| Between matches | Last result, then next match and expected time |
-| Lunch or break | Table and restart time |
-| After the final | Champion screen, then memories |
+| Between matches | Last result, next match and expected time |
+| Lunch or break | Restart time |
+| After the final | Champion, with the winner's cup |
+
+The table keeps its place directly below in every state.
 
 ### Other viewer screens
-- **Table:** position, team, P, W, D, L, GF, GA, GD, gamble, points. Phones show position, team, P, GD, gamble and points; tapping a row shows the rest. A gold line separates the top 4. A note explains any tie-break used, such as "Ahead on goal difference".
-- **Matches:** one list for the day, including lunch and breaks. Shifted times read "About 11:25, was 11:15". The bracket follows, with "1st place" style placeholders until teams are known.
-- **Match:** score, rail, line-ups on a 6-a-side pitch, team comparison bars, player stats, events.
-- **Team:** squad photos, results, form. **Player:** photo, batch year, jersey, tournament stats.
-- **Leaders:** goals, assists, saves and cards.
+- **Points table:** position on the team's colour, team, P, GD and points on phones; W, D, L, form and gamble as well on laptops. Tapping a row on a phone shows the rest. A blue line marks the top 4, and a note explains any tie-break used.
+- **Matches:** the day's list with lunch and breaks, then **Road to the Final**: a connected bracket on laptops, and the four matches in order on phones.
+- **Match:** scoreboard, Man of the Match, events, line-ups, stats.
+- **Teams:** six cards with the top of each poster; the team page shows the whole poster, squad, results and form. **Rules of the cup** follows, in sections that open.
+- **Awards:** the two cups large, then five trophies, then Man of the Match for every match.
+  - Every card is a picture marked "Open in 3D" (just "3D" on the small cards). Seven are the real photos; the Winner is a still of its 3D model, in the same mood. Pictures tilt under a mouse or a sideways drag. The Awards page loads no 3D.
+  - Man of the Match keeps its list, with one link to the medal in 3D.
+- **Trophy in 3D**, one page for each of the eight awards, with links to the previous and next trophy:
+  - One mood for all: dark bronze lit from behind through warm fog, slightly soft. The medal is brighter, as in its photo.
+  - The models are shaped by hand after the photos in Three.js, so they are close, not exact. Sources and how to rebuild them: `designs/trophies3d-src/`.
+  - A trophy turns slowly until touched. Dragging turns it any way, left, right, up and down; it stops before going upside down, and a double tap puts it back. Arrow keys and Home do the same.
+  - A finger on the trophy turns it; a finger beside it scrolls the page.
+  - The 3D code for all eight is about 160 KB, loaded once and only on these pages. It draws only while in view. On a slow device it uses fewer pixels, then stops turning by itself. If a device can't show 3D, the picture stays.
+- **Gallery:** pictures at their own shape, never cropped. Opening one shows it large, with arrows, swipe and Escape.
+
+- **Log in:** a navy box in the middle, with rings of light moving outward behind it, from royal through sky to white. The light shows left and right of the box on laptops, and above and below it on phones. Email, password, **Log in**, then **Continue with Google** below.
 
 ### Captain (phone)
 One page answering "what do I need to do now?", with squad progress and the gamble.
 
 1. Choose one of the three matches.
-2. Choose "We win" or "We lose". The screen shows: right +1, wrong -1, draw -1.
-3. Press "Seal my gamble". The envelope closes and a wax seal stamps it.
-4. Before kickoff: "Change my gamble". After kickoff: "Locked. An organizer opens it at half time." After that: "Opened."
+2. Choose "We win" or "We lose". The screen shows: right +1, wrong −1, draw −1.
+3. Press "Seal my gamble". The envelope closes and a seal stamps it.
+4. Before kickoff: "Change my gamble". After kickoff: "Locked. An admin opens it at half time." After that: "Opened."
 
 ### Match console (laptop)
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│ Match 3  First half  09:41   [+1 min] [Half time]   ● Synced  │
-├──────────────────┬────────────────────────┬──────────────────┤
-│ Inter Mommy   1  │ Goal    Shot   On tgt  │ Comeback 11   0  │
-│ 7  Player name   │ Save    Foul   Corner  │ 4  Player name   │
-│ 9  Player name   │ Offside Yellow Red     │ 10 Player name   │
-│ …6 on pitch      │ Sub     Own goal  Pen  │ …6 on pitch      │
-│ Bench            │                        │ Bench            │
-├──────────────────┴────────────────────────┴──────────────────┤
-│ 09:12 Goal, #9 Player name            [Edit] [Undo]          │
-└──────────────────────────────────────────────────────────────┘
-```
+White panels on pale blue, readable in daylight. The layout does not change: home players, events in the middle, away players, with each team's heading in its colour.
 
 - Two steps for most events: player, then event. A goal then asks for an optional assist.
 - A goal automatically counts as a shot and a shot on target, so it is entered once.
 - Undo stays visible. `Ctrl+Z` undoes the last event recorded on that laptop.
-- Start Match, Half Time, Second Half and Full Time need a one-second hold, or a confirmation by keyboard.
-- Event shortcuts are shown on the buttons and are ignored while typing in a field.
+- Start Match, Half Time, Open gambles, Second Half and Full Time need a one-second hold, or a confirmation by keyboard.
+- Shortcuts are shown on the buttons and ignored while typing.
 - Connection state is always written out: "Synced", "4 events waiting", or "Offline, still recording".
-- At half time, each captain's gamble shows as "Not opened yet", "Opened" or "No gamble on this match".
+- After Full Time it offers "Choose Man of the Match". This can wait.
 - No decorative animation.
 
 ### Admin
-Three pages, each in the top menu after Match console: **People** (search, set role, set team), **Team colours** and **Change log**. On screens too narrow for them, the account page links to them. The account button opens "Your account" for every role.
+**People**, **Team colours** and **Change log** are pages in the top menu. Awards are chosen on the Awards page and pictures added on the Gallery page, where admins see extra controls. The account button opens "Your account" for every role.
 
 ## 7. Motion
 
 | Moment | Behaviour | Length |
 |---|---|---|
-| Intro (first visit) | Video, then the crest settles into the header as the score appears. Skip is visible at once. | Video 27 s, handover 1.2 s |
-| Goal | The digit rolls over, a gold band crosses the score, the scorer's name appears | 1.8 s |
-| **Gamble opening** | Seal cracks, flap lifts, card rises and turns to show the pick. Both captains' envelopes open one after the other if both gambled here. | 3.5 s each |
-| Table change | Rows slide to their new positions, points count | 0.6 s |
-| Qualification | Team name travels into its bracket place | 0.8 s |
-| Champion | Crest, team name, squad photos, confetti once | 5 s |
-| Tap feedback | Slight press | 0.12 s |
+| Page opens | Floodlights flicker on | 1 s |
+| Floodlights, after that | A short, soft flicker now and then: one side, then the other 3.5 s later, repeating every 9 s. Keep both on the same 9 s so they never flicker together: at most two dips in a second, for people sensitive to flashing | 0.6 s |
+| Log in | Rings travel outward without stopping, each fading at the edge. Drawn by the graphics chip without a library; stops when hidden; fewer pixels, then a still picture, on slow devices; a still glow if the device can't draw it | 12 s each |
+| Goal | Digit flips in, light crosses that half, the scorer appears on the rail | 1.8 s |
+| **Gamble opening** | Seal cracks, card rises and turns. Both envelopes open in turn if both gambled here | 3.5 s each |
+| Table change | Rows slide to their new places; teams that climbed get a lime edge | 0.8 s |
+| Bracket | Lines draw themselves when seen; team names slide into place | 1.2 s |
+| Award announced | Shine crosses the trophy, then the winner's name rises | 1.1 s |
+| Champion | Cup, team name in its colour, confetti once | 5 s |
+| Scrolling, stadium | Moves slower than the page | Follows the scroll |
+| Matches on home | All 13, as large cards split in the two teams' colours, move left without stopping and start again after the last. It begins at the live match, or the next one. They wait under a mouse or the keyboard, follow a finger, and have a Pause button | One card every 7 s, always the same speed |
+| Scrolling, Matches | In each row the two teams come in from opposite sides and meet at the time | Follows the scroll |
+| Tap | Slight press | 0.15 s |
 
-- Animate `transform` and `opacity` only. Target smooth motion on mid-range Android phones.
-- Goal and gamble moments play once per event ID, and never for old events on page load.
-- With reduced motion on, use instant changes or short fades, no confetti, and a still intro.
+| Hover with a mouse | On a phone instead |
+|---|---|
+| Trophy photo tilts towards the pointer and shines | Tilts when dragged sideways; shines once when it scrolls into view |
+| Team card lifts and its poster slides up | Slight press |
+| Gallery picture grows and shows its caption | Caption always visible |
+| Menu underline grows | Current page marked |
+
+- Animate `transform` and `opacity` only. Target smooth motion on mid-range Android phones; use soft gradients, never blur filters, which stutter.
+- Goal, gamble and award moments play once per event, never for old events on page load.
+- Anything that keeps moving by itself needs a way to stop it, so the matches have a Pause button. Live updates must not make the row jump or restart.
+- **Reduced motion:** nothing moves by itself, the matches become a plain row to swipe (a 3D trophy still turns when dragged), nothing is hidden, and the film waits for a tap.
 - Never play sound without a tap.
 
-**Video:** 772x576 and shows people's faces, so display it at its natural shape on a maroon ground rather than cropping or stretching it to fill the screen. Deliver a compressed MP4 with a poster and no preload on slow or data-saving connections.
+**Film:** 772x576, shown at its own shape. It loads only when nearly in view. On slow or data-saving connections it shows a still picture and a play button.
+
+**Pictures:** `designs/prepare-images.py` makes every prepared copy; originals in `media/` are never changed. Trophies: backgrounds turned to navy, the "Meta AI" mark and bedsheet removed, a reflected person blurred out of the gold ball. The winner's cup had a vase in front of its left handle, so that handle is a mirror of the right one. Posters are only made smaller.
 
 ## 8. Words
 
@@ -173,16 +178,19 @@ Plain, warm and short. The same action keeps the same name throughout.
 
 | Situation | Copy |
 |---|---|
+| Everywhere the credit appears | "An initiative of MB22 Batch, RKMV" |
 | No live match | "No match right now. Next is Match 4, about 11:20." |
 | Viewer loses connection | "Can't reach the server. Showing the score from 2 minutes ago." |
+| Award not given yet | "To be announced" |
+| Film | "Turn sound on" / "Turn sound off" |
 | Gamble saved | "Sealed. You can change it until kickoff." |
 | Late change | "This match has started, so your gamble is locked." |
 | Empty squad | "No players yet. Add your first player." |
 
 ## 9. Accessibility
 
-- Body text contrast at least 4.5:1; large text and controls at least 3:1.
-- Full keyboard use with a visible gold focus ring.
+- Text contrast at least 4.5:1; large text and controls at least 3:1, including on every team colour and over the brightest part of the stadium picture.
+- Full keyboard use with a visible focus ring: royal on white, lime on navy.
 - Goals and match phases are announced to screen readers; the ticking clock is not.
 - Real table markup, labelled inputs, and usable at 200% zoom and 360 px width.
 
@@ -193,7 +201,8 @@ Plain, warm and short. The same action keeps the same name throughout.
 ## 10. Data flow
 
 ```
-Console ─ queue (IndexedDB) ─▸ server actions ─▸ Postgres ─▸ /api/live ─▸ Vercel cache ─▸ viewers
+Console ─ queue (IndexedDB) ─▸ server ─▸ Postgres ─▸ /api/live ─▸ Vercel cache ─▸ viewers
+                                            └▸ version ─▸ /api/live/stream ─ "changed" ─▸ viewers
 Captain ─▸ server encrypts ─▸ gambles (no client can read)
 ```
 
@@ -204,20 +213,23 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 | Table | Main fields |
 |---|---|
 | `profiles` | `user_id`, `display_name`, `role`, `team_id` |
-| `teams` | `name`, `short_name`, `group`, `colour` |
+| `teams` | `name`, `short_name`, `group`, `colour`, `poster_hidden` |
 | `players` | `team_id`, `name`, `photo_path`, `jersey_no` (unique per team), `position`, `batch_year` |
 | `matches` | `number`, `stage`, `home_team_id`, `away_team_id`, `status`, `planned_at`, `delay_min`, `half_length_s`, `h1_started_at`, `h1_ended_at`, `h2_started_at`, `h2_ended_at`, `h1_stoppage_s`, `h2_stoppage_s`, `walkover_winner_id`, `version` |
 | `lineups` | `match_id`, `team_id`, `player_id`, `is_starter`, `is_keeper` |
 | `match_events` | `id` (made by the console), `match_id`, `team_id`, `type`, `player_id`, `related_player_id`, `half`, `clock_ms`, `occurred_at`, `created_by`, `voided_at` |
 | `gambles` | `match_id`, `team_id`, `ciphertext`, `salt`, `iv`, `placed_by`, `locked_at`, `opened_at`, `opened_pick`, `voided_at` |
 | `tiebreak_tosses` | `team_ids`, `winning_order`, `recorded_by` |
+| `awards` | `kind`, `match_id` (Man of the Match only), `player_id` or `team_id`, `note`, `announced_at`. One per kind, and one Man of the Match per match |
+| `gallery_photos` | `small_path`, `large_path`, `width`, `height`, `caption`, `position`, `added_by`, `removed_at` |
+| `live_version` | One row, `version`. Raised by triggers on every public change |
 | `audit_log` | `actor`, `action`, `target`, `before`, `after`, `at` |
 
 - One active gamble per team, enforced by the database.
 - `related_player_id` is the assister on a goal, or the player coming on in a substitution.
 - Own goals are stored against the player's own team and scored for the opponent.
 - Shootout kicks are `match_events` and never count towards goals or top scorer.
-- Knockout teams are filled in when an organizer confirms the final table, so later corrections cannot silently change the bracket.
+- Knockout teams are filled in when an admin confirms the final table, so later corrections cannot silently change the bracket.
 - The audit log never records, before opening, that a gamble was placed: its time could hint at the match.
 - `site_visitors` and `page_counts` hold visit counts for the admin page. A visitor is a random number from their browser, never a name, account or address.
 
@@ -239,7 +251,7 @@ scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
 
 Each change sends the match `version` it expects. If another laptop acted first, it is refused and the console refreshes.
 
-**Clock:** elapsed time is the server time now minus the half's start stamp. Devices estimate their offset from the server's time and tick locally. The clock counts past 13:00 as `13:00 +1:24`; it never ends a half by itself. The second half begins at 13:00.
+**Clock:** elapsed time is the server time now minus the half's start stamp. Devices estimate their offset from the server's time and tick locally. The clock counts past the half's length, as `13:00 +1:24` or `20:00 +1:24`; it never ends a half by itself. The second half begins at 13:00 or 20:00.
 
 ## 13. Gamble protocol
 
@@ -247,7 +259,7 @@ Each change sends the match `version` it expects. If another laptop acted first,
 
 **Save, on the server:** locks the match row, then accepts only if the match is `scheduled`, the user captains that team, and the team is playing in it. Because Start Match locks the same row, a change cannot slip in during kickoff.
 
-**Open, on the server:** at half time an organizer's button calls `openGambles`. From the second half on, `openDueGambles` opens any that are left whenever the tournament or a console is loaded, so no timer is needed. The database refuses anything earlier.
+**Open, on the server:** at half time an admin's button calls `openGambles`. From the second half on, `openDueGambles` opens any that are left whenever the tournament or a console is loaded, so no timer is needed. The database refuses anything earlier.
 
 **Who sees a pick before that:** only the account that placed it (`placed_by`), so an admin cannot make themselves captain to look.
 
@@ -268,7 +280,10 @@ Gamble points enter the table at full time, not while the match is live.
 `GET /api/live` returns everything viewers need for the live, table and schedule screens: server time, a version, current match and events, standings, schedule, and opened gambles.
 
 - Cached at Vercel for 2 seconds, with stale data served while refreshing.
-- Phones poll every 5 seconds when visible, stop when hidden, and refresh at once on return. Add slight random timing so requests spread out.
+- `GET /api/live/stream` (server-sent events) sends the version number when it changes, and a small keep-alive. The phone then fetches `/api/live?v=<version>`, so the cache can never answer with older data.
+- Each server reads the version about once a second and shares it between all its phones. The stream closes itself after about 4 minutes 45 seconds, and phones return after a random 0 to 3 seconds.
+- **Fallback:** if the stream fails twice or stays silent, phones poll every 5 seconds (`src/components/live/poller.ts`) and try the stream again later. While streaming, one safety fetch a minute.
+- Phones disconnect when hidden and refresh at once on return.
 - After failures, wait longer between tries, up to 30 seconds, and show the age of the data.
 - Says which teams have a sealed gamble, but never its match or pick. Never includes email addresses or user IDs. A test checks this.
 - Squads and player pages are cached separately and refreshed when edited.
@@ -278,25 +293,28 @@ Gamble points enter the table at full time, not while the match is live.
 - Every event is saved to IndexedDB before the screen confirms it, then sent in order. Event IDs make retries harmless.
 - Half Time, Second Half and Full Time can also queue, carrying the time they happened. Start Match requires a connection.
 - If the connection fails throughout half time, delay the second half or undo it afterwards, so captains are not penalised for the internet.
-- A refused event stays visible with its reason until an organizer fixes or discards it.
+- A refused event stays visible with its reason until an admin fixes or discards it.
 - Warn before closing a tab with events waiting.
 
 ## 16. Security
 
-| Data | Public | Captain | Organizer | Admin |
-|---|---|---|---|---|
-| Teams, players, matches, events | Read | Read, edit own squad until first kickoff | Read, write | Read, write |
-| Unopened gamble: match and pick | No | Own only | No | No |
-| Not gambled, sealed or opened, for every team | Read | Read | Read | Read |
-| Visit counts | No | No | No | Read |
-| Opened gamble | Read | Read | Read | Read |
-| Roles | No | No | No | Write |
-| Audit log | No | No | Read | Read |
+| Data | Public | Captain | Admin |
+|---|---|---|---|
+| Teams, players, matches, events | Read | Read, edit own squad until first kickoff | Read, write |
+| Unopened gamble: match and pick | No | Own only | No |
+| Not gambled, sealed or opened, for every team | Read | Read | Read |
+| Visit counts | No | No | Read |
+| Opened gamble | Read | Read | Read |
+| Roles | No | No | Write |
+| Audit log | No | No | Read |
+| Awards, once announced; gallery | Read | Read | Read, write |
+| Awards not announced yet | No | No | Read, write |
 
 "Write" always means through a server action that checks the role. Changing a captain's account is logged, because a new captain could replace an unlocked gamble. Photos are resized in the browser, limited to 2 MB, and accepted only as JPEG, PNG or WebP. Captains should get players' permission before uploading photos.
 
 ## 17. Still needed
 
-- Each team's shirt or bib colour
-- A high-resolution logo, ideally with a transparent background
-- Old reunion photos for the countdown and memories pages
+- Whether "2027-2028" on the combined banner is right. Until then the banner is not used, because the cup is on one day, 1 January 2027.
+- Whether the poster spellings and shirt numbers should replace those on the site. Known so far: the Comeback 11 poster says "Arghya Sapui" and "Arghyakamal Chakraborty"; the site says "Arghya Sanpui" and "Arghya Kamal Chakraborty".
+- The players' agreement to have their faces and names public.
+- A clearer photo of the winner's cup, whole and against a plain background.

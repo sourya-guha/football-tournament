@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<main>
+<section class="hero wrap" style="padding-block:12px 0"><div class="pitch"></div><i class="beam l"></i><i class="beam r"></i>
+  <h1 style="position:absolute;clip-path:inset(50%)">Boots &amp; Brotherhood Cup, live</h1>
+  <div id="board"></div>
+  <p style="text-align:center;font-weight:600;padding-bottom:12px" class="muted">An initiative of MB22 Batch, RKMV</p>
+  <div class="points" id="table"><h2>Points table</h2><table><thead><tr><th><span style="position:absolute;clip-path:inset(50%)">Position</span></th><th>Team</th><th><abbr title="Played" style="text-decoration:none">P</abbr></th><th class="wide">W</th><th class="wide">D</th><th class="wide">L</th><th>GD</th><th class="wide">Form</th><th class="wide">Gamble</th><th>Pts</th></tr></thead><tbody></tbody></table><p class="cutnote">Top 4 go to the knockouts. Win 4, draw 2, loss 0, plus gamble points.</p></div>
+  <div style="height:40px"></div>
+</section>
+<section class="sec glide"><div class="head wrap"><h2>All 13 matches</h2><div class="ctl"><button type="button" class="link" id="pause" hidden>Pause</button><a class="link" href="match.html#day">Full day<i>→</i></a></div></div><div class="row" role="group" aria-label="Matches"><div class="track" id="next"></div></div></section>
+<section class="pale wrap sec"><div class="head"><div><h2>One game. One passion.</h2><p class="muted">Plays silently as you scroll to it. Tap for sound.</p></div></div>
+  <div class="film rise"><video src="../public/media/intro.mp4" poster="img/video-still.jpg" muted loop playsinline preload="none" aria-label="Season 1 film"></video><button class="btn lime" id="sound" aria-pressed="false">Turn sound on</button></div></section>
+<section class="wrap sec"><div class="head"><h2>What they're playing for</h2><a class="link" href="awards.html">All awards<i>→</i></a></div><div class="trophies" id="awards"></div></section>
+<section class="pale wrap sec"><div class="head"><h2>Gallery</h2><a class="link" href="gallery.html">All pictures<i>→</i></a></div><div class="strip" id="strip"></div></section>
+</main>
+<aside class="try" aria-label="Mockup controls"><span>Try it:</span><button class="btn" id="goal">Goal</button><button class="btn" id="ft">Full time</button></aside>
+<script>
+let score=[1,1],over=false,last=""; const ev=[["h",20,"6'","Debu"],["a",36,"10'","Tridip"]];
+const sum=()=>over?`<b>Full time</b>`:`<span class="live">Live</span> Second half <span class="num" style="font-size:25px">17:24</span>`;
+const draw=()=>{$("#board").innerHTML=board("NP","RE",score,sum(),ev,over?[100,100]:[100,34]);};
+const rows=()=>{const t={IM:[2,1,0,1,-1,"WL",1,5],CB:[1,1,0,0,2,"W",0,4],KH:[1,0,1,0,0,"D",0,2],RE:[1,0,1,0,0,"D",0,2],NP:[0,0,0,0,0,"",0,0],GO:[1,0,0,1,-1,"L",0,0]};
+ if(over){const d=score[1]-score[0];for(const [k,x] of [["RE",d],["NP",-d]]){const r=t[k];r[0]++;r[x>0?1:x?3:2]++;r[4]+=x;r[5]+=x>0?"W":x?"L":"D";r[7]+=x>0?4:x?0:2;}}
+ $("tbody").innerHTML=Object.entries(t).sort((a,b)=>b[1][7]-a[1][7]||b[1][4]-a[1][4]).map(([k,r],n)=>`<tr data-k="${k}" class="${T[k].w?"w ":""}${n===4?"cut":""}" style="${vars(k)}"><td><span class="pos">${n+1}</span></td><td><span class="team">${shirt(k)}${T[k].name}</span></td><td class="num">${r[0]}</td><td class="num wide">${r[1]}</td><td class="num wide">${r[2]}</td><td class="num wide">${r[3]}</td><td class="num">${r[4]>0?"+":r[4]<0?"−":""}${Math.abs(r[4])}</td><td class="wide"><span class="form">${[...r[5]].map(f=>`<i class="${f}">${f}</i>`).join("")||"–"}</span></td><td class="num wide">${r[6]?"+1":"–"}</td><td class="pts">${r[7]}</td></tr>`).join("");};
+draw();rows();
+$("#goal").onclick=()=>{if(over)return;score[1]++;ev.push(["a",Math.min(70+score[1]*6,92),"17'","Tridip"]);if(ev.length>4)ev.splice(2,1);draw();$(".half.a .big span").classList.add("flip");$(".half.a .sweep").classList.add("go");};
+$("#ft").onclick=()=>{over=!over;draw();reorder($("tbody"),rows);$("#ft").textContent=over?"Back to live":"Full time";};
+$("#next").innerHTML=fixtures();
+$("#awards").innerHTML=AWARDS.slice(0,4).map(a=>trophy(a)).join("");
+$("#strip").innerHTML=["khela-hobe","gooners","inter-mommy","revengers"].map(p=>`<a href="gallery.html"><img src="img/${p}.webp" loading="lazy" alt="Team poster"></a>`).join("");
+const v=$("video");if(!calm)new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause(),{threshold:.5}).observe(v);
+$("#sound").onclick=(e)=>{v.muted=!v.muted;if(!v.muted)v.play();e.target.textContent=v.muted?"Turn sound on":"Turn sound off";e.target.setAttribute("aria-pressed",!v.muted);};
+shell("Home");
+</script>
+
+</body></html>

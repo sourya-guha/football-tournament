@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trophy in 3D, Boots & Brotherhood Cup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script><script src="trophies3d.js" defer></script></head><body>
+<style>
+.room{position:relative;isolation:isolate;overflow:clip;min-height:calc(100svh - 124px);display:grid;grid-template-rows:auto 1fr auto;padding-block:12px 20px;text-align:center}
+.room h1{font-size:clamp(34px,5vw,56px)}.room .bk{justify-self:start}
+.stage{position:relative;min-height:400px;margin-inline:calc(var(--gut)*-1)}
+.stage canvas,.stage>img{position:absolute;inset:0;width:100%;height:100%;display:block}.stage canvas{filter:blur(.5px)}.stage>img{object-fit:contain}.stage.on>img{display:none}
+/* Foggy light behind the trophy, and a thin haze in front of it */
+.fog,.haze{position:absolute;inset:0;pointer-events:none;visibility:hidden}.stage.on :is(.fog,.haze){visibility:visible}
+.fog,.haze{left:50%;width:min(100%,760px);transform:translateX(-50%)}
+.fog{background:radial-gradient(ellipse 50% 50% at 50% 54%,#ffedd6,#f0c79c 22%,#b98a6ccc 44%,#5d4a5899 68%,#2a2a4a55 85%,transparent)}
+.fog::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 8deg at 50% 60%,#1a1a36b3 0 6deg,transparent 20deg 44deg,#1a1a3680 56deg 60deg,transparent 74deg 95deg);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 58%,transparent 24%,#000 60%,transparent);mask:radial-gradient(ellipse 50% 50% at 50% 58%,transparent 24%,#000 60%,transparent);filter:blur(16px)}
+.haze{background:radial-gradient(ellipse 34% 36% at 50% 62%,#eec19a24,#7a57661c 60%,transparent)}
+@media(min-width:900px){.room{min-height:calc(100svh - 72px)}}
+.nx{display:flex;justify-content:space-between;gap:0 20px;flex-wrap:wrap}
+</style>
+<main class="room navy wrap"><a class="link bk" href="awards.html">Back to awards</a>
+<div class="stage"><img alt=""><i class="fog"></i><i class="haze" style="z-index:1"></i></div>
+<div><h1></h1><p class="muted" id="how">Drag the trophy to turn it. Double tap to put it back.</p><nav class="nx" aria-label="Other trophies"></nav></div></main>
+<script>
+let n=AWARDS.findIndex(([k])=>k===new URLSearchParams(location.search).get("a"));if(n<0)n=0;const [kind,name]=AWARDS[n];
+$("h1").textContent=name;document.title=`${name} in 3D, Boots & Brotherhood Cup`;$(".stage img").src=picture(kind);$(".stage img").alt=`${name} trophy`;
+$(".nx").innerHTML=[[n+7,"Previous"],[n+1,"Next"]].map(([i,w])=>{const [k,t]=AWARDS[i%8];return `<a class="link" href="trophy.html?a=${k}">${w}: ${t}</a>`}).join("");
+shell("Awards");
+addEventListener("DOMContentLoaded",()=>{const box=$(".stage"),off=()=>{box.classList.remove("on");$("#how").textContent="This device can't show the trophy in 3D.";};box.addEventListener("cupfailed",off);window.mountTrophy?.(box,kind,name)?box.classList.add("on"):off();});
+</script>
+</body></html>

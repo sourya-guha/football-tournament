@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teams | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>
+.tg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.tc{position:relative;display:block;text-decoration:none;background:var(--c);color:var(--i);border-radius:10px;overflow:hidden}.tc.w{box-shadow:inset 0 0 0 2px var(--line)}
+.tc .pic{height:230px;overflow:hidden;background:var(--navy)}.tc img{width:100%;height:290px;object-fit:cover;object-position:50% 0;transition:transform .7s var(--ease)}.tc:hover img{transform:translateY(-56px)}
+.tc div.n{padding:14px 18px 16px;display:flex;align-items:center;gap:12px}.tc h2{font-size:29px}
+.one{display:grid;gap:28px}@media(min-width:860px){.one{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.poster{width:100%;border-radius:10px}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 24px;padding:0;list-style:none}.pl li{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);font-weight:600}.pl b{font:900 31px/1 var(--display);width:40px;color:var(--royal)}
+.rules{display:grid;gap:0 48px}@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+details{border-top:2px solid var(--ink)}summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;font:800 25px/1.05 var(--display);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:33px;color:var(--royal);transition:transform .25s var(--ease)}[open] summary::after{transform:rotate(45deg)}
+details ul{padding:0 0 20px 20px;max-width:62ch}details li{margin-block:4px}
+</style>
+<main>
+<section class="wrap sec"><h1>Teams</h1><p class="muted" style="margin:8px 0 28px">Six teams, two groups. Tap a team for its poster, squad and results.</p><div class="tg" id="grid"></div></section>
+<section class="pale wrap sec" id="team"></section>
+<section class="wrap sec" id="rules"><div class="head"><div><h2>Rules of the cup</h2><p class="muted">Everything you need, in plain words.</p></div></div><div class="rules" id="r"></div></section>
+</main>
+<script>
+$("#grid").innerHTML=Object.entries(T).map(([k,t],n)=>`<a class="tc lift rise${t.w?" w":""}" href="#team" data-k="${k}" style="${vars(k)};--n:${n%3}"><div class="pic"><img src="img/${t.img}.webp" alt=""></div><div class="n">${shirt(k,44,t.i==="#fff"?"dark":"light")}<div><h2>${t.name}</h2>Group ${t.g}, captain ${t.cap}</div></div></a>`).join("");
+const squads={GO:[[1,"Pathikrit Patra"],[6,"Subhadeep Mondal"],[7,"Mehraj Hossain"],[9,"Soumik Pal"],[10,"Archisman Kole"],[11,"Souhardya Sen"],[13,"Arkaprabha Mandal"],[17,"Chandrajit Ghosh"],[28,"Anibrata Samanta"]],RE:[[1,"Raktim"],[4,"Arup"],[6,"Debayan"],[7,"Saptaswa"],[8,"Ayan"],[9,"Suryansh"],[10,"Tridip"],[13,"Bhaji"],[17,"Sourya"]]};
+const show=(k)=>{const t=T[k];$("#team").innerHTML=`<div class="one"><img class="poster" src="img/${t.img}.webp" alt="${t.name} team poster"><div><h2 style="display:flex;gap:12px;align-items:center">${shirt(k,52)}${t.name}</h2><p class="muted" style="margin:6px 0 20px">Group ${t.g}. Captain ${t.cap}.</p>${squads[k]?`<ul class="pl">${squads[k].map(([n,p])=>`<li><b>${n}</b>${p}</li>`).join("")}</ul>`:`<p>The squad list goes here, from the names already on the site.</p>`}</div></div>`;};
+show("GO");$$("#grid a").forEach(a=>a.onclick=()=>show(a.dataset.k));
+$("#r").innerHTML=[["Format",["6 teams in 2 groups of 3, 9 group matches, one combined table.","The top 4 go to the knockouts.","6 players a side, with a goalkeeper."]],["Match length",["Group matches: 13 minutes, 2 minute break, 13 minutes.","Qualifiers, Eliminator and Final: 20 minutes, 2 minute break, 20 minutes.","The referee may add stoppage time at the end of each half."]],["Points",["Win 4, draw 2, loss 0.","Gamble points are added to these. Totals can go below zero."]],["The captain's gamble",["Each captain gambles once, on one of their own group matches: a win or a loss.","Right: +1. Wrong: −1. Match drawn: −1.","It locks at kickoff and opens at half time. Never gambling costs 1 point."]],["Substitutions and cards",["Rolling substitutions, as many as you like.","A red card means the team plays on with one player fewer."]],["Level on points",["Two teams level: the result between them comes first.","Then goal difference, then goals scored, then fewest cards, then a coin toss.","Three or more level: the result between them is skipped."]],["Knockouts",["Qualifier 1: 1st v 2nd. The winner goes to the Final.","Eliminator: 3rd v 4th. The loser is out.","Qualifier 2: loser of Qualifier 1 v winner of the Eliminator.","Level at full time: straight to penalties."]],["Walkover",["A team that can't play loses 3-0.","Gambles on that match don't count, and the captain may gamble again."]]].map(([h,l],n)=>`<details${n<2?" open":""}><summary>${h}</summary><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("");
+shell("Teams");
+</script>
+
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Awards | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>
+.top2{display:grid;gap:20px;grid-template-columns:1fr}@media(min-width:760px){.top2{grid-template-columns:7fr 5fr}}
+.top2 .tro img{aspect-ratio:auto;height:clamp(420px,58vw,640px);object-fit:contain;object-position:50% 0}.top2 .tro h2{font-size:clamp(38px,6vw,64px)}.top2 .tro p{font-size:20px}
+.mom{list-style:none;padding:0;display:grid;gap:0 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.mom li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;min-height:68px;border-bottom:1px solid var(--line)}.mom img{width:52px;height:60px;object-fit:cover;border-radius:4px}.mom b{display:block}
+.new :is(h2,h3),.new .who{animation:up2 .6s var(--ease) both}.new .who{animation-delay:.15s}@keyframes up2{from{transform:translateY(24px);opacity:0}}
+</style>
+<style>
+.turn{position:absolute;right:14px;top:14px;background:#fff;color:var(--ink);font-weight:700;border-radius:6px;padding:8px 14px}#b .long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#b .turn{right:8px;top:8px;padding:4px 10px;font-size:14px}
+.top2 .tro img{width:auto;max-width:100%;margin-inline:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.hint{position:absolute;right:14px;top:14px;display:none;align-items:center;gap:8px;background:#fff;color:var(--ink);font-weight:700;border-radius:6px;padding:6px 12px;pointer-events:none;transition:opacity .4s}.cup.on .hint{display:flex}.cup.used .hint{opacity:0}
+</style>
+<main>
+<section class="hero wrap" style="padding-block:clamp(28px,6vw,64px)"><div class="pitch"></div><i class="beam l"></i><i class="beam r"></i><h1>Awards</h1><p style="font-size:20px;margin-top:8px;max-width:48ch">Eight honours for Season 1, announced through the day.</p><p class="muted" style="font-weight:600;margin-top:6px">An initiative of MB22 Batch, RKMV</p></section>
+<section class="navy wrap" style="padding-bottom:clamp(40px,7vw,80px)"><div class="top2" id="a"></div><div class="trophies" id="b" style="margin-top:20px"></div></section>
+<section class="wrap sec"><div class="head"><div><h2>Man of the Match</h2><p class="muted">One for every match, 13 in all.</p></div><a class="link" href="trophy.html?a=motm">Open the medal in 3D<i>→</i></a></div><ul class="mom" id="m"></ul></section>
+</main>
+<aside class="try" aria-label="Mockup controls"><span>Try it:</span><button class="btn" id="s">Announce winners</button></aside>
+<script>
+let done=false;const fake={winner:["Revengers FC","Won the Final 2–1"],"runner-up":["Inter Mommy","Lost the Final 1–2"],mvp:["Sample player","Revengers FC"],"golden-boot":["Sample player","6 goals"],"golden-glove":["Sample player","21 saves"],playmaker:["Sample player","4 assists"],defender:["Sample player","Khela Hobe Syndicate"]};
+const one=(a)=>done?trophy(a,fake[a[0]][0],`<p>${fake[a[0]][1]}</p>`):trophy(a);
+const card=(a)=>one(a).replaceAll("h3>","h2>").replace("awards.html",`trophy.html?a=${a[0]}`).replace(/<\/a>$/,`<span class="turn"><span class="long">Open in </span>3D</span></a>`);
+const draw=()=>{$("#a").innerHTML=AWARDS.slice(0,2).map(card).join("");$("#b").innerHTML=AWARDS.slice(2,7).map(card).join("");$$(".tro").forEach(t=>done&&t.classList.add("new"));
+$("#m").innerHTML=[["IM","GO","2–1"],["KH","RE","1–1"],["IM","CB","0–2"],["NP","RE","1–2"],["CB","GO",""],["NP","IM",""]].map(([a,b,s],n)=>`<li><img src="img/motm.webp" alt=""><span><b>${s&&(n<3||done)?"Sample player":"To be announced"}</b><span class="muted">Match ${n+1}: ${T[a].s} v ${T[b].s}</span></span><span class="num" style="font-size:25px">${s}</span></li>`).join("");};
+draw();$("#s").onclick=(e)=>{done=!done;draw();motion();e.target.textContent=done?"Hide winners":"Announce winners";};
+shell("Awards");
+</script>
+<style>#b{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#b{grid-template-columns:repeat(5,1fr)}}@media(max-width:759px){#b .tro:first-child{grid-column:1/-1}#b .tro:first-child img{aspect-ratio:1}}</style>
+
+</body></html>

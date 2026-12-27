@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallery | mockup</title><link rel="icon" href="img/crest.webp"><link rel="stylesheet" href="site.css"><script src="site.js"></script></head><body>
+<style>
+.g{columns:2;column-gap:10px}@media(min-width:760px){.g{columns:3;column-gap:16px}}@media(min-width:1100px){.g{columns:4}}
+.g button{display:block;width:100%;border:0;padding:0;margin-bottom:10px;background:var(--pale);border-radius:8px;overflow:hidden;position:relative;break-inside:avoid;text-align:left}@media(min-width:760px){.g button{margin-bottom:16px}}
+.g img{width:100%;transition:transform .5s var(--ease)}.g button:hover img{transform:scale(1.06)}
+.g span{position:absolute;inset:auto 0 0;padding:32px 12px 10px;color:#fff;font-weight:700;background:linear-gradient(transparent,#06163ae6);transform:translateY(100%);transition:transform .3s var(--ease)}.g button:hover span,.g button:focus-visible span{transform:none}@media(hover:none){.g span{transform:none}}
+.box{border:0;padding:0;margin:auto;background:none;color:#fff;max-width:min(94vw,1000px);max-height:96vh}.box img{max-height:78vh;margin:auto;border-radius:8px}.box .c{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:12px}.box .c p{flex:1;text-align:center;font-weight:700}
+.adm{display:grid;gap:14px;background:var(--pale);border-radius:10px;padding:20px;margin-bottom:28px}.adm[hidden]{display:none}.drop{border:3px dashed var(--royal);border-radius:8px;padding:28px 16px;text-align:center;background:#fff}label{font-weight:700;display:grid;gap:4px}input[type=text]{font:inherit;min-height:48px;padding:8px 12px;border:2px solid var(--muted);border-radius:6px;width:100%;color:var(--ink)}
+</style>
+<main><section class="wrap sec"><div class="head"><div><h1>Gallery</h1><p class="muted">Pictures from Season 1. An initiative of MB22 Batch, RKMV.</p></div></div>
+<div class="adm" id="adm" hidden><h2 style="font-size:29px">Add pictures</h2><div class="drop"><button class="btn" type="button">Choose pictures</button><p class="muted" style="margin-top:8px">Or drop them here. They're made smaller before uploading.</p></div><label>Caption (optional)<input type="text" value="Trophies are here"></label><div><button class="btn" type="button">Add to gallery</button></div></div>
+<div class="g" id="g"></div></section></main>
+<dialog class="box" aria-label="Picture"><img src="img/gooners.webp" alt=""><div class="c"><button class="btn lime" id="p" aria-label="Previous picture">←</button><p></p><button class="btn lime" id="n" aria-label="Next picture">→</button><button class="btn lime" id="x">Close</button></div></dialog>
+<aside class="try" aria-label="Mockup controls"><span>Try it:</span><button class="btn" id="who">See as admin</button></aside>
+<script>
+const pics=[["gooners","Gooners FC"],["trophies","Trophies are here"],["revengers","Revengers FC"],["khela-hobe","Khela Hobe Syndicate"],["winner","The cup"],["inter-mommy","Inter Mommy"],["medals","Gold and silver medals"],["comeback-11","Comeback 11"],["np-oh-yeah","NP Oh Yeah FC"],["mvp","Gold ball"]];let at=0;const d=$(".box");
+$("#g").innerHTML=pics.map(([p,c],i)=>`<button type="button" data-i="${i}" aria-label="Open ${c}"><img src="img/${p}.webp" alt=""><span>${c}</span></button>`).join("");
+const set=(i)=>{at=(i+pics.length)%pics.length;$("img",d).src=`img/${pics[at][0]}.webp`;$("img",d).alt=pics[at][1];$("p",d).textContent=pics[at][1];};
+/* The picture grows out of its own thumbnail. */
+$$("#g button").forEach(b=>b.onclick=()=>{const t=$("img",b),go=()=>{t.style.viewTransitionName="";set(+b.dataset.i);d.showModal();$("img",d).style.viewTransitionName="pic";};if(calm||!document.startViewTransition)return go();$("img",d).style.viewTransitionName="";t.style.viewTransitionName="pic";document.startViewTransition(async()=>{go();await $("img",d).decode().catch(()=>{});});});
+$("#p").onclick=()=>set(at-1);$("#n").onclick=()=>set(at+1);$("#x").onclick=()=>d.close();d.onclick=e=>e.target===d&&d.close();d.onkeydown=e=>{if(e.key==="ArrowRight")set(at+1);if(e.key==="ArrowLeft")set(at-1);};
+$("#who").onclick=e=>{const h=$("#adm").hidden;$("#adm").hidden=!h;e.target.textContent=h?"See as visitor":"See as admin";scrollTo(0,0);};
+shell("Gallery");
+</script>
+
+</body></html>
