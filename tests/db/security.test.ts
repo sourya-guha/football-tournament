@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { listAudit, listUsers, setRole } from "@/lib/server/admin";
 import { loadUser } from "@/lib/server/auth";
 import { recordEvent, voidEvent } from "@/lib/server/events";
-import { myGamble, openWithCode, saveGamble, unopenedGambles } from "@/lib/server/gambles";
+import { myGamble, saveGamble } from "@/lib/server/gambles";
 import { confirmBracket, recordToss, setLineup, startMatch } from "@/lib/server/matches";
 import { savePlayer } from "@/lib/server/players";
 import type { AppUser } from "@/lib/server/roles";
@@ -80,7 +80,7 @@ describe("server functions check the role", () => {
       const calls = [
         startMatch(user, { matchId: 1, expectedVersion: 0 }), recordEvent(user, event), voidEvent(user, { id: ID }),
         setLineup(user, { matchId: 1, teamId: 4, starters: [], keeperId: null }), recordToss(user, { winningOrder: [1, 2] }),
-        confirmBracket(user, { order: [1, 2, 3, 4] }), listAudit(user), unopenedGambles(user, { matchId: 1 }),
+        confirmBracket(user, { order: [1, 2, 3, 4] }), listAudit(user),
       ];
       for (const call of calls) expect(await code(call)).toBe(expected);
     }
@@ -91,13 +91,10 @@ describe("server functions check the role", () => {
       expect(await code(setRole(user, { userId: user.id, role: "admin" }))).toBe("not_allowed");
       expect(await code(listUsers(user))).toBe("not_allowed");
     }
-    const b64 = (n: number) => Buffer.alloc(n, 1).toString("base64");
-    const sealed = { matchId: 1, ciphertext: b64(41), salt: b64(16), iv: b64(12), commitment: b64(32) };
     for (const user of [viewer, organizer, admin]) {
-      expect(await code(saveGamble(user, sealed))).toBe("not_allowed");
+      expect(await code(saveGamble(user, { matchId: 1, pick: "win" }))).toBe("not_allowed");
       expect(await code(myGamble(user))).toBe("not_allowed");
     }
-    expect(await code(openWithCode(viewer, { matchId: 1, teamId: 4, code: "AAAA-AAAA" }))).toBe("not_allowed");
     expect(await code(savePlayer(viewer, { teamId: 4, name: "X", jerseyNo: 9, position: "GK" }))).toBe("not_allowed");
   });
 

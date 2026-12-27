@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
-import { createSquads, createUser, playGroupStage, playMatch } from "../helpers/factories";
+import { createSquads, createUser, placeGamble, playGroupStage, playMatch } from "../helpers/factories";
 
 test.describe.configure({ timeout: 180_000 });
 // These visitors have already seen the intro.
@@ -50,11 +49,7 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
   const [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
   const squads = await createSquads();
   await playMatch(2, "finished", organizer, { home: 2, away: 1 });
-  const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "win", code: generateCode() });
-  await sql(
-    "insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, $1, $2, $3, $4)",
-    [sealed.ciphertext, sealed.salt, sealed.iv, sealed.commitment],
-  );
+  const sealed = await placeGamble(1, 4, "win");
   await playMatch(1, "first_half", organizer, { home: 1 });
   const scorer = squads[4].playerIds[3];
   await sql("update public.match_events set player_id = $1 where match_id = 1", [scorer]);
@@ -64,7 +59,7 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
   for (const [path, heading] of [...ROUTES, [`/players/${scorer}`, "Player 4-4"] as const]) {
     await visit(page, path, heading);
     const html = await page.content();
-    for (const secret of [organizer.email, organizer.id, captain.email, captain.id, sealed.ciphertext, sealed.commitment]) {
+    for (const secret of [organizer.email, organizer.id, captain.email, captain.id, sealed.ciphertext, sealed.salt]) {
       expect(html.includes(secret), `${path} holds private data`).toBe(false);
     }
     if (path === "/teams/4" || path === "/matches/1") await expect(page.locator("main")).not.toContainText(/gambl|sealed/i);
@@ -123,19 +118,15 @@ test("an opened gamble plays once, and not again after a reload", async ({ page 
   await resetDb();
   const organizer = await createUser("organizer");
   await createSquads([4, 5]);
-  const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "win", code: generateCode() });
-  await sql(
-    "insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, $1, $2, $3, $4)",
-    [sealed.ciphertext, sealed.salt, sealed.iv, sealed.commitment],
-  );
-  await playMatch(1, "half_time", organizer, { home: 1 });
+  await placeGamble(1, 4, "win");
+  await playMatch(1, "first_half", organizer, { home: 1 });
   await page.waitForTimeout(1100);
   await page.goto("/", FIRST_VISIT);
-  await expect(page.getByText("Half time").first()).toBeAttached();
+  await expect(page.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached();
   const spoken = page.getByText("Inter Mommy opened their gamble: we win.");
   await expect(page.locator("main")).not.toContainText(/gamble:|sealed/i);
 
-  await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1");
+  await step("end_first_half", 1, organizer); // nobody presses anything else
   await expect(page.getByRole("button", { name: "Tap to skip" })).toBeVisible(SOON);
   await shot(page, "reveal");
   await expect(spoken).toBeAttached(SOON);

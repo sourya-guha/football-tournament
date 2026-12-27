@@ -118,10 +118,7 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 1. Choose one of the three matches.
 2. Choose "We win" or "We lose". The screen shows: right +1, wrong -1, draw 0.
 3. Press "Seal my gamble". The envelope closes and a wax seal stamps it.
-4. The code appears as `K7QM-4XPT` with "Copy code" and: "Write this down. Nobody can recover it."
-5. Before kickoff: "Change my gamble". After kickoff: "Locked". From half time: "Open my gamble".
-
-Codes avoid look-alike characters (I, L, O, U) and ignore case and the dash when typed.
+4. Before kickoff: "Change my gamble". After kickoff: "Locked. It opens by itself at half time." After that: "Opened."
 
 ### Match console (laptop)
 
@@ -145,7 +142,7 @@ Codes avoid look-alike characters (I, L, O, U) and ignore case and the dash when
 - Start Match, Half Time, Second Half and Full Time need a one-second hold, or a confirmation by keyboard.
 - Event shortcuts are shown on the buttons and are ignored while typing in a field.
 - Connection state is always written out: "Synced", "4 events waiting", or "Offline, still recording".
-- At half time, each captain's gamble shows as "Not opened" with a code field, "Opened", or "None on this match".
+- At half time, each captain's gamble shows as "Opened" or "No gamble opened". Nothing has to be pressed.
 - No decorative animation.
 
 ### Admin
@@ -180,8 +177,6 @@ Plain, warm and short. The same action keeps the same name throughout.
 | Viewer loses connection | "Can't reach the server. Showing the score from 2 minutes ago." |
 | Gamble saved | "Sealed. You can change it until kickoff." |
 | Late change | "This match has started, so your gamble is locked." |
-| Wrong code | "That code doesn't open this gamble. Check it with the captain." |
-| Unopened warning | "Gooners FC's gamble isn't open. Starting the second half costs them 1 point." |
 | Empty squad | "No players yet. Add your first player." |
 
 ## 9. Accessibility
@@ -199,7 +194,7 @@ Plain, warm and short. The same action keeps the same name throughout.
 
 ```
 Console ─ queue (IndexedDB) ─▸ server actions ─▸ Postgres ─▸ /api/live ─▸ Vercel cache ─▸ viewers
-Captain ─ encrypt in browser ─▸ server actions ─▸ gambles (no client can read)
+Captain ─▸ server encrypts ─▸ gambles (no client can read)
 ```
 
 Browsers never write to the database directly. Shared pure functions in `src/lib/tournament/` compute scores, stats and standings on the server and give the console instant local results.
@@ -214,7 +209,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 | `matches` | `number`, `stage`, `home_team_id`, `away_team_id`, `status`, `planned_at`, `delay_min`, `half_length_s`, `h1_started_at`, `h1_ended_at`, `h2_started_at`, `h2_ended_at`, `h1_stoppage_s`, `h2_stoppage_s`, `walkover_winner_id`, `version` |
 | `lineups` | `match_id`, `team_id`, `player_id`, `is_starter`, `is_keeper` |
 | `match_events` | `id` (made by the console), `match_id`, `team_id`, `type`, `player_id`, `related_player_id`, `half`, `clock_ms`, `occurred_at`, `created_by`, `voided_at` |
-| `gambles` | `match_id`, `team_id`, `ciphertext`, `salt`, `iv`, `commitment`, `locked_at`, `opened_at`, `opened_pick`, `voided_at` |
+| `gambles` | `match_id`, `team_id`, `ciphertext`, `salt`, `iv`, `placed_by`, `locked_at`, `opened_at`, `opened_pick`, `voided_at` |
 | `tiebreak_tosses` | `team_ids`, `winning_order`, `recorded_by` |
 | `audit_log` | `actor`, `action`, `target`, `before`, `after`, `at` |
 
@@ -223,7 +218,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 - Own goals are stored against the player's own team and scored for the opponent.
 - Shootout kicks are `match_events` and never count towards goals or top scorer.
 - Knockout teams are filled in when an organizer confirms the final table, so later corrections cannot silently change the bracket.
-- The audit log never records gamble codes or, before opening, that a gamble was placed: its time could hint at the match.
+- The audit log never records, before opening, that a gamble was placed: its time could hint at the match.
 - `site_visitors` and `page_counts` hold visit counts for the admin page. A visitor is a random number from their browser, never a name, account or address.
 
 ## 12. Match states
@@ -237,8 +232,8 @@ scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
 | Change | Server does, in one transaction |
 |---|---|
 | Start Match | Checks no other match is live, 6 starters per side and any missing third-match gamble; locks gambles; stamps the time |
-| Half Time | Stamps the time and allows gambles to be opened |
-| Second Half | Stamps the time and closes gamble opening |
+| Half Time | Stamps the time. This match's gambles then open by themselves |
+| Second Half | Stamps the time |
 | Full Time | Finishes. A level knockout goes to penalties. |
 | Undo | Returns to the previous state, clears its stamp, keeps the audit entry. Undoing Start Match does **not** unlock a gamble. |
 
@@ -248,24 +243,21 @@ Each change sends the match `version` it expects. If another laptop acted first,
 
 ## 13. Gamble protocol
 
-**Seal, in the browser**
-1. Generate a 40-bit code (8 Crockford base32 characters), a 16-byte salt, a 12-byte IV and a 16-byte nonce.
-2. Derive the key from the code with PBKDF2-SHA-256, 600,000 rounds.
-3. Encrypt `{pick, nonce}` with AES-256-GCM, binding `match_id` and `team_id`. Pad so win and loss have equal length.
-4. Send ciphertext, salt, IV and `SHA-256(match_id, team_id, pick, nonce)`. Keep the code in that browser only.
+**Seal, on the server:** the pick arrives over HTTPS at `POST /captain/gamble` and is encrypted as one letter with AES-256-GCM. The key comes from `GAMBLE_KEY`, a random salt, the match and the team (HKDF-SHA-256). The pick is never logged or stored in the clear.
 
 **Save, on the server:** locks the match row, then accepts only if the match is `scheduled`, the user captains that team, and the team is playing in it. Because Start Match locks the same row, a change cannot slip in during kickoff.
 
-**Open, on the server:** requires `half_time`, then decrypts using the submitted code, checks the commitment and publishes the pick. Limit to 10 wrong attempts per gamble per 10 minutes. Codes are never logged, stored or sent to Sentry; remove them from error reports.
+**Open, on the server:** `openDueGambles` runs whenever the tournament or a console is loaded. It opens every locked gamble whose first half is over, so no timer is needed and a missed or offline half time is caught up. The database refuses to open one earlier.
+
+**Who sees a pick before that:** only the account that placed it (`placed_by`), so an admin cannot make themselves captain to look.
 
 **Score**
 
 | Result | Points |
 |---|---|
-| Opened, correct | +1 |
-| Opened, wrong | -1 |
+| Correct | +1 |
+| Wrong | -1 |
 | Drawn match or walkover | 0 |
-| Unopened once the second half starts | -1, whatever the result |
 | None placed by the third match | -1 |
 
 Gamble points enter the table at full time, not while the match is live.
@@ -283,7 +275,7 @@ Gamble points enter the table at full time, not while the match is live.
 ## 15. Offline console
 
 - Every event is saved to IndexedDB before the screen confirms it, then sent in order. Event IDs make retries harmless.
-- Half Time, Second Half and Full Time can also queue, carrying the time they happened. Start Match and gamble opening require a connection.
+- Half Time, Second Half and Full Time can also queue, carrying the time they happened. Start Match requires a connection.
 - If the connection fails throughout half time, delay the second half or undo it afterwards, so captains are not penalised for the internet.
 - A refused event stays visible with its reason until an organizer fixes or discards it.
 - Warn before closing a tab with events waiting.

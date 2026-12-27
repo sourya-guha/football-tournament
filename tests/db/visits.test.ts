@@ -7,7 +7,7 @@ import { buildSnapshot } from "@/lib/server/snapshot";
 import { makeBackup } from "@/lib/server/knockouts";
 import { captainChecks, noteCaptainVisit, recordVisit, siteHealth, visitSummary } from "@/lib/server/visits";
 import { resetDb, sql } from "../helpers/db";
-import { createSquads, createUser, playMatch } from "../helpers/factories";
+import { createSquads, createUser, placeGamble, playMatch } from "../helpers/factories";
 
 let viewer: AppUser, captain: AppUser, organizer: AppUser, admin: AppUser;
 beforeEach(async () => {
@@ -47,20 +47,18 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   };
   const none = { teamId: 4, status: "not_gambled", pick: null, result: null };
   expect(await state()).toEqual(none);
-  await sql("insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, 'x', 'x', 'x', 'x')");
+  await placeGamble(1, 4, "win");
   expect(await state()).toEqual({ ...none, status: "sealed" });
 
   await createSquads([5]);
-  await playMatch(1, "half_time", organizer, { home: 1 });
+  await playMatch(1, "first_half", organizer, { home: 1 });
   expect(await state()).toEqual({ ...none, status: "sealed" });
-  await sql("update public.gambles set opened_at = now(), opened_pick = 'win'");
-  expect(await state()).toEqual({ ...none, status: "opened", pick: "win" });
   const step = (fn: string) => sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [organizer.id]);
+  await step("end_first_half");
+  expect(await state()).toEqual({ ...none, status: "opened", pick: "win" });
   await step("start_second_half");
   await step("end_second_half");
   expect(await state()).toEqual({ ...none, status: "opened", pick: "win", result: "correct" });
-  await sql("update public.gambles set opened_at = null, opened_pick = null");
-  expect(await state()).toEqual({ ...none, status: "sealed", result: "unopened" });
   await sql("update public.gambles set voided_at = now()");
   expect(await state()).toEqual(none);
 });

@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { GET } from "@/app/api/match/[id]/route";
-import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import type { MatchDetail } from "@/lib/match-detail";
 import { loadTournament } from "@/lib/server/data";
 import { voidEvent } from "@/lib/server/events";
@@ -16,7 +15,6 @@ const fresh = async (id: number) => buildMatchDetail(await loadTournament(), id,
 
 describe("GET /api/match/[id]", () => {
   let organizer: AppUser, captain: AppUser, squads: Squads;
-  const code = generateCode();
 
   beforeAll(async () => {
     await resetDb();
@@ -27,15 +25,15 @@ describe("GET /api/match/[id]", () => {
   it("does not show that a gamble was placed or locked", async () => {
     const strip = (d: MatchDetail) => JSON.stringify({ ...d, serverNow: "" });
     const before = strip(await fresh(1));
-    const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "loss", code });
-    expect((await saveGamble(captain, { matchId: 1, ...sealed })).ok).toBe(true);
+    expect((await saveGamble(captain, { matchId: 1, pick: "loss" })).ok).toBe(true);
+    const [sealed] = await sql<{ ciphertext: string; salt: string }>("select ciphertext, salt from public.gambles");
     expect(strip(await fresh(1))).toBe(before);
 
     await playMatch(1, "half_time", organizer, { home: 2, away: 1 });
     const res = await get("1");
     expect(res.status).toBe(200);
     const text = await res.text();
-    for (const secret of [sealed.ciphertext, sealed.commitment, sealed.salt, code, captain.email, captain.id, organizer.email, organizer.id]) {
+    for (const secret of [sealed!.ciphertext, sealed!.salt, captain.email, captain.id, organizer.email, organizer.id]) {
       expect(text).not.toContain(secret);
     }
     expect(text).not.toMatch(/gambl|pick|created_?by|locked|email|user_?id/i);

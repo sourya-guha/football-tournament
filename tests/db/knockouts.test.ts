@@ -3,9 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, expect, it } from "vitest";
-import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import { loadTournament } from "@/lib/server/data";
-import { saveGamble } from "@/lib/server/gambles";
+import { myGamble, saveGamble } from "@/lib/server/gambles";
 import { confirmTopFour, currentBracket, knockoutState, makeBackup, makeScoresFile, settleTie } from "@/lib/server/knockouts";
 import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
@@ -19,8 +18,7 @@ beforeAll(async () => {
 });
 
 it("backs up and restores everything, including a sealed gamble", async () => {
-  const sealed = await sealGamble({ matchId: 6, teamId: 4, pick: "win", code: generateCode() });
-  await saveGamble(captain, { matchId: 6, ...sealed });
+  await saveGamble(captain, { matchId: 6, pick: "win" });
   await playMatch(1, "half_time", organizer, { home: 2, away: 1 });
   expect(await makeBackup(organizer)).toMatchObject({ ok: false, code: "not_allowed" });
   const made = await makeBackup(admin);
@@ -32,7 +30,7 @@ it("backs up and restores everything, including a sealed gamble", async () => {
   expect(await strip()).not.toBe(before);
   await sql("select public.restore_backup($1)", [JSON.stringify(made.data)]);
   expect(await strip()).toBe(before);
-  expect(await sql("select ciphertext from public.gambles")).toEqual([{ ciphertext: sealed.ciphertext }]);
+  expect(await myGamble(captain)).toEqual({ ok: true, data: { matchId: 6, pick: "win" } }); // still opens
 
   // A bad file changes nothing.
   await expect(sql("select public.restore_backup($1)", [JSON.stringify({ ...made.data, match_events: [{ id: "x" }] })])).rejects.toThrow();

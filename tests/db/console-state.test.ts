@@ -1,9 +1,8 @@
-import { randomBytes } from "node:crypto";
 import { beforeEach, expect, it } from "vitest";
 import { loadConsoleState, loadListState } from "@/app/console/load";
 import type { AppUser } from "@/lib/server/roles";
 import { resetDb, sql } from "../helpers/db";
-import { createSquads, createUser, playMatch } from "../helpers/factories";
+import { createSquads, createUser, placeGamble, playMatch } from "../helpers/factories";
 
 let organizer: AppUser;
 beforeEach(async () => {
@@ -12,21 +11,19 @@ beforeEach(async () => {
   await createSquads();
 });
 
-it("says that a gamble exists only at half time, and never sends the sealed parts", async () => {
-  const sealed = [41, 16, 12, 32].map((n) => randomBytes(n).toString("base64"));
-  await sql("insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, $1, $2, $3, $4)", sealed);
+it("says nothing about a gamble until half time, and never sends the sealed parts", async () => {
+  const sealed = await placeGamble(1, 4, "win");
   const seen = async () => {
     const state = await loadConsoleState(organizer, 1);
-    for (const part of sealed) expect(JSON.stringify(state)).not.toContain(part);
-    return state.unopenedTeamIds;
+    for (const part of Object.values(sealed)) expect(JSON.stringify(state)).not.toContain(part);
+    expect(Object.keys(state).filter((k) => /gamble/i.test(k))).toEqual(["openedGambles"]);
+    return state.openedGambles.map((g) => g.teamId);
   };
-  expect(await seen()).toBeNull();
+  expect(await seen()).toEqual([]);
   await playMatch(1, "first_half", organizer);
-  expect(await seen()).toBeNull();
+  expect(await seen()).toEqual([]);
   await sql("select public.end_first_half(1::smallint, 1, $1)", [organizer.id]);
   expect(await seen()).toEqual([4]);
-  await sql("select public.start_second_half(1::smallint, 2, $1)", [organizer.id]);
-  expect(await seen()).toBeNull();
 });
 
 it("offers each team's last line-up and names the live match", async () => {

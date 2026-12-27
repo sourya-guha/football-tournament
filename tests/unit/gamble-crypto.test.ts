@@ -1,32 +1,43 @@
-import { describe, expect, it } from "vitest";
-import { generateCode, normaliseCode, openGamble, sealGamble } from "@/lib/gamble/crypto";
+import { randomBytes } from "node:crypto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { gambleKey, openGamble, sealGamble } from "@/lib/gamble/crypto";
 
-const base = { matchId: 1, teamId: 4 };
+const key = randomBytes(32);
+const place = { matchId: 1, teamId: 4, key };
 
 describe("sealed gambles", () => {
-  it("opens with the right code, however it is typed", async () => {
-    const code = generateCode();
-    const sealed = await sealGamble({ ...base, pick: "loss", code });
-    expect(await openGamble({ ...base, code: code.toLowerCase().replace("-", " "), sealed })).toBe("loss");
+  it("opens with the site's key", () => {
+    for (const pick of ["win", "loss"] as const) expect(openGamble(place, sealGamble(place, pick))).toBe(pick);
   });
-  it("refuses a wrong code, another match or team, and altered data", async () => {
-    const sealed = await sealGamble({ ...base, pick: "win", code: "K7QM-4XPT" });
-    const other = await sealGamble({ ...base, pick: "loss", code: "K7QM-4XPT" });
-    const code = "K7QM-4XPT";
-    expect(await openGamble({ ...base, code: "K7QM-4XPV", sealed })).toBeNull();
-    expect(await openGamble({ matchId: 3, teamId: 4, code, sealed })).toBeNull();
-    expect(await openGamble({ matchId: 1, teamId: 5, code, sealed })).toBeNull();
-    expect(await openGamble({ ...base, code, sealed: { ...sealed, commitment: other.commitment } })).toBeNull();
-    expect(await openGamble({ ...base, code, sealed: { ...sealed, ciphertext: other.ciphertext } })).toBeNull();
+  it("refuses another key, match or team, and altered data", () => {
+    const sealed = sealGamble(place, "win");
+    const other = sealGamble(place, "loss");
+    expect(openGamble({ ...place, key: randomBytes(32) }, sealed)).toBeNull();
+    expect(openGamble({ ...place, matchId: 3 }, sealed)).toBeNull();
+    expect(openGamble({ ...place, teamId: 5 }, sealed)).toBeNull();
+    expect(openGamble(place, { ...sealed, ciphertext: other.ciphertext })).toBeNull();
+    // Flipping bits must not turn a win into a loss, nor may a cut-off tag be accepted.
+    const flipped = Buffer.from(sealed.ciphertext, "base64");
+    flipped[0]! ^= "W".charCodeAt(0) ^ "L".charCodeAt(0);
+    expect(openGamble(place, { ...sealed, ciphertext: flipped.toString("base64") })).toBeNull();
+    expect(openGamble(place, { ...sealed, ciphertext: flipped.subarray(0, 6).toString("base64") })).toBeNull();
   });
-  it("hides the pick length and never repeats output", async () => {
-    const [a, b] = await Promise.all((["win", "loss"] as const).map((pick) => sealGamble({ ...base, pick, code: "K7QM-4XPT" })));
-    expect(a!.ciphertext.length).toBe(b!.ciphertext.length);
-    expect(a!.salt).not.toBe(b!.salt);
+  it("hides the pick's length and never repeats output", () => {
+    const [a, b] = [sealGamble(place, "win"), sealGamble(place, "loss")];
+    expect(a.ciphertext.length).toBe(b.ciphertext.length);
+    expect(a.salt).not.toBe(b.salt);
+    expect(sealGamble(place, "win").ciphertext).not.toBe(a.ciphertext);
   });
-  it("normalises look-alikes and rejects junk", () => {
-    expect(normaliseCode("oil0-0000")).toBe("01100000");
-    expect(normaliseCode("K7QM4XP")).toBeNull();
-    expect(normaliseCode("K7QM-4XP!")).toBeNull();
+});
+
+describe("the key", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("must be there and long enough", () => {
+    for (const bad of ["", "short", randomBytes(16).toString("base64")]) {
+      vi.stubEnv("GAMBLE_KEY", bad);
+      expect(gambleKey).toThrow("GAMBLE_KEY");
+    }
+    vi.stubEnv("GAMBLE_KEY", key.toString("base64"));
+    expect(gambleKey()).toEqual(key);
   });
 });

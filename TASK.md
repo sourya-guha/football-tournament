@@ -115,7 +115,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
 
 **Gate 3**
 - [x] Automated browser test: seal, start, late change refused, early opening refused, open at half time, full time, table correct
-- [ ] No gamble code or unopened pick appears in the database, logs, Sentry or public data
+- [ ] No unopened pick appears in the database, logs, Sentry or public data
 - [ ] Real captains can log in and start entering squads
 
 ## Stage 4: Experience (30 Dec)
@@ -171,7 +171,7 @@ If time runs short, cut from 4.13 upward.
 
 **Each match**
 - [ ] Line-ups set, any third-match gamble warning handled, then Start Match
-- [ ] Half time: open gambles **before** starting the second half
+- [ ] Half time: check that the gambles opened by themselves
 - [ ] Full time: check score and scorers with the referee, then export
 
 **After match 9**

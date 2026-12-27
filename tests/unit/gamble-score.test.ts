@@ -16,7 +16,7 @@ describe("gamblePoints", () => {
   it.each([
     ["win", [1, 0], 1, "correct"], ["win", [0, 1], -1, "wrong"], ["loss", [0, 1], 1, "correct"],
     ["loss", [1, 0], -1, "wrong"], ["win", [1, 1], 0, "drawn"], ["loss", [0, 0], 0, "drawn"],
-    [null, [1, 0], -1, "unopened"], [null, [1, 1], -1, "unopened"],
+    [null, [1, 0], 0, "pending"], [null, [1, 1], 0, "pending"],
   ] as [Pick | null, [number, number], number, string][])("pick %s with result %j scores %i", (pick, result, points, status) => {
     expect(score({ 4: result }, pick)).toEqual({ points, status, matchId: 4 });
   });

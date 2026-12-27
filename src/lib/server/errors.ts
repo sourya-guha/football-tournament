@@ -43,9 +43,6 @@ const MESSAGES = {
   gamble_used: "You've already used your gamble.",
   not_group_match: "Gambles are only for group matches.",
   gamble_not_found: "There is no gamble to open for this match.",
-  gamble_already_open: "This gamble is already open.",
-  wrong_code: "That code doesn't open this gamble. Check it with the captain.",
-  too_many_attempts: "Too many wrong codes. Wait 10 minutes and try again.",
   // Squads and accounts
   squad_locked: "Squads locked when the first match kicked off. Ask an organizer to make changes.",
   player_not_found: "That player doesn't exist.",

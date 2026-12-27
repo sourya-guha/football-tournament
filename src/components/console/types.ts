@@ -4,7 +4,7 @@ import type { GambleState, LineupEntry, Match, MatchEvent, OpenedGamble, Player,
 // Types only: nothing from src/lib/server may run in the browser.
 export type { ErrorCode, ServerResult };
 
-/** Everything the console needs for one match. Organizers only. Never holds a code or an unopened pick. */
+/** Everything the console needs for one match. Organizers only. Never says that a sealed gamble is on this match. */
 export interface ConsoleState {
   serverNow: string;
   match: Match;
@@ -16,8 +16,6 @@ export interface ConsoleState {
   lineups: LineupEntry[];
   events: MatchEvent[];
   openedGambles: OpenedGamble[];
-  /** Known at half time only; null at any other time, because it would reveal which match a gamble is on. */
-  unopenedTeamIds: number[] | null;
   /** Each team's line-up from its last match, while this one has not started. */
   previousLineups: LineupEntry[];
   otherLiveMatchId: number | null;

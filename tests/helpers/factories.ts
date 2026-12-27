@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gambleKey, sealGamble } from "@/lib/gamble/crypto";
 import type { AppUser } from "@/lib/server/roles";
-import type { EventType, MatchStatus, Role } from "@/lib/types";
+import type { EventType, MatchStatus, Pick, Role } from "@/lib/types";
 import { pg, sql } from "./db";
 
 export const PASSWORD = "test-password-1";
@@ -122,4 +123,13 @@ export async function playMatch(matchId: number, to: Exclude<MatchStatus, "sched
 /** All 9 group matches, home side winning 1-0 unless `scores` says otherwise. */
 export async function playGroupStage(organizer: AppUser, scores: Record<number, PlayOptions> = {}) {
   for (let id = 1; id <= 9; id++) await playMatch(id, "finished", organizer, scores[id] ?? { home: 1 });
+}
+
+/** Seals a gamble without its captain. Place it before the match starts, so that the start locks it. */
+export async function placeGamble(matchId: number, teamId: number, pick: Pick) {
+  pg(); // loads .env.local
+  const sealed = sealGamble({ matchId, teamId, key: gambleKey() }, pick);
+  await sql("insert into public.gambles (match_id, team_id, ciphertext, salt, iv) values ($1, $2, $3, $4, $5)",
+    [matchId, teamId, sealed.ciphertext, sealed.salt, sealed.iv]);
+  return sealed;
 }

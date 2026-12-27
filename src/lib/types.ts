@@ -101,8 +101,8 @@ export interface GambleState {
   status: "not_gambled" | "sealed" | "opened";
   /** Once opened. */
   pick: Pick | null;
-  /** Once its match has finished. `unopened` and `missed` cost a point. */
-  result: "correct" | "wrong" | "drawn" | "unopened" | "missed" | null;
+  /** Once its match has finished. `missed` costs a point. */
+  result: "correct" | "wrong" | "drawn" | "missed" | null;
 }
 
 export interface CoinToss {

@@ -36,37 +36,36 @@ test("a captain builds a squad with a photo", async ({ page }) => {
   await expect(page.getByText("already wears that number")).toBeVisible();
 });
 
-test("a gamble is sealed, changed, locked at kickoff and opened at half time", async ({ page }) => {
+test("a gamble is sealed, changed, locked at kickoff and opens by itself at half time", async ({ page }) => {
   await resetDb();
   const [organizer, captain] = await Promise.all([createUser("organizer"), createUser("captain", 4)]);
   await createSquads([4, 5]);
-  const sent: string[] = [];
-  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
   await open(page, captain);
 
   const seal = async (pick: string) => {
     await page.getByLabel(/Match 1, against Gooners FC/).check();
     await page.getByLabel(pick).check();
     await page.getByRole("button", { name: "Seal my gamble" }).click();
-    await expect(page.getByText("Sealed. You can change it until kickoff.")).toBeVisible();
-    return (await page.getByTestId("gamble-code").textContent())!;
+    await expect(page.getByText(/^Sealed\. You can change it until kickoff\./)).toBeVisible();
   };
-  const first = await seal("We lose");
+  await seal("We lose");
   await shot(page, "sealed");
   await page.getByRole("button", { name: "Change my gamble" }).click();
   await shot(page, "form");
-  const second = await seal("We win");
-  expect(second).not.toBe(first);
-  for (const code of [first, second]) {
-    expect(sent.some((s) => s.includes(code) || s.includes(code.replace("-", "")))).toBe(false);
-  }
-
+  await seal("We win");
   await expect(page.getByTestId("gambled-4")).toContainText("Gambled, not opened");
   await expect(page.getByTestId("gambled-5")).toContainText("Not gambled");
+  // Every team's name stays on one line, at any width.
+  const size = page.viewportSize()!;
+  for (const width of [360, 700, 900, 1024, 1366]) {
+    await page.setViewportSize({ width, height: size.height });
+    for (let id = 1; id <= 6; id++) expect((await page.getByTestId(`gambled-${id}`).boundingBox())!.height, `team ${id} at ${width}`).toBeLessThan(75);
+  }
+  await page.setViewportSize(size);
+  await shot(page, "all-gambles");
 
-  // The code and choice are still on this phone after a reload.
+  // Only the captain sees the choice, on any device.
   await page.reload();
-  await expect(page.getByTestId("gamble-code")).toHaveText(second);
   await expect(page.getByText("We win")).toBeVisible();
 
   await playMatch(1, "first_half", organizer);
@@ -75,8 +74,8 @@ test("a gamble is sealed, changed, locked at kickoff and opened at half time", a
   await expect(page.getByText("Squads locked when the first match kicked off")).toBeVisible();
 
   await sql("select public.end_first_half(1::smallint, (select version from public.matches where id = 1), $1)", [organizer.id]);
-  await page.getByRole("button", { name: "Open my gamble" }).click({ timeout: 15_000 });
-  await expect(page.getByText("Opened. Everyone can see it now.")).toBeVisible();
+  await expect(page.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: /open.*gamble/i })).toHaveCount(0);
   await expect(page.getByTestId("gambled-4")).toContainText("Opened: a win", { timeout: 15_000 });
   await expect.poll(async () => (await (await page.request.get("/api/live")).json()).openedGambles).toMatchObject([{ teamId: 4, pick: "win" }]);
 });

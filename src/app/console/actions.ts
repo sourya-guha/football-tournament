@@ -6,8 +6,7 @@ import { setBreak, setDelay, setHalfLength, setLineup, setWalkover, startMatch, 
 import { savePlayer } from "@/lib/server/players";
 import type { LineupEntry, Match, Player } from "@/lib/types";
 
-// Only changes that need a connection. Everything that may happen offline goes through /console/sync,
-// and gamble codes through /console/open-gamble.
+// Only changes that need a connection. Everything that may happen offline goes through /console/sync.
 
 async function asOrganizer<T>(work: (user: AppUser) => Promise<ServerResult<T>>): Promise<ServerResult<T>> {
   const user = await attempt(() => requireRole("organizer"));

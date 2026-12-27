@@ -35,21 +35,18 @@ test("captain, organizer and viewer go through a whole match together", async ({
     await page.getByLabel(/Match 1, against/).check(FIRST_VISIT);
     await page.getByLabel(pick).check();
     await page.getByRole("button", { name: "Seal my gamble" }).click();
-    await expect(page.getByTestId("gamble-code")).toBeVisible(SOON);
-    return (await page.getByTestId("gamble-code").textContent())!;
+    await expect(page.getByText(/^Sealed\. You can change it until kickoff\./)).toBeVisible(SOON);
   };
 
   const captain = await open("/captain", dipto, "phone");
   const rival = await open("/captain", mehraj, "phone");
   await seal(captain, "We win");
-  const rivalCode = await seal(rival, "We win");
+  await seal(rival, "We win");
 
   // Before half time the organizer's pages and answers give nothing away.
   const laptop = await open("/console/1", organizer, "laptop");
   const state = await laptop.request.get("/console/state?match=1");
-  expect(await state.json()).toMatchObject({ data: { openedGambles: [], unopenedTeamIds: null } });
-  const early = await laptop.request.post("/console/open-gamble", { data: { matchId: 1, teamId: 5, code: rivalCode } });
-  expect(await early.json()).toMatchObject({ ok: false });
+  expect(await state.json()).toMatchObject({ data: { openedGambles: [] } });
 
   await hold(laptop, "Hold to start match");
   await expect(laptop.getByTestId("phase")).toContainText("First half", SOON);
@@ -64,12 +61,9 @@ test("captain, organizer and viewer go through a whole match together", async ({
 
   await shot(viewer, "goal");
 
-  // One captain opens on a phone, the other reads the code to the organizer.
+  // Nobody presses anything: both open by themselves, everywhere.
   await hold(laptop, "Half time");
-  await captain.getByRole("button", { name: "Open my gamble" }).click({ timeout: 15_000 });
-  await expect(captain.getByText("Opened. Everyone can see it now.")).toBeVisible(SOON);
-  await laptop.getByLabel(/^Code from Mehraj/).fill(rivalCode);
-  await laptop.getByTestId("gamble-5").getByRole("button", { name: "Open gamble" }).click();
+  await expect(captain.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
   await expect(laptop.getByTestId("gamble-5")).toContainText("Opened: a win", SOON);
   await expect(laptop.getByTestId("gamble-4")).toContainText("Opened: a win", SOON);
 

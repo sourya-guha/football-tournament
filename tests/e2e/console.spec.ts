@@ -1,12 +1,10 @@
 import path from "node:path";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import { sealGamble } from "@/lib/gamble/crypto";
 import type { AppUser } from "@/lib/server/roles";
 import { addSession } from "../helpers/browser-session";
 import { resetDb, sql } from "../helpers/db";
-import { createLineups, createSquads, createUser, getMatch, playGroupStage, playMatch } from "../helpers/factories";
+import { createLineups, createSquads, createUser, getMatch, placeGamble, playGroupStage, playMatch } from "../helpers/factories";
 
-const CODE = "K7QM-3XRA";
 let organizer: AppUser;
 
 const shot = async (page: Page, name: string) => {
@@ -43,7 +41,6 @@ test("only organizers get in", async ({ context, page, baseURL }) => {
   await expect(page.getByText("This page is for organizers")).toBeVisible();
   expect((await page.request.get("/console/state?match=1")).status()).toBe(403);
   expect((await page.request.post("/console/sync", { data: {} })).status()).toBe(403);
-  expect((await page.request.post("/console/open-gamble", { data: { matchId: 1, teamId: 4, code: CODE } })).status()).toBe(403);
 });
 
 test("the day's list and line-ups lead to kickoff", async ({ context, baseURL }) => {
@@ -76,15 +73,10 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
   await shot(page, "live");
 });
 
-test("a full match, with a refresh and a gamble opened by code", async ({ context, baseURL }) => {
+test("a full match, with a refresh and a gamble that opens by itself", async ({ context, baseURL }) => {
   await createLineups(1);
-  const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "win", code: CODE });
-  await sql(
-    "insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (1, 4, $1, $2, $3, $4)",
-    [sealed.ciphertext, sealed.salt, sealed.iv, sealed.commitment]);
+  await placeGamble(1, 4, "win");
   const page = await open(context, organizer, baseURL!, "/console/1");
-  const urls: string[] = [];
-  page.on("request", (r) => urls.push(r.url()));
   await hold(button(page, "Hold to start match"));
   await expect(page.getByTestId("phase")).toContainText("First half");
 
@@ -135,20 +127,10 @@ test("a full match, with a refresh and a gamble opened by code", async ({ contex
   await shot(page, "live-stoppage");
 
   await hold(button(page, "Half time"));
-  await expect(page.getByTestId("gamble-4")).toContainText("Not opened");
-  await expect(page.getByTestId("gamble-5")).toContainText("None on this match");
-  await shot(page, "half-time");
-  await hold(button(page, "Start second half"));
-  await expect(page.getByRole("dialog")).toContainText("Inter Mommy's gamble isn't open. Starting the second half costs them 1 point.");
-  await page.getByRole("dialog").getByRole("button", { name: "Wait" }).click();
-  await page.getByLabel(/^Code from/).fill("AAAA-AAAA");
-  await button(page, /^Open gamble$/).click();
-  await expect(page.getByText("That code doesn't open this gamble")).toBeVisible({ timeout: 15_000 });
-  await page.getByLabel(/^Code from/).fill(CODE);
-  await button(page, /^Open gamble$/).click();
   await expect(page.getByTestId("gamble-4")).toContainText("Opened: a win", { timeout: 15_000 });
-  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
-  expect(stored + urls.join()).not.toMatch(/K7QM|3XRA/);
+  await expect(page.getByTestId("gamble-5")).toContainText("No gamble opened");
+  await expect(button(page, /open.*gamble/i)).toHaveCount(0);
+  await shot(page, "half-time");
 
   await player(page, "Player 4-5").click();
   await expect(page.getByTestId("prompt")).toContainText("Player 4-5: what happened?");
@@ -202,7 +184,7 @@ test("nothing is lost or doubled offline", async ({ context, baseURL }) => {
   await expect(page.getByTestId("connection")).toContainText("Offline, still recording (3 waiting)");
   await hold(button(page, "Half time"));
   await expect(page.getByTestId("phase")).toContainText("Half time");
-  await expect(page.getByText("Gambles can only be opened with a connection")).toBeVisible();
+  await expect(page.getByText("Gambles open by themselves once half time reaches the server.")).toBeVisible();
   await shot(page, "offline");
   expect(await events()).toHaveLength(0);
 

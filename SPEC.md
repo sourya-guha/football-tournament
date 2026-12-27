@@ -45,18 +45,17 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 
 | Stage | What happens |
 |---|---|
-| Place | The captain's browser generates an 8-character code and encrypts the pick. The server gets only ciphertext and a commitment hash, never the code. The code is kept on that phone, with a prompt to write it down. |
-| Change | Allowed until kickoff by replacing the sealed gamble, which gives a new code. |
+| Place | The captain chooses a match and win or loss. The server encrypts the pick before saving it. There is no code to keep. |
+| Change | Allowed until kickoff by replacing the sealed gamble. |
 | Lock | When the server records Start Match. Never at a clock time. |
-| Open | From half time only. The captain taps Reveal, or gives an organizer the code to type in. The pick then becomes public. |
-| Unopened | -1 once the second half starts. The organizer is warned first, and undoing the start reopens the window. |
+| Open | By itself, once the server records half time. Nobody has a button for it, and it stays open if half time is undone. |
 | Never placed | At the captain's third match: place it before kickoff or take -1. |
 
-**Crypto:** Web Crypto, AES-256-GCM; key from PBKDF2-SHA-256 (600,000 rounds, random salt); 40-bit random code; match and team IDs bound as additional data. A SHA-256 commitment over the pick and a random nonce is checked on reveal.
+**Crypto:** AES-256-GCM with a random salt and IV; the key comes from `GAMBLE_KEY` by HKDF-SHA-256, bound to the match and team. `GAMBLE_KEY` is only in the hosting settings, never in the database.
 
 **What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
-**Known limit:** whoever controls deployment could ship altered code. The main admin should therefore not be a captain. A lost code cannot be recovered.
+**Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). The main admin should therefore not be a captain. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
 
 ## 4. Roles
 
@@ -64,7 +63,7 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 |---|---|
 | Viewer (no login) | Table, live match, line-ups, stats, schedule, team and player pages, top scorers, bracket |
 | Captain | The above, plus own squad (name, photo, jersey, position, batch year; locks at first kickoff) and own gamble |
-| Organizer | Run matches, record, edit and undo events, set line-ups, manage delays, open gambles with a code, edit squads |
+| Organizer | Run matches, record, edit and undo events, set line-ups, manage delays, edit squads |
 | Admin | Organizer powers, plus assigning roles and captains. The user will choose this person. |
 
 Login: Google, or email and password. New accounts are viewers until an admin assigns a role.
@@ -78,7 +77,7 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 - Keyboard shortcuts. Two laptops can record the same match, one per team; one of them controls the clock.
 - Edits and undos never delete: events are voided, and an audit log records who changed what.
 - **Clock:** worked out from saved server timestamps, so a refresh or closed laptop loses nothing.
-- **Weak internet:** events queue in the browser (IndexedDB) with unique IDs and sync later without duplicates. Start Match and gamble reveals need a connection, because the server must enforce the lock; keep a phone hotspot ready.
+- **Weak internet:** events queue in the browser (IndexedDB) with unique IDs and sync later without duplicates. Start Match needs a connection, because the server must lock the gambles, and gambles open once half time reaches the server; keep a phone hotspot ready.
 
 ## 6. Design
 
@@ -163,9 +162,9 @@ If the domain is late, launch on the `vercel.app` address with Google login firs
 
 ## 10. Verification
 
-- **Unit (Vitest):** points, every tie-break including three-way ties, gamble outcomes, delays, clock across stoppage and refresh, bracket, red cards; gamble encryption round trip, wrong code and tampering.
+- **Unit (Vitest):** points, every tie-break including three-way ties, gamble outcomes, delays, clock across stoppage and refresh, bracket, red cards; gamble encryption round trip, wrong key and tampering.
 - **Database:** anonymous, viewer, captain and organizer accounts each attempt forbidden reads and writes. An organizer reading `gambles` must fail.
-- **End to end (Playwright, phone and laptop sizes):** captain places gamble; organizer starts match; late change rejected; early reveal rejected; half-time reveal; full time; table updates on a viewer's phone. Also undo, going offline mid-match, a knockout to penalties, and a full 13-match tournament.
+- **End to end (Playwright, phone and laptop sizes):** captain places gamble; organizer starts match; late change rejected; nothing revealed early; gambles open by themselves at half time; full time; table updates on a viewer's phone. Also undo, going offline mid-match, a knockout to penalties, and a full 13-match tournament.
 - **Load:** 150 simulated viewers for about one minute against the deployed site, with no failed requests and scores visible within about 10 seconds. Confirm current Vercel Hobby request limits first.
 - **Reviews:** `/code-review` and `/security-review` before the mock match.
 - **Mock match, 31 Dec:** real people, laptops, phones and venue internet.

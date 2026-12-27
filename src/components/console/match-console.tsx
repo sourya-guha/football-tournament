@@ -7,7 +7,7 @@ import { Button, buttonClass, cx, EmptyState, HoldButton, matchLabel, Sheet } fr
 import { matchOutcome } from "@/lib/tournament";
 import { EventLog } from "./event-log";
 import { ConsoleFrame } from "./frame";
-import { HalfTimeGambles, unopenedTeams } from "./half-time-gambles";
+import { HalfTimeGambles } from "./half-time-gambles";
 import { LineupEditor, missingForTeam } from "./lineup-editor";
 import { LivePad } from "./live-pad";
 import { MatchBar } from "./match-bar";
@@ -135,7 +135,7 @@ function LiveMatch({ view }: { view: MatchView }) {
               {[true, false].map((gambles) => (
                 <Button key={String(gambles)} size="console" variant="quiet" aria-pressed={showGambles === gambles}
                   className={cx(showGambles === gambles && "bg-cloth-raised")} onClick={() => setShowGambles(gambles)}>
-                  {gambles ? "Open gambles" : "Substitutions and events"}
+                  {gambles ? "Gambles" : "Substitutions and events"}
                 </Button>
               ))}
             </div>
@@ -148,7 +148,6 @@ function LiveMatch({ view }: { view: MatchView }) {
 }
 
 function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
-  const [warning, setWarning] = useState(false);
   const { match, home, away, events } = view;
 
   if (match.status === "first_half" || match.status === "second_half") {
@@ -164,7 +163,7 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
           ))}
         </div>
         {half === 1 ? (
-          <HoldButton key="ht" onConfirm={() => void recorder.clock("end_first_half")} confirmText="End the first half?">Half time</HoldButton>
+          <HoldButton key="ht" onConfirm={() => void recorder.clock("end_first_half")} confirmText={match.stage === "group" ? "End the first half? Any gamble on this match opens now." : "End the first half?"}>Half time</HoldButton>
         ) : (
           <HoldButton key="ft" onConfirm={() => void recorder.clock("end_second_half")} confirmText="End the match?">Full time</HoldButton>
         )}
@@ -173,24 +172,7 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
   }
 
   if (match.status === "half_time") {
-    const unopened = unopenedTeams(view);
-    const risk = unopened === null || unopened.length > 0;
-    const go = () => {
-      setWarning(false);
-      void recorder.clock("start_second_half");
-    };
-    return (
-      <>
-        <HoldButton onConfirm={() => (risk ? setWarning(true) : go())} confirmText="Start the second half?">Start second half</HoldButton>
-        <Sheet open={warning} onClose={() => setWarning(false)} title="Start the second half?">
-          <Confirm
-            text={unopened === null
-              ? "This laptop is offline, so it can't tell whether the gambles are open. Any that aren't cost their team 1 point. Wait for the connection if you can. If you can't, go back to half time from More once you are online, so the captains get their chance."
-              : `${unopened.map((t) => `${t.name}'s gamble isn't open.`).join(" ")} Starting the second half costs them 1 point.`}
-            label="Start second half anyway" back="Wait" busy={false} onBack={() => setWarning(false)} onConfirm={go} />
-        </Sheet>
-      </>
-    );
+    return <HoldButton onConfirm={() => void recorder.clock("start_second_half")} confirmText="Start the second half?">Start second half</HoldButton>;
   }
 
   if (match.status === "penalties" && home && away) {

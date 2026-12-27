@@ -1,6 +1,6 @@
 import { createQueue, type NewQueueItem, type OfflineQueue, type QueueItem, type SendResult } from "@/lib/offline/queue";
 import { estimateServerOffset, type ServerTimeSample } from "@/lib/tournament";
-import type { LineupEntry, Match, MatchEvent, OpenedGamble, Player } from "@/lib/types";
+import type { LineupEntry, Match, MatchEvent, Player } from "@/lib/types";
 import { alreadyDone, isClockKind } from "./merge";
 import type { ActResult, ConsoleState, ServerResult, SyncResult } from "./types";
 
@@ -170,14 +170,6 @@ export class ConsoleStore {
   mergePlayer(matchId: number, player: Player): void {
     this.patch(matchId, (s) => ({ ...s, players: [...s.players.filter((p) => p.id !== player.id), player] }));
   }
-  mergeGamble(gamble: OpenedGamble): void {
-    this.patch(gamble.matchId, (s) => ({
-      ...s,
-      openedGambles: [...s.openedGambles.filter((g) => g.teamId !== gamble.teamId), gamble],
-      unopenedTeamIds: s.unopenedTeamIds?.filter((id) => id !== gamble.teamId) ?? null,
-    }));
-  }
-
   // Sending
 
   private async send(item: QueueItem, signal: AbortSignal): Promise<SendResult> {
@@ -245,18 +237,6 @@ export class ConsoleStore {
     this.checkAccess(result);
     if (!result.ok && matchId !== null) await this.refresh(matchId);
     return result;
-  }
-
-  /** Sends the code once and forgets it. It never touches the queue, the cache or a URL. */
-  openGamble(matchId: number, teamId: number, code: string): Promise<ActResult<OpenedGamble>> {
-    return this.act(matchId, async () => {
-      const response = await fetch("/console/open-gamble", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ matchId, teamId, code }),
-      });
-      return (await response.json()) as ServerResult<OpenedGamble>;
-    });
   }
 
   // Status

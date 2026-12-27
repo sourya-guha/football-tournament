@@ -24,7 +24,7 @@ export default async function AdminPage() {
         return {
           id: a.id,
           at: time.format(new Date(a.at)),
-          who: (a.actorId && names.get(a.actorId)) || "Unknown account",
+          who: (a.actorId && names.get(a.actorId)) || (a.action === "open_gamble" ? "Automatic" : "Unknown account"),
           action: a.action.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()),
           target: id && id.length < 4 ? `${kind} ${id}` : "",
         };

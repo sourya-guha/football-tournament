@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { addSession } from "../helpers/browser-session";
 import { resetDb, sql } from "../helpers/db";
-import { createSquads, createUser } from "../helpers/factories";
+import { createSquads, createUser, placeGamble } from "../helpers/factories";
 
 test("a visit is counted, and gambles show how they stand", async ({ browser, baseURL }, info) => {
   await resetDb();
   const [admin, organizer] = await Promise.all([createUser("admin"), createUser("organizer"), createUser("captain", 4, "Test Captain")]);
   await createSquads([4]);
-  await sql("insert into public.gambles (match_id, team_id, ciphertext, salt, iv, commitment) values (3, 4, 'x', 'x', 'x', 'x')");
+  await placeGamble(3, 4, "win");
   const open = async (user?: typeof admin) => {
     const context = await browser.newContext({ ...info.project.use, baseURL });
     await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));

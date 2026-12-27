@@ -3,6 +3,7 @@ import type {
   CoinToss, GambleRecord, LineupEntry, Match, MatchEvent, OpenedGamble, Pick, Player, Team,
 } from "@/lib/types";
 import { db } from "./db";
+import { openDueGambles, type StoredGamble } from "./gambles";
 
 export interface TournamentData {
   teams: Team[];
@@ -69,18 +70,19 @@ async function all(table: string, columns: string, order: string[]): Promise<any
   }
 }
 
-/** Everything the public pages and the console need. Holds no emails, user ids or unopened gambles. */
+/** Everything the public pages and the console need, after opening the gambles whose first half is over. Holds no emails, user ids or unopened gambles. */
 export async function loadTournament(): Promise<TournamentData> {
-  const [teams, players, matches, lineups, events, gambles, tosses] = await Promise.all([
+  const [teams, players, matches, lineups, events, storedGambles, tosses] = await Promise.all([
     all("teams", "*", ["id"]),
     all("players", "*", ["team_id", "jersey_no", "id"]),
     all("matches", "*", ["id"]),
     all("lineups", "*", ["match_id", "team_id", "player_id"]),
     all("match_events", "*", ["match_id", "half", "clock_ms", "created_at", "id"]),
-    all("gambles", "match_id, team_id, locked_at, opened_at, opened_pick, voided_at", ["match_id", "team_id", "id"]),
+    all("gambles", "id, match_id, team_id, locked_at, opened_at, opened_pick, voided_at", ["match_id", "team_id", "id"]),
     all("tiebreak_tosses", "winning_order", ["id"]),
   ]);
   const matchById = new Map(matches.map((m) => [m.id, m]));
+  const gambles = await openDueGambles(storedGambles as StoredGamble[], (id) => matchById.get(id)?.status);
   const active = gambles.filter((g) => !g.voided_at);
   const opened = active.filter((g) => g.opened_at);
   const scorable = gambles.filter((g) => {
@@ -97,7 +99,7 @@ export async function loadTournament(): Promise<TournamentData> {
     events: events.map(toEvent),
     gambles: scorable.map((g) => ({ matchId: g.match_id, teamId: g.team_id, openedPick: g.opened_pick as Pick | null })),
     openedGambles: opened.map((g) => ({
-      matchId: g.match_id, teamId: g.team_id, pick: g.opened_pick as Pick, openedAt: new Date(g.opened_at).toISOString(),
+      matchId: g.match_id, teamId: g.team_id, pick: g.opened_pick as Pick, openedAt: new Date(g.opened_at!).toISOString(),
     })),
     gambledTeamIds: active.map((g) => g.team_id as number).sort((a, b) => a - b),
     tosses: tosses.map((t) => ({ winningOrder: t.winning_order })),

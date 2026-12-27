@@ -5,14 +5,18 @@ const RESULTS: Record<NonNullable<GambleState["result"]>, string> = {
   correct: "Right, +1 point",
   wrong: "Wrong, −1 point",
   drawn: "Match drawn, 0 points",
-  unopened: "Never opened, −1 point",
   missed: "Out of matches, −1 point",
 };
 
 /** How each team's gamble stands. Never say which match a sealed one is on: that stays private until half time. */
-export function GambleList({ teams, gambles, className }: { teams: Team[]; gambles: GambleState[]; className?: string }) {
+export function GambleList({ teams, gambles, narrow = false }: {
+  teams: Team[];
+  gambles: GambleState[];
+  /** Beside something else on a laptop, so one team per line there. */
+  narrow?: boolean;
+}) {
   return (
-    <ul className={cx("grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <ul className={cx("grid gap-x-10 sm:grid-cols-2", !narrow && "lg:grid-cols-3", narrow && "lg:grid-cols-1")}>
       {teams.map((team) => {
         const gamble = gambles.find((g) => g.teamId === team.id);
         return (

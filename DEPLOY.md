@@ -28,6 +28,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
    | `SUPABASE_SECRET_KEY` | Secret key. Mark it sensitive. |
+   | `GAMBLE_KEY` | 32 random bytes in base64. Mark it sensitive. Set it once: after a change, gambles sealed before can't be opened. |
    | `NEXT_PUBLIC_SENTRY_DSN` | From Sentry. Optional. |
    | `NEXT_PUBLIC_GOOGLE_LOGIN` | `on`, after step 3 |
 

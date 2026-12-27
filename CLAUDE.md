@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `TASK.md`: ordered work list. Tick a task only when its "Done when" is true, and do not pass a failing gate.
 - `GANTT.md`: parallel tracks, branches and who may edit what.
 - `DEPLOY.md`: going live, rollback and restore. `ORGANIZERS.md`: the printed guide for running matches; keep its button names in step with the console.
+- `README.md`: the public front page on GitHub. The GitHub copy is filtered: no original video in `media/` and no personal email. Never push `main` there directly; use `scripts/publish-github.sh`.
 
 ## Commands
 
@@ -37,7 +38,7 @@ Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no
 - **Match changes are Postgres functions** in `supabase/migrations/`, so each is one transaction. Start Match and saving a gamble lock the same match row, which is what stops late gambles.
 - **`src/lib/tournament/` is pure**: scores, stats, standings, clock, schedule and bracket are computed from events, on the server and in the console alike.
 - **`src/lib/types.ts`** is the shared contract. The meaning of each event type is documented there.
-- **Route handlers, not server actions, for the console queue and gamble codes:** actions run one at a time and cannot be cancelled, and `next dev` prints their arguments.
+- **Route handlers, not server actions, for the console queue and saving a gamble:** actions run one at a time and cannot be cancelled, and `next dev` prints their arguments.
 - **Reads:** viewers poll the cached `GET /api/live`. **Writes:** server actions returning `ActionResult`. Console events queue in IndexedDB first, with IDs made in the browser.
 
 ## What this is
@@ -53,7 +54,7 @@ Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-
 
 ## Constraints that are easy to break
 
-- **Gamble secrecy:** organizers must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server must never receive or log the captain's code before the reveal. Gambles lock on Start Match, never at a clock time.
+- **Gamble secrecy:** organizers must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them by itself once half time is recorded; nobody has a button for it. Gambles lock on Start Match, never at a clock time.
 - **Derived scores:** scores, stats and rankings are calculated from match events, never stored as typed-in values. Undo voids events rather than deleting them.
 - **Live updates use cached polling, not Supabase Realtime.** The free Realtime limit of 100 messages per second cannot fan out a goal to about 150 phones.
 - **No local SQLite:** Vercel's filesystem is not persistent. The database is Supabase Free, which has no automatic backups and can pause after a week of low activity.

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
-import { generateCode, sealGamble } from "@/lib/gamble/crypto";
 import { loadTournament } from "@/lib/server/data";
-import { openWithCode, saveGamble } from "@/lib/server/gambles";
+import { saveGamble } from "@/lib/server/gambles";
 import { confirmTopFour, currentBracket } from "@/lib/server/knockouts";
 import type { AppUser } from "@/lib/server/roles";
 import { buildSnapshot } from "@/lib/server/snapshot";
@@ -11,12 +10,12 @@ import { createSquads, createUser, playMatch } from "../helpers/factories";
 
 // Home goals, away goals. Fixtures: 4v5, 2v3, 4v6, 1v3, 6v5, 1v4, 2v5, 3v6, 1v2.
 const SCORES: [number, number][] = [[2, 1], [0, 0], [1, 1], [3, 0], [2, 0], [1, 2], [1, 0], [2, 2], [2, 1]];
-const GAMBLES: { matchId: number; teamId: number; pick: Pick; open: boolean }[] = [
-  { matchId: 6, teamId: 1, pick: "win", open: true }, // lost: -1
-  { matchId: 7, teamId: 2, pick: "win", open: true }, // won: +1
-  { matchId: 4, teamId: 3, pick: "loss", open: true }, // lost, as predicted: +1
-  { matchId: 3, teamId: 4, pick: "win", open: true }, // drew: 0
-  { matchId: 5, teamId: 6, pick: "win", open: false }, // would have been right, but never opened: -1
+const GAMBLES: { matchId: number; teamId: number; pick: Pick }[] = [
+  { matchId: 6, teamId: 1, pick: "win" }, // lost: -1
+  { matchId: 7, teamId: 2, pick: "win" }, // won: +1
+  { matchId: 4, teamId: 3, pick: "loss" }, // lost, as predicted: +1
+  { matchId: 3, teamId: 4, pick: "win" }, // drew: 0
+  { matchId: 5, teamId: 6, pick: "loss" }, // won: -1
   // Team 5 never gambles: -1
 ];
 
@@ -32,15 +31,11 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
   for (let id = 1; id <= 9; id++) {
     const [home, away] = SCORES[id - 1]!;
     const i = GAMBLES.findIndex((g) => g.matchId === id);
-    const code = generateCode();
     if (i >= 0) {
-      const { matchId, teamId, pick } = GAMBLES[i]!;
-      expect(await saveGamble(captains[i]!, { matchId, ...(await sealGamble({ matchId, teamId, pick, code })) })).toMatchObject({ ok: true });
+      const { matchId, pick } = GAMBLES[i]!;
+      expect(await saveGamble(captains[i]!, { matchId, pick })).toMatchObject({ ok: true });
     }
     await playMatch(id, "half_time", organizer, { home, away });
-    if (i >= 0 && GAMBLES[i]!.open) {
-      expect(await openWithCode(organizer, { matchId: id, teamId: GAMBLES[i]!.teamId, code })).toMatchObject({ ok: true });
-    }
     await step("start_second_half", id);
     await step("end_second_half", id);
   }

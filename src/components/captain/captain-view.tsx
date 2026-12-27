@@ -32,7 +32,7 @@ export function CaptainView({ teamId, players: initial, gamble }: { teamId: numb
           />
           <section aria-labelledby="gambles-title">
             <h2 id="gambles-title" className="mb-3 font-display text-xl font-semibold">All gambles</h2>
-            <GambleList teams={snapshot.teams} gambles={gambles} className="lg:grid-cols-1" />
+            <GambleList teams={snapshot.teams} gambles={gambles} narrow />
           </section>
         </div>
         <SquadPanel teamId={teamId} players={players} onChange={setPlayers} locked={locked} />

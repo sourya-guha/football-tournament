@@ -3,12 +3,11 @@ import { matchOutcome } from "./score";
 
 /**
  * - `none`: no gamble, and nothing decided yet
- * - `pending`: a gamble whose match is not finished. Says that a gamble exists, so never publish it.
- * - `unopened`: not opened by the time the match finished
+ * - `pending`: a gamble whose match is not finished, or that the server has not managed to open yet. Says that a gamble exists, so never publish it.
  * - `missed`: none placed in all three matches
  * - `void`: walkover
  */
-export type GambleStatus = "none" | "pending" | "correct" | "wrong" | "drawn" | "unopened" | "missed" | "void";
+export type GambleStatus = "none" | "pending" | "correct" | "wrong" | "drawn" | "missed" | "void";
 
 export interface GambleResult {
   points: number;
@@ -39,8 +38,7 @@ export function gamblePoints(
   if (active) {
     const { gamble, match } = active;
     const result = (points: number, status: GambleStatus) => ({ points, status, matchId: gamble.matchId });
-    if (match?.status !== "finished") return result(0, "pending");
-    if (gamble.openedPick === null) return result(-1, "unopened");
+    if (match?.status !== "finished" || gamble.openedPick === null) return result(0, "pending");
     const winner = matchOutcome(match, events);
     if (winner === null) return result(0, "drawn");
     return (gamble.openedPick === "win") === (winner === teamId) ? result(1, "correct") : result(-1, "wrong");
