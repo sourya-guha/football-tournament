@@ -1,4 +1,4 @@
-import type { GambleRecord, Match, MatchEvent } from "../types";
+import type { GambleRecord, GambleState, Match, MatchEvent, OpenedGamble, Team } from "../types";
 import { matchOutcome } from "./score";
 
 /**
@@ -58,4 +58,26 @@ export function mustGambleNow(teamId: number, matchId: number, matches: Match[],
   if (hasActiveGamble) return false;
   const open = groupMatchesOf(teamId, matches).filter((m) => m.status === "scheduled" && m.walkoverWinnerId === null);
   return open.length === 1 && open[0]?.id === matchId;
+}
+
+export function gambleStates({ teams, matches, events, gambles, openedGambles, gambledTeamIds }: {
+  teams: Team[];
+  matches: Match[];
+  /** Without voided ones. */
+  events: MatchEvent[];
+  gambles: GambleRecord[];
+  openedGambles: OpenedGamble[];
+  /** Teams with a gamble in place, sealed or opened. */
+  gambledTeamIds: number[];
+}): GambleState[] {
+  return teams.map(({ id }) => {
+    const pick = openedGambles.find((g) => g.teamId === id)?.pick ?? null;
+    const { status } = gamblePoints(id, matches, events, gambles);
+    return {
+      teamId: id,
+      status: pick ? "opened" : gambledTeamIds.includes(id) ? "sealed" : "not_gambled",
+      pick,
+      result: status === "none" || status === "pending" || status === "void" ? null : status,
+    };
+  });
 }

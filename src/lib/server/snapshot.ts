@@ -1,12 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { computeSchedule, computeStandings, matchScore } from "@/lib/tournament";
+import { gambleStates } from "@/lib/tournament/gamble-score";
 import type { LiveSnapshot, Match } from "@/lib/types";
 import { loadTournament, type TournamentData } from "./data";
 
 const LIVE = new Set<Match["status"]>(["first_half", "half_time", "second_half", "penalties"]);
 
-/** Everything viewers may see. Voided events and all unopened gambles are left out. */
+/** Everything viewers may see. Voided events are left out, and so are the match and pick of sealed gambles. */
 export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot {
   const events = data.events.filter((e) => !e.voided);
   const names = new Map([...data.removedPlayers, ...data.players].map((p) => [p.id, p.name]));
@@ -33,6 +34,7 @@ export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot
         }
       : null,
     openedGambles: data.openedGambles,
+    gambles: gambleStates({ ...data, events }),
   };
 }
 

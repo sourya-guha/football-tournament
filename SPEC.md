@@ -54,7 +54,7 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 
 **Crypto:** Web Crypto, AES-256-GCM; key from PBKDF2-SHA-256 (600,000 rounds, random salt); 40-bit random code; match and team IDs bound as additional data. A SHA-256 commitment over the pick and a random nonce is checked on reveal.
 
-**What organizers see:** nothing before half time, except the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
+**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
 **Known limit:** whoever controls deployment could ship altered code. The main admin should therefore not be a captain. A lost code cannot be recovered.
 

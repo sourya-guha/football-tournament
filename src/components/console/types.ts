@@ -1,5 +1,5 @@
 import type { ErrorCode, ServerResult } from "@/lib/server/errors";
-import type { LineupEntry, Match, MatchEvent, OpenedGamble, Player, ScheduleEntry, Team } from "@/lib/types";
+import type { GambleState, LineupEntry, Match, MatchEvent, OpenedGamble, Player, ScheduleEntry, Team } from "@/lib/types";
 
 // Types only: nothing from src/lib/server may run in the browser.
 export type { ErrorCode, ServerResult };
@@ -16,7 +16,7 @@ export interface ConsoleState {
   lineups: LineupEntry[];
   events: MatchEvent[];
   openedGambles: OpenedGamble[];
-  /** Known at half time only; null at any other time, because it would reveal that a gamble exists. */
+  /** Known at half time only; null at any other time, because it would reveal which match a gamble is on. */
   unopenedTeamIds: number[] | null;
   /** Each team's line-up from its last match, while this one has not started. */
   previousLineups: LineupEntry[];
@@ -30,6 +30,7 @@ export interface ListState {
   matches: Match[];
   scores: Record<number, { home: number; away: number; shootoutHome: number; shootoutAway: number }>;
   schedule: ScheduleEntry[];
+  gambles: GambleState[];
 }
 
 /** What POST /console/sync answers for one queued change. */

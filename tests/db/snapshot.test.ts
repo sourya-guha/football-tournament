@@ -20,12 +20,14 @@ describe("public snapshot", () => {
     await createSquads([4, 5]);
   });
 
-  it("does not change when a gamble is placed or locked, and never holds private data", async () => {
-    const strip = (s: Awaited<ReturnType<typeof take>>) => JSON.stringify({ ...s, serverNow: "", schedule: [] });
+  it("says only that a gamble is sealed when one is placed or locked, and never holds private data", async () => {
+    const strip = (s: Awaited<ReturnType<typeof take>>) => JSON.stringify({ ...s, serverNow: "", schedule: [], gambles: [] });
     const before = strip(await take());
     const sealed = await sealGamble({ matchId: 1, teamId: 4, pick: "win", code });
     expect((await saveGamble(captain, { matchId: 1, ...sealed })).ok).toBe(true);
-    expect(strip(await take())).toBe(before);
+    const after = await take();
+    expect(strip(after)).toBe(before);
+    expect(after.gambles.find((g) => g.teamId === 4)).toEqual({ teamId: 4, status: "sealed", pick: null, result: null });
 
     await playMatch(1, "first_half", organizer, { home: 1 });
     const text = JSON.stringify(await take());

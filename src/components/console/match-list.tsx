@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { breakAction, delayAction } from "@/app/console/actions";
 import { Button, buttonClass, cx, formatKickoff, LiveBadge, matchLabel, StatusMessage, TeamName } from "@/components/ui";
+import { GambleList } from "@/components/gamble/gamble-list";
 import type { Match, Stage } from "@/lib/types";
 import { ConsoleFrame } from "./frame";
 import { useConnection, useStore } from "./provider";
@@ -147,6 +148,10 @@ export function MatchList({ initial, userName }: { initial: ListState | null; us
             );
           })}
         </ol>
+        <section aria-labelledby="gambles-title">
+          <h2 id="gambles-title" className="mb-2 font-semibold">Gambles</h2>
+          <GambleList teams={list.teams} gambles={list.gambles} />
+        </section>
       </div>
     </ConsoleFrame>
   );

@@ -11,7 +11,7 @@ import { players, tournamentAt, type Sample } from "./sample";
 export const metadata: Metadata = { title: "View preview", robots: { index: false } };
 
 const before = () => tournamentAt("", { day: "2026-12-27T10:15:00+05:30" });
-const nothing = (): LiveSnapshot => ({ ...before().snapshot, teams: [], matches: [], schedule: [], standings: [] });
+const nothing = (): LiveSnapshot => ({ ...before().snapshot, teams: [], matches: [], schedule: [], standings: [], gambles: [] });
 
 const matchView = ({ snapshot, events, lineups }: Sample, id: number, tab?: MatchTab, stale = false) => {
   const match = snapshot.matches.find((m) => m.id === id)!;

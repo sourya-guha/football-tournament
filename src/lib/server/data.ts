@@ -15,11 +15,13 @@ export interface TournamentData {
   /** Oldest first. Includes voided ones, marked `voided`, for the console. */
   events: MatchEvent[];
   /**
-   * For scoring, from the second half on, because until then even the existence of a gamble is private.
+   * For scoring, from the second half on, because until then the match a gamble is on is private.
    * A gamble voided by a walkover is included, so its team does not count as never having placed one.
    */
   gambles: GambleRecord[];
   openedGambles: OpenedGamble[];
+  /** Teams with a gamble in place. Public, but never say which match a sealed one is on. */
+  gambledTeamIds: number[];
   /** Oldest first, so the last one wins. */
   tosses: CoinToss[];
 }
@@ -97,6 +99,7 @@ export async function loadTournament(): Promise<TournamentData> {
     openedGambles: opened.map((g) => ({
       matchId: g.match_id, teamId: g.team_id, pick: g.opened_pick as Pick, openedAt: new Date(g.opened_at).toISOString(),
     })),
+    gambledTeamIds: active.map((g) => g.team_id as number).sort((a, b) => a - b),
     tosses: tosses.map((t) => ({ winningOrder: t.winning_order })),
   };
 }

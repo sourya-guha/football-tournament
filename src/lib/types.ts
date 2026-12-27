@@ -95,6 +95,16 @@ export interface OpenedGamble {
   openedAt: string;
 }
 
+/** How a team's gamble stands. Safe to publish, because it never holds the match of a sealed one. */
+export interface GambleState {
+  teamId: number;
+  status: "not_gambled" | "sealed" | "opened";
+  /** Once opened. */
+  pick: Pick | null;
+  /** Once its match has finished. `unopened` and `missed` cost a point. */
+  result: "correct" | "wrong" | "drawn" | "unopened" | "missed" | null;
+}
+
 export interface CoinToss {
   /** Team ids, best first. */
   winningOrder: number[];
@@ -140,6 +150,8 @@ export interface LiveSnapshot {
     events: (MatchEvent & { playerName: string | null; relatedPlayerName: string | null })[];
   } | null;
   openedGambles: OpenedGamble[];
+  /** One for every team. */
+  gambles: GambleState[];
 }
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };

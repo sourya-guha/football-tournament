@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { LiveSnapshot } from "@/lib/types";
+import { GambleList } from "../gamble/gamble-list";
 import { AnimatedStandings } from "../motion";
 import { EmptyState } from "../ui/empty-state";
 import { StandingsTable } from "../ui/standings-table";
@@ -51,6 +52,13 @@ export function TableView({ snapshot, offsetMs, stale = false, epoch }: { snapsh
       )}
       <TableBlock data={snapshot} epoch={epoch} />
       <p className="max-w-prose text-sm text-dust">Win 4, draw 2, loss 0. Each captain&apos;s gamble is worth +1 if right and {"\u2212"}1 if wrong.</p>
+      {snapshot.gambles.length > 0 && (
+        <section aria-labelledby="gambles-title" className="mt-6">
+          <h2 id="gambles-title" className="mb-3 font-display text-xl font-semibold">Gambles</h2>
+          <GambleList teams={snapshot.teams} gambles={snapshot.gambles} />
+          <p className="mt-3 max-w-prose text-sm text-dust">Each captain gambles once. The match and the pick stay secret until it is opened at half time.</p>
+        </section>
+      )}
       <p>
         <Link href="/leaders" className="inline-flex min-h-tap items-center underline underline-offset-4">Top scorers, assists and saves</Link>
       </p>

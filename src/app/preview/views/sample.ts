@@ -1,3 +1,4 @@
+import { gambleStates } from "@/lib/tournament/gamble-score";
 import { computeSchedule } from "@/lib/tournament/schedule";
 import { matchScore } from "@/lib/tournament/score";
 import { computeStandings } from "@/lib/tournament/standings";
@@ -148,6 +149,7 @@ export function tournamentAt(now: string, { late = 0, day }: { late?: number; da
     standings: computeStandings({ teams, matches, events, gambles: GAMBLES.filter((g) => statusOf(g.matchId) === "finished"), tosses: [] }),
     current: current ? { matchId: current.id, events: withNames(events.filter((e) => e.matchId === current.id), players) } : null,
     openedGambles,
+    gambles: gambleStates({ teams, matches, events, gambles: GAMBLES.filter((g) => statusOf(g.matchId) === "finished"), openedGambles, gambledTeamIds: GAMBLES.map((g) => g.teamId) }),
   };
   return { snapshot, events, lineups };
 }

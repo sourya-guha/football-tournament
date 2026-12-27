@@ -223,7 +223,8 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 - Own goals are stored against the player's own team and scored for the opponent.
 - Shootout kicks are `match_events` and never count towards goals or top scorer.
 - Knockout teams are filled in when an organizer confirms the final table, so later corrections cannot silently change the bracket.
-- The audit log never records gamble codes or, before opening, that a gamble was placed.
+- The audit log never records gamble codes or, before opening, that a gamble was placed: its time could hint at the match.
+- `site_visitors` and `page_counts` hold visit counts for the admin page. A visitor is a random number from their browser, never a name, account or address.
 
 ## 12. Match states
 
@@ -276,7 +277,7 @@ Gamble points enter the table at full time, not while the match is live.
 - Cached at Vercel for 2 seconds, with stale data served while refreshing.
 - Phones poll every 5 seconds when visible, stop when hidden, and refresh at once on return. Add slight random timing so requests spread out.
 - After failures, wait longer between tries, up to 30 seconds, and show the age of the data.
-- Never includes unopened gambles, email addresses or user IDs. A test checks this.
+- Says which teams have a sealed gamble, but never its match or pick. Never includes email addresses or user IDs. A test checks this.
 - Squads and player pages are cached separately and refreshed when edited.
 
 ## 15. Offline console
@@ -292,7 +293,9 @@ Gamble points enter the table at full time, not while the match is live.
 | Data | Public | Captain | Organizer | Admin |
 |---|---|---|---|---|
 | Teams, players, matches, events | Read | Read, edit own squad until first kickoff | Read, write | Read, write |
-| Unopened gamble | No | Own only | No | No |
+| Unopened gamble: match and pick | No | Own only | No | No |
+| Not gambled, sealed or opened, for every team | Read | Read | Read | Read |
+| Visit counts | No | No | No | Read |
 | Opened gamble | Read | Read | Read | Read |
 | Roles | No | No | No | Write |
 | Audit log | No | No | Read | Read |

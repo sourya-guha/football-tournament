@@ -6,6 +6,7 @@ import { AppError } from "@/lib/server/errors";
 import { unopenedGambles } from "@/lib/server/gambles";
 import { assertRole, type AppUser } from "@/lib/server/roles";
 import { computeSchedule, matchScore } from "@/lib/tournament";
+import { gambleStates } from "@/lib/tournament/gamble-score";
 import type { LineupEntry } from "@/lib/types";
 
 async function rows<T>(what: string, query: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
@@ -27,7 +28,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
     rows("players", db().from("players").select("*").in("team_id", teamIds).order("jersey_no").order("id")),
     rows("line-ups", db().from("lineups").select("*").in("team_id", teamIds).lte("match_id", matchId).order("player_id")),
     rows("events", db().from("match_events").select("*").eq("match_id", matchId).order("half").order("clock_ms").order("created_at").order("id")),
-    // Opened ones only. That an unopened gamble exists stays private until half time.
+    // Opened ones only. Which match an unopened gamble is on stays private until half time.
     rows("gambles", db().from("gambles").select("match_id, team_id, opened_at, opened_pick")
       .eq("match_id", matchId).is("voided_at", null).not("opened_at", "is", null)),
     match.status === "half_time" ? unopenedGambles(user, { matchId }) : null,
@@ -61,7 +62,8 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
 
 export async function loadListState(user: AppUser | null): Promise<ListState> {
   assertRole(user, "organizer");
-  const { teams, matches, events } = await loadTournament();
+  const tournament = await loadTournament();
+  const { teams, matches, events } = tournament;
   const now = new Date();
   return {
     serverNow: now.toISOString(),
@@ -69,5 +71,6 @@ export async function loadListState(user: AppUser | null): Promise<ListState> {
     matches,
     scores: Object.fromEntries(matches.map((m) => [m.id, matchScore(m, events)])),
     schedule: computeSchedule(matches, now.getTime()),
+    gambles: gambleStates({ ...tournament, events: events.filter((e) => !e.voided) }),
   };
 }

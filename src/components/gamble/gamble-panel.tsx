@@ -15,11 +15,12 @@ const CONNECTION = "We couldn't reach the server. Check your connection and try 
 /** What this phone knows about the captain's envelope. The server never has either of these. */
 interface Known { code: string; pick: Pick }
 
-export function GamblePanel({ team, initial, renderSealed }: {
+export function GamblePanel({ team, initial, renderSealed, onSaved }: {
   team: Team;
   initial: MyGamble | null;
   /** Draws the sealing animation once, right after a gamble is saved. */
   renderSealed?: (pick: Pick) => ReactNode;
+  onSaved?: () => void;
 }) {
   const { snapshot } = useLive();
   const [gamble, setGamble] = useState(initial);
@@ -70,6 +71,7 @@ export function GamblePanel({ team, initial, renderSealed }: {
           setKnown({ for: saved.sealed.ciphertext, value });
           setChanging(false);
           setJustSealed(true);
+          onSaved?.();
         }}
       />
     );
@@ -169,7 +171,7 @@ function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel,
     <form onSubmit={seal} className="flex flex-col gap-6">
       <p className="max-w-prose text-dust">
         Every captain gambles once, on one group match. Right adds 1 point, wrong takes 1 away, and a draw changes nothing.
-        Nobody else can see it until half time.
+        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until half time.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
       {open.length === 1 && !replacing && <StatusMessage>This is your last chance. Without a gamble you lose 1 point.</StatusMessage>}

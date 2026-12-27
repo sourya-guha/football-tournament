@@ -61,6 +61,9 @@ test("a gamble is sealed, changed, locked at kickoff and opened at half time", a
     expect(sent.some((s) => s.includes(code) || s.includes(code.replace("-", "")))).toBe(false);
   }
 
+  await expect(page.getByTestId("gambled-4")).toContainText("Gambled, not opened");
+  await expect(page.getByTestId("gambled-5")).toContainText("Not gambled");
+
   // The code and choice are still on this phone after a reload.
   await page.reload();
   await expect(page.getByTestId("gamble-code")).toHaveText(second);
@@ -74,5 +77,6 @@ test("a gamble is sealed, changed, locked at kickoff and opened at half time", a
   await sql("select public.end_first_half(1::smallint, (select version from public.matches where id = 1), $1)", [organizer.id]);
   await page.getByRole("button", { name: "Open my gamble" }).click({ timeout: 15_000 });
   await expect(page.getByText("Opened. Everyone can see it now.")).toBeVisible();
+  await expect(page.getByTestId("gambled-4")).toContainText("Opened: a win", { timeout: 15_000 });
   await expect.poll(async () => (await (await page.request.get("/api/live")).json()).openedGambles).toMatchObject([{ teamId: 4, pick: "win" }]);
 });

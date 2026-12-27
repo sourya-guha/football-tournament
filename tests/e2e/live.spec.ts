@@ -68,6 +68,10 @@ test("every page loads mid-tournament and none gives away a sealed gamble or an 
       expect(html.includes(secret), `${path} holds private data`).toBe(false);
     }
     if (path === "/teams/4" || path === "/matches/1") await expect(page.locator("main")).not.toContainText(/gambl|sealed/i);
+    if (path === "/table") {
+      await expect(page.getByTestId("gambled-4")).toContainText("Gambled, not opened");
+      await expect(page.getByTestId("gambled-5")).toContainText("Not gambled");
+    }
     await shot(page, path === "/" ? "home" : path.slice(1).replaceAll("/", "-").slice(0, 12));
   }
 
