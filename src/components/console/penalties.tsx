@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, cx, Icon, TeamName } from "@/components/ui";
 import type { MatchEvent, Team } from "@/lib/types";
-import { shootout } from "./merge";
+import { KICKS_EACH, shootout } from "./merge";
 import type { MatchView } from "./provider";
 import type { Recorder } from "./recorder";
 import { playerText } from "./words";
@@ -35,7 +35,7 @@ export function Penalties({ view, recorder }: { view: MatchView; recorder: Recor
   const row = (team: Team, kicks: MatchEvent[]) => (
     <tr className="border-b border-line last:border-0">
       <th scope="row" className="py-2 pr-4 pl-3 text-left font-semibold"><TeamName team={team} /></th>
-      {Array.from({ length: Math.max(5, s.home.length, s.away.length) }, (_, i) => {
+      {Array.from({ length: Math.max(KICKS_EACH, s.home.length, s.away.length) }, (_, i) => {
         const e = kicks[i];
         const scored = e?.type === "shootout_scored";
         return (

@@ -5,13 +5,14 @@ import { useState } from "react";
 import { startMatchAction } from "@/app/console/actions";
 import { AwardButton } from "@/components/awards/award-button";
 import { Button, buttonClass, cx, EmptyState, HoldButton, matchLabel, Sheet } from "@/components/ui";
-import { matchOutcome } from "@/lib/tournament";
+import { GOLDEN_PERIOD_S, matchOutcome, matchScore, stageOf } from "@/lib/tournament";
 import { EventLog } from "./event-log";
 import { ConsoleFrame } from "./frame";
 import { HalfTimeGambles, OpenGamblesButton } from "./half-time-gambles";
 import { LineupEditor, missingForTeam } from "./lineup-editor";
 import { LivePad } from "./live-pad";
 import { MatchBar } from "./match-bar";
+import { HalfLengthPicker } from "./half-length";
 import { Confirm, MatchMenu } from "./match-menu";
 import { shootout } from "./merge";
 import { Penalties } from "./penalties";
@@ -91,6 +92,7 @@ function BeforeKickoff({ view }: { view: MatchView }) {
           {reasons.length > 0 && <ul className="flex flex-wrap gap-x-6">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
         </div>
       </div>
+      {match.stage !== "group" && <HalfLengthPicker match={match} />}
       <div className="grid gap-6 px-4 pt-4 pb-10 lg:grid-cols-2 lg:px-5">
         {teams.map((t) => <LineupEditor key={t.id} view={view} team={t} />)}
       </div>
@@ -130,7 +132,7 @@ function LiveMatch({ view }: { view: MatchView }) {
         </div>
       ) : (
         // A fresh pad for each phase, so a half-finished entry never carries over.
-        <LivePad key={match.status} view={view} home={view.home!} away={view.away!} recorder={recorder} log={log}
+        <LivePad key={stageOf(match)} view={view} home={view.home!} away={view.away!} recorder={recorder} log={log}
           top={hasGambles && (
             <div role="group" aria-label="Show" className="grid shrink-0 grid-cols-2 gap-2">
               {[true, false].map((gambles) => (
@@ -151,8 +153,28 @@ function LiveMatch({ view }: { view: MatchView }) {
 function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
   const { match, home, away, events } = view;
 
-  if (match.status === "first_half" || match.status === "second_half") {
-    const half = match.status === "first_half" ? 1 : 2;
+  const stage = stageOf(match);
+  const score = matchScore(match, events);
+  const level = score.home === score.away;
+
+  if (stage === "golden_wait") {
+    return level ? (
+      <HoldButton key="gs" onConfirm={() => void recorder.clock("start_golden")} confirmText={`Start the Golden Period? It lasts ${GOLDEN_PERIOD_S / 60} minutes. If it is still level, penalties follow.`}
+        confirmLabel="Start it">Start Golden Period</HoldButton>
+    ) : (
+      <HoldButton key="gc" onConfirm={() => void recorder.clock("end_golden")} confirmText="The score is no longer level. End the match?">End the match</HoldButton>
+    );
+  }
+  if (stage === "golden") {
+    return (
+      <HoldButton key="ge" onConfirm={() => void recorder.clock("end_golden")}
+        confirmText={level ? "It is still level, so penalties follow. End the Golden Period?" : "End the match?"} confirmLabel={level ? "Go to penalties" : "End the match"}>
+        {level ? "End Golden Period" : "Full time"}
+      </HoldButton>
+    );
+  }
+  if (stage === "first_half" || stage === "second_half") {
+    const half = stage === "first_half" ? 1 : 2;
     const announced = (half === 1 ? match.h1StoppageS : match.h2StoppageS) / 60;
     return (
       <>

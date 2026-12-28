@@ -6,6 +6,7 @@ import { byTime, gambleSeals, isGoal, type RailEvent } from "./layout";
 
 function detail(e: RailEvent): string | null {
   if (e.type === "sub") {
+    if (e.playerId && e.playerId === e.relatedPlayerId) return `${e.playerName ?? "A player"} back on after a red card`;
     if (e.playerName && e.relatedPlayerName) return `${e.relatedPlayerName} on for ${e.playerName}`;
     return e.playerName ? `${e.playerName} off` : null;
   }
@@ -52,7 +53,7 @@ export function EventList({
           <ol>
             {s.items.map((e) => (
               <li key={e.id} className="grid grid-cols-[3.5rem_1.5rem_1fr] items-start gap-x-2 border-b border-line py-2.5">
-                <span className="figures text-lg leading-6">{isKick(e) ? "" : eventMinute(e, match.halfLengthS)}</span>
+                <span className="figures text-lg leading-6">{isKick(e) ? "" : eventMinute(e, match)}</span>
                 <Icon name={e.type} size={22} className={cx("mt-px", isGoal(e) || e.type === "shootout_scored" ? "text-accent" : "text-muted")} />
                 <span>
                   <span className={cx(isGoal(e) && "font-semibold")}>{EVENT_LABELS[e.type]}</span>

@@ -2,6 +2,7 @@ import {
   Box3, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry,
   Vector3, type BufferAttribute,
 } from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { AwardKind } from "@/lib/types";
 import {
@@ -42,7 +43,7 @@ const engraving = () =>
 
 function winnerHandle() {
   const g = new Group();
-  const m = gold({ roughness: 0.3 });
+  const m = gold({ roughness: 0.2 });
   const rod = (points: Vector3[], radius: number) => {
     const t = tube(points, radius, m, 60, 12);
     t.scale.z = 1.5;
@@ -101,7 +102,7 @@ function winner() {
 function wreathCup() {
   const g = new Group();
   const m = gold();
-  const leafy = gold({ roughness: 0.36 });
+  const leafy = gold({ roughness: 0.26 });
   g.add(octagon(1.45, 0.25), octagon(1.32, 1.85, 0.25));
   g.add(
     lathe([[0, 2.1], [1, 2.1], [1.04, 2.2], [0.98, 2.3], [1, 2.38], [0.9, 2.46]], m),
@@ -206,25 +207,22 @@ function wreathCup() {
 
 function mvp() {
   const g = new Group();
-  const ball = football(2.5, gold({ roughness: 0.17 }), 0.013);
+  const ball = football(2.5, gold({ roughness: 0.1 }), 0.013);
   ball.position.y = 4.65;
   ball.rotation.set(0.35, 0.3, 0.1);
   g.add(ball);
-  // A rough rock: every corner is moved by an amount that looks random but is always the same.
-  const rock = new IcosahedronGeometry(1, 11).toNonIndexed();
+  // Crumpled foil, as under the real ball: folds of three sizes, each with a sharp crest and a round hollow.
+  const rock = mergeVertices(new IcosahedronGeometry(1, 40).deleteAttribute("normal").deleteAttribute("uv"), 1e-3);
   const at = rock.attributes.position as BufferAttribute;
-  const chance = ([x, y, z]: P3) => {
-    const s = sin(x * 12.99 + y * 78.23 + z * 37.72) * 43758.5;
-    return s - Math.floor(s);
-  };
-  const near = (c: number) => Math.round(c * 1000) / 1000;
+  const fold = (x: number, y: number, z: number, f: number) =>
+    1 - abs(sin(x * f + 1.7 * sin(y * f * 0.8 + 1)) + sin(y * f * 1.1 + 1.6 * sin(z * f * 0.7 + 2)) + sin(z * f + 1.8 * sin(x * f * 0.9 + 3))) / 3;
   for (let i = 0; i < at.count; i++) {
     const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)];
-    const k = 0.9 + 0.2 * chance([near(x), near(y), near(z)]) + 0.06 * sin(x * 9 + z * 7);
-    at.setXYZ(i, x * k * 2.42, max(0.28, 1.35 + y * k * 1.25), z * k * 2.42);
+    const k = 0.72 + 0.2 * fold(x, y, z, 4.5) + 0.13 * fold(y, z, x, 9) + 0.06 * fold(z, x, y, 19);
+    at.setXYZ(i, x * k * 2.55, max(0.28, 1.35 + y * k * 1.3), z * k * 2.55);
   }
   rock.computeVertexNormals();
-  g.add(new Mesh(rock, gold({ color: "#c79a5e", roughness: 0.24 })), lathe([[0, 0], [2.3, 0], [2.36, 0.08], [2.36, 0.3], [2.28, 0.4], [0, 0.4]], gold()));
+  g.add(new Mesh(rock, gold({ color: "#e0a02e", roughness: 0.2 })), lathe([[0, 0], [2.3, 0], [2.36, 0.08], [2.36, 0.3], [2.28, 0.4], [0, 0.4]], gold()));
   return g;
 }
 
@@ -236,7 +234,7 @@ function ease(a: number, b: number, x: number) {
 
 function goldenBoot() {
   const g = new Group();
-  const m = gold({ roughness: 0.36 });
+  const m = gold({ roughness: 0.26 });
   g.add(block(2.9, 2.6));
   g.add(lathe([
     [0, 2.6], [0.95, 2.6], [0.97, 2.68], [0.86, 2.76], [0.95, 2.86], [0.95, 3], [0.84, 3.08], [0.93, 3.18], [0.93, 3.32], [0.82, 3.4], [0.9, 3.5],
@@ -301,7 +299,7 @@ function goldenGlove() {
     // The hollow of the palm, and the pad below the thumb.
     return f + 0.1 * exp(-((x + 0.1) ** 2 * 1.6 + (y - 0.05) ** 2 * 1.4)) - 0.1 * exp(-((x - 0.75) ** 2 + (y + 0.5) ** 2) * 3);
   };
-  const hand = sculpt(glove, [-2.2, -2.2, -1.1], [2.7, 4.4, 1.1], 0.075, gold({ roughness: 0.22 }));
+  const hand = sculpt(glove, [-2.2, -2.2, -1.1], [2.7, 4.4, 1.1], 0.075, gold({ roughness: 0.13 }));
   hand.position.y = 5.35;
   g.add(hand);
   const cuff = lathe([
@@ -327,8 +325,8 @@ function starGlobe() {
   band.position.y = middle;
   g.add(band);
   const globe = new Group();
-  globe.add(new Mesh(new SphereGeometry(1.72, 64, 44), gold({ roughness: 0.17 })));
-  const line = gold({ color: "#5b3a26", roughness: 0.45 });
+  globe.add(new Mesh(new SphereGeometry(1.72, 64, 44), gold({ roughness: 0.1 })));
+  const line = gold({ color: "#7d4f12", roughness: 0.45 });
   for (const [x, y] of [[PI / 2, 0], [0, 0], [0, PI / 2]] as const) {
     const circle = new Mesh(new TorusGeometry(1.722, 0.028, 8, 90), line);
     circle.rotation.set(x, y, 0);
@@ -350,7 +348,7 @@ function starGlobe() {
 function twoHandledCup() {
   const g = new Group();
   const m = gold();
-  const leafy = gold({ roughness: 0.34, side: DoubleSide });
+  const leafy = gold({ roughness: 0.25, side: DoubleSide });
   const scroll = pressed((pen) => {
     pen.lineWidth = 13;
     for (const o of [0, 128]) {
@@ -367,11 +365,11 @@ function twoHandledCup() {
   }, { repeat: 5 });
   g.add(
     lathe([[0, 0], [1.95, 0], [2, 0.1], [1.98, 0.25], [1.85, 0.36], [1.88, 0.45], [1.75, 0.55]], m),
-    lathe([[1.7, 0.55], [1.68, 1.1], [1.66, 1.7], [1.66, 2.05]], gold({ bumpMap: scroll, bumpScale: 5, roughness: 0.36 })),
+    lathe([[1.7, 0.55], [1.68, 1.1], [1.66, 1.7], [1.66, 2.05]], gold({ bumpMap: scroll, bumpScale: 5, roughness: 0.26 })),
     lathe([[1.66, 2.05], [1.8, 2.1], [1.82, 2.2], [1.72, 2.3], [1.5, 2.34]], m),
     fluted([[1.5, 2.34], [1.38, 2.6], [1.05, 2.8]], 26, 0.1, m),
     lathe([[1.05, 2.8], [1.08, 2.88], [0.95, 2.96], [0.6, 3.08], [0.34, 3.4], [0.27, 3.8], [0.3, 4.1], [0.52, 4.25], [0.56, 4.36], [0.45, 4.45]], m),
-    fluted([[0.45, 4.45], [1.1, 4.62], [1.65, 5.05], [1.95, 5.7], [2.02, 6.4], [1.98, 6.95]], 28, 0.055, gold({ roughness: 0.36 })),
+    fluted([[0.45, 4.45], [1.1, 4.62], [1.65, 5.05], [1.95, 5.7], [2.02, 6.4], [1.98, 6.95]], 28, 0.055, gold({ roughness: 0.26 })),
     lathe([[1.98, 6.95], [2.12, 7], [2.14, 7.08], [2.05, 7.14], [1.92, 7.1], [1.9, 6.4], [1.6, 5.2], [0.9, 4.75], [0, 4.7]], gold({ side: DoubleSide })),
   );
 
@@ -429,7 +427,7 @@ function twoHandledCup() {
 function silverCup() {
   const g = winner();
   g.traverse((o) => {
-    if (o instanceof Mesh && o.material instanceof MeshStandardMaterial && o.material.metalness) o.material.color.set("#c3ccd8");
+    if (o instanceof Mesh && o.material instanceof MeshStandardMaterial && o.material.metalness) o.material.color.set("#b9c0ca");
   });
   return g;
 }
@@ -439,8 +437,8 @@ const KINDS: Record<AwardKind, { make: () => Group; start?: Partial<Angles>; exp
   winner: { make: winner },
   "runner-up": { make: silverCup, silver: true },
   mvp: { make: mvp, start: { y: 0 } },
-  "golden-boot": { make: goldenBoot, start: { y: -0.25 }, exposure: 1.25 },
-  "golden-glove": { make: goldenGlove, start: { y: -0.25 }, exposure: 1.35 },
+  "golden-boot": { make: goldenBoot, start: { y: -0.25 }, exposure: 1.05 },
+  "golden-glove": { make: goldenGlove, start: { y: -0.25 }, exposure: 1.05 },
   playmaker: { make: twoHandledCup, start: { y: -0.2 } },
   defender: { make: starGlobe, start: { y: -0.3 } },
   motm: { make: wreathCup },

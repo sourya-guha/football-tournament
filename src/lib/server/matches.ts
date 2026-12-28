@@ -34,8 +34,11 @@ export const startMatch = matchAction("start_match", change.extend({ acceptMissi
 }));
 export const endFirstHalf = matchAction("end_first_half", timedChange, timedArgs);
 export const startSecondHalf = matchAction("start_second_half", timedChange, timedArgs);
-/** A level knockout goes to penalties; anything else finishes. */
+/** A level knockout waits for its Golden Period; anything else finishes. */
 export const endSecondHalf = matchAction("end_second_half", timedChange, timedArgs);
+export const startGolden = matchAction("start_golden", timedChange, timedArgs);
+/** Still level goes to penalties. */
+export const endGolden = matchAction("end_golden", timedChange, timedArgs);
 export const finishShootout = matchAction("finish_shootout", timedChange, timedArgs);
 export const undoMatch = matchAction("undo_match_state", change, (i) => ({ p_match: i.matchId, p_expected_version: i.expectedVersion }));
 export const setWalkover = matchAction("set_walkover", change.extend({ winnerTeamId: teamId }), (i) => ({

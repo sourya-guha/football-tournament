@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { halfLengthAction, undoMatchAction, walkoverAction } from "@/app/console/actions";
 import { Button, Sheet, StatusMessage } from "@/components/ui";
-import type { Match, MatchStatus } from "@/lib/types";
+import type { MatchStage } from "@/lib/tournament";
+import type { Match } from "@/lib/types";
 import { undoTarget } from "./merge";
 import { useConnection, useStore, type MatchView } from "./provider";
 import type { ActResult } from "./types";
 import { PAD_EVENTS, POSSESSION_KEY, TEAM_KEYS } from "./shortcuts";
 
-const UNDO: Record<MatchStatus, { label: string; text: string } | null> = {
+const UNDO: Record<MatchStage, { label: string; text: string } | null> = {
   scheduled: { label: "Undo the start of the match", text: "The match goes back to not started, and every event recorded so far is undone. Gambles stay locked: captains cannot change them." },
   first_half: { label: "Go back to the first half", text: "The clock carries on from the original kickoff, as if half time was never called. Gambles stay locked, and any already opened stay open." },
   half_time: { label: "Go back to half time", text: "The second half has not started any more, but opened gambles stay open." },
-  second_half: { label: "Go back to the second half", text: "The clock carries on as if full time was never called. Kicks from a shootout are undone. Gambles stay locked." },
+  second_half: { label: "Go back to the second half", text: "The clock carries on as if full time was never called. Gambles stay locked." },
+  golden_wait: { label: "Undo the start of the Golden Period", text: "The match waits at full time again. Anything recorded in the Golden Period is undone." },
+  golden: { label: "Go back to the Golden Period", text: "The clock carries on as if it never ended. Kicks from a shootout are undone." },
   penalties: { label: "Go back to penalties", text: "More kicks can be recorded, or existing ones corrected. Gambles stay locked." },
   finished: null,
 };
@@ -77,7 +80,7 @@ export function MatchMenu({ view }: { view: MatchView }) {
                   </div>
                 </section>
               )}
-              {match.status === "scheduled" && (
+              {match.status === "scheduled" && match.stage === "group" && (
                 <section>
                   <h3 className="mb-2 font-semibold">Minutes in each half</h3>
                   <div className="flex items-center gap-4">

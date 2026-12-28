@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadTournament } from "@/lib/server/data";
 import { editEvent, recordEvent, restoreEvent, voidEvent } from "@/lib/server/events";
 import {
-  confirmBracket, endFirstHalf, endSecondHalf, finishShootout, recordToss, setBreak, setDelay, setHalfLength, setLineup,
-  setStoppage, setWalkover, startMatch, startSecondHalf, undoMatch,
+  confirmBracket, endFirstHalf, endGolden, endSecondHalf, finishShootout, recordToss, setBreak, setDelay, setHalfLength, setLineup,
+  setStoppage, setWalkover, startGolden, startMatch, startSecondHalf, undoMatch,
 } from "@/lib/server/matches";
 import type { AppUser } from "@/lib/server/roles";
 import type { EventType } from "@/lib/types";
@@ -31,8 +31,8 @@ describe("seed data", () => {
     expect(matches.map((m) => `${time(m.plannedAt)} ${name(m.homeTeamId)}-${name(m.awayTeamId)} ${m.stage} ${m.breakBeforeMin}`)).toEqual([
       "09:30 INT-GOO group 0", "10:05 KHS-REV group 0", "10:40 INT-CB11 group 0", "11:15 NPO-REV group 0", "11:50 CB11-GOO group 0",
       "12:25 NPO-INT group 0", "13:00 KHS-GOO group 0", "14:20 REV-CB11 group 45", "14:55 NPO-KHS group 0",
-      "15:50 ?-? q1 20", "16:39 ?-? eliminator 0", "17:38 ?-? q2 10", "18:37 ?-? final 10"]);
-    expect(matches.every((m) => m.plannedAt.startsWith("2027-01-01") && m.halfLengthS === (m.id >= 10 ? 1200 : 780))).toBe(true);
+      "15:50 ?-? q1 20", "16:29 ?-? eliminator 0", "17:18 ?-? q2 10", "18:07 ?-? final 10"]);
+    expect(matches.every((m) => m.plannedAt.startsWith("2027-01-01") && m.halfLengthS === (m.id === 13 ? 1020 : m.id >= 10 ? 900 : 780))).toBe(true);
   });
 });
 
@@ -114,7 +114,8 @@ describe("playing a match", () => {
     await playMatch(10, "first_half", admin);
     let version = (await getMatch(10)).version;
     const steps = [
-      [endFirstHalf, "half_time"], [startSecondHalf, "second_half"], [endSecondHalf, "penalties"], [finishShootout, "finished"]] as const;
+      [endFirstHalf, "half_time"], [startSecondHalf, "second_half"], [endSecondHalf, "second_half"], [startGolden, "second_half"],
+      [endGolden, "penalties"], [finishShootout, "finished"]] as const;
     const first = { matchId: 10, expectedVersion: version, requestId: randomUUID() };
     for (const [step, status] of steps) {
       if (status === "finished") await addEvents(10, 1, "shootout_scored", 1, admin, 2);
@@ -128,7 +129,7 @@ describe("playing a match", () => {
     }
     expect(await endFirstHalf(second, first)).toMatchObject({ ok: true, data: { status: "finished", version } }); // much later
     expect(await startSecondHalf(admin, first)).toMatchObject({ code: "request_id_conflict" });
-    expect(await sql("select 1 from public.audit_log where target = 'match:10' and action <> 'set_lineup'")).toHaveLength(5);
+    expect(await sql("select 1 from public.audit_log where target = 'match:10' and action <> 'set_lineup'")).toHaveLength(7);
   });
 
   it("repeats stoppage harmlessly, and lets a refused request be tried again", async () => {
@@ -304,10 +305,65 @@ describe("knockouts", () => {
     await confirmBracket(admin, { order: [1, 2, 3, 4] });
     await playMatch(10, "penalties", admin);
     await addEvents(10, 1, "shootout_scored", 2, admin, 2);
-    expect(await undoMatch(admin, await at(10))).toMatchObject({ ok: true, data: { status: "second_half", h2EndedAt: null } });
-    await endSecondHalf(admin, await at(10));
+    expect(await undoMatch(admin, await at(10))).toMatchObject({ ok: true, data: { status: "second_half", goldenEndedAt: null } });
+    await endGolden(admin, await at(10));
     expect(await finishShootout(admin, await at(10))).toMatchObject({ code: "no_winner" });
   });
+});
+
+describe("the Golden Period", () => {
+  beforeEach(async () => {
+    await playGroupStage(admin);
+    await confirmBracket(admin, { order: [1, 2, 3, 4] });
+    await playMatch(10, "second_half", admin, { home: 1, away: 1 });
+  });
+  const now = async () => (await loadTournament()).matches.find((m) => m.id === 10)!;
+
+  it("follows a level knockout, and a goal in it wins", async () => {
+    expect(await startGolden(admin, await at(10))).toMatchObject({ code: "match_not_golden" });
+    expect(await endSecondHalf(admin, await at(10))).toMatchObject({ ok: true, data: { status: "second_half", finishedAt: null } });
+    expect(await endSecondHalf(admin, await at(10))).toMatchObject({ code: "match_not_golden" });
+    expect(await endGolden(admin, await at(10))).toMatchObject({ code: "match_not_golden" }); // it has to be played
+    expect(await startGolden(admin, await at(10))).toMatchObject({ ok: true });
+    await addEvents(10, 2, "goal", 1, admin, 2);
+    expect(await endGolden(admin, await at(10))).toMatchObject({ ok: true, data: { status: "finished" } });
+    const m = await now();
+    expect(m.finishedAt).toBe(m.goldenEndedAt);
+    expect(await sql("select home_team_id from public.matches where id = 13")).toEqual([{ home_team_id: 2 }]);
+    // Won in the period, so undo goes back into it and never to penalties.
+    expect(await undoMatch(admin, await at(10))).toMatchObject({ ok: true, data: { status: "second_half", goldenEndedAt: null } });
+  });
+
+  it("is not needed when a correction breaks the tie", async () => {
+    await endSecondHalf(admin, await at(10));
+    await addEvents(10, 1, "goal", 1, admin);
+    expect(await startGolden(admin, await at(10))).toMatchObject({ code: "match_not_golden" });
+    expect(await endGolden(admin, await at(10))).toMatchObject({ ok: true, data: { status: "finished", goldenStartedAt: null } });
+  });
+
+  it("goes with what was recorded in it when its start is undone", async () => {
+    await endSecondHalf(admin, await at(10));
+    await startGolden(admin, await at(10));
+    const m = await now();
+    const clockMs = Date.parse(m.goldenStartedAt!) - Date.parse(m.h2StartedAt!) + 1000;
+    expect(await recordEvent(admin, { id: randomUUID(), matchId: 10, teamId: 1, type: "goal", half: 2, clockMs, occurredAt: new Date().toISOString() })).toMatchObject({ ok: true });
+    expect(await undoMatch(admin, await at(10))).toMatchObject({ ok: true, data: { goldenStartedAt: null, h2EndedAt: m.h2EndedAt } });
+    expect((await loadTournament()).events.filter((e) => e.matchId === 10 && !e.voided)).toHaveLength(2);
+    expect(await undoMatch(admin, await at(10))).toMatchObject({ ok: true, data: { status: "second_half", h2EndedAt: null } });
+  });
+
+  it("is only for knockouts", async () => {
+    await undoMatch(admin, await at(9));
+    expect(await endGolden(admin, await at(9))).toMatchObject({ ok: false });
+  });
+});
+
+it("lets a sent-off player come back with a sub of themselves", async () => {
+  await playMatch(1, "first_half", admin);
+  const player = squads[4].playerIds[1];
+  expect(await recordEvent(admin, event(4, "red", { playerId: player }))).toMatchObject({ ok: true });
+  expect(await recordEvent(admin, event(4, "sub", { playerId: player, relatedPlayerId: player }))).toMatchObject({ ok: true });
+  expect(await recordEvent(admin, event(4, "goal", { playerId: player, relatedPlayerId: player }))).toMatchObject({ code: "invalid_event" });
 });
 
 it("records a coin toss", async () => {

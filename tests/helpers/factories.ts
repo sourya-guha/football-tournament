@@ -74,7 +74,7 @@ export async function createLineups(matchId: number) {
 export interface MatchRow {
   id: number; status: MatchStatus; version: number; home_team_id: number | null; away_team_id: number | null;
   h1_started_at: Date | null; h1_ended_at: Date | null; h2_started_at: Date | null; h2_ended_at: Date | null;
-  finished_at: Date | null; walkover_winner_id: number | null;
+  golden_started_at: Date | null; golden_ended_at: Date | null; finished_at: Date | null; walkover_winner_id: number | null;
 }
 export async function getMatch(matchId: number): Promise<MatchRow> {
   const [row] = await sql<MatchRow>("select * from public.matches where id = $1", [matchId]);
@@ -93,7 +93,8 @@ export interface PlayOptions { home?: number; away?: number; shootoutHome?: numb
 
 /**
  * Takes a scheduled match forward to `to`, scoring the goals in the first half. Needs squads; makes the
- * line-ups. A level knockout played to `finished` needs shootout scores that differ.
+ * line-ups. A level knockout played to `finished` needs shootout scores that differ. A level knockout goes through its
+ * Golden Period without a goal.
  */
 export async function playMatch(matchId: number, to: Exclude<MatchStatus, "scheduled">, admin: AppUser, score: PlayOptions = {}): Promise<MatchRow> {
   await createLineups(matchId);
@@ -110,6 +111,11 @@ export async function playMatch(matchId: number, to: Exclude<MatchStatus, "sched
   if (to === "second_half") return getMatch(matchId);
   await step("end_second_half");
   m = await getMatch(matchId);
+  if (m.status === "second_half") {
+    await step("start_golden");
+    await step("end_golden");
+    m = await getMatch(matchId);
+  }
   if (m.status === "penalties" && to === "finished") {
     await addEvents(matchId, m.home_team_id!, "shootout_scored", score.shootoutHome ?? 0, admin, 2);
     await addEvents(matchId, m.away_team_id!, "shootout_scored", score.shootoutAway ?? 0, admin, 2);

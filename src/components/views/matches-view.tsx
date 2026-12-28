@@ -32,7 +32,7 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
   const upcoming = matches.find((m) => m.status === "scheduled");
   // Worth a jump link only once the day has moved past the top of the list.
   const jump = [live ?? upcoming].find((m) => m && m.id > 2);
-  const knockout = matches.find((m) => m.stage !== "group");
+
   const jumpLink = "inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4";
   return (
     <>
@@ -64,7 +64,7 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
         <h2 id="knockouts-title" className="headline text-section">Road to the Final</h2>
         <p className="mt-2 max-w-prose text-muted">
           The top 4 play on, and first and second get two chances to reach the Final.
-          {knockout && ` Knockouts are ${Math.round(knockout.halfLengthS / 60)} minutes a half.`} Level at full time means penalties.
+          {" "}Level at full time means a 2-minute Golden Period, and then penalties.
         </p>
         <BracketView {...snapshot} epoch={epoch} />
       </section>

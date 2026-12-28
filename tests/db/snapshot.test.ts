@@ -36,17 +36,27 @@ describe("public snapshot", () => {
     expect(text).not.toMatch(/created_?by|locked|voidedAt|ciphertext/i);
   });
 
-  it("shows the gamble once opened, resolves names and leaves out undone events", async () => {
+  it("says an opened gamble is open, shows it only at full time, resolves names and leaves out undone events", async () => {
     const version = (await loadTournament()).matches[0]!.version;
     expect((await endFirstHalf(admin, { matchId: 1, expectedVersion: version })).ok).toBe(true);
     expect((await openGambles(admin, { matchId: 1 })).ok).toBe(true);
     let s = await take();
-    expect(s.openedGambles).toMatchObject([{ matchId: 1, teamId: 4, pick: "win" }]);
+    expect(s.openedGambles).toEqual([]);
+    expect(s.gambles.find((g) => g.teamId === 4)).toEqual({ teamId: 4, status: "opened", pick: null, result: null });
+    expect(JSON.stringify(s)).not.toContain('"win"');
     const goal = s.current!.events.find((e) => e.type === "goal")!;
     expect(s.scores[1]).toMatchObject({ home: 1, away: 0 });
     expect((await voidEvent(admin, { id: goal.id })).ok).toBe(true);
     s = await take();
     expect(s.scores[1]).toMatchObject({ home: 0, away: 0 });
     expect(s.current!.events.some((e) => e.id === goal.id)).toBe(false);
+
+    for (const fn of ["start_second_half", "end_second_half"]) {
+      expect(s.openedGambles).toEqual([]);
+      await sql(`select public.${fn}(1::smallint, (select version from public.matches where id = 1), $1)`, [admin.id]);
+      s = await take();
+    }
+    expect(s.openedGambles).toMatchObject([{ matchId: 1, teamId: 4, pick: "win" }]);
+    expect(s.gambles.find((g) => g.teamId === 4)).toMatchObject({ pick: "win", result: "drawn" });
   });
 });

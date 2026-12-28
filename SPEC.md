@@ -8,9 +8,10 @@
 
 - 6 teams, 2 groups of 3, 9 group-stage matches in the fixed order below, one at a time. One combined table.
 - Win 4, draw 2, loss 0, plus gamble points. Totals may go negative.
-- Group match: 13 + 2 break + 13 minutes. Qualifier 1, Eliminator, Qualifier 2 and Final: **20 + 2 + 20 minutes**. Both have referee stoppage in each half.
-- Exactly 6 on the pitch at kickoff, unlimited rolling subs, no squad size limit. A red card reduces the allowed number on the pitch.
-- Knockouts: Q1 (1st v 2nd), Eliminator (3rd v 4th), Q2 (Q1 loser v Eliminator winner), Final (Q1 winner v Q2 winner). Level at full time: straight to penalties.
+- Group match: 13 + 2 break + 13 minutes. Qualifier 1, Eliminator and Qualifier 2: **15 to 17 minutes a half**. Final: **17 to 20**. An admin sets the length before kickoff, by the time left; it starts at the shortest. All have a 2-minute break and referee stoppage in each half.
+- Exactly 6 on the pitch at kickoff, unlimited rolling subs, no squad size limit. A red card is **10 minutes of playing time off**, with the team a player short. Then that player or another may come on.
+- Knockouts: Q1 (1st v 2nd), Eliminator (3rd v 4th), Q2 (Q1 loser v Eliminator winner), Final (Q1 winner v Q2 winner). Level at full time: a 2-minute **Golden Period**. Still level: 3 penalties each, then one each until a team misses.
+- These follow the organizers' official playing rules, which the Teams page shows in full above the rules of the cup.
 - Walkover: 3-0. Gambles on a walkover are void (0), and the captain may gamble again, once, if they have a match left.
 
 **Tie-breaks on equal points**
@@ -37,11 +38,11 @@ With three or more tied, skip step 1 for the whole group of tied teams.
 | 2:55 | 9. NP Oh Yeah FC v Khela Hobe Syndicate |
 | 3:30 | Break |
 | 3:50 | Qualifier 1 |
-| 4:39 | Eliminator |
-| 5:38 | Qualifier 2 |
-| 6:37 | Final (ends about 7:21, plus any penalties) |
+| 4:29 | Eliminator |
+| 5:18 | Qualifier 2 |
+| 6:07 | Final (ends about 6:45, plus a Golden Period and penalties) |
 
-Order is fixed; times are estimates. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 49 (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
+Order is fixed; times are estimates. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 39, or 43 for the Final (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
 
 ## 3. Gamble
 
@@ -52,12 +53,12 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 | Place | The captain chooses a match and win or loss. The server encrypts the pick before saving it. There is no code to keep. |
 | Change | Allowed until the tournament's first match kicks off, by replacing the sealed gamble. |
 | Lock | All six at once, when the server records Start Match for the tournament's first match. Never at a clock time. After that nobody can place or change one, even for a later match. The only exception is a gamble cancelled by a walkover: that captain may place a new one, once. |
-| Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. |
+| Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. **Only admins see the pick then, and announce it on the ground.** Everyone else sees "Opened" until full time, when the site shows the pick and the result. |
 | Never placed | -1, after the team's third match. The console names every captain without a gamble before the first kickoff. |
 
 **Crypto:** AES-256-GCM with a random salt and IV; the key comes from `GAMBLE_KEY` by HKDF-SHA-256, bound to the match and team. `GAMBLE_KEY` is only in the hosting settings, never in the database.
 
-**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable warning before the last match of a team whose gamble a walkover cancelled. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
+**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened. The pick and the result follow at full time. Nobody sees which match it is on or the pick, except through the unavoidable warning before the last match of a team whose gamble a walkover cancelled. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
 **Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). Admins should therefore not be captains. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
 
@@ -71,7 +72,7 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 
 There is no organizer role. **Everyone who runs a match gets an Admin account**, so two laptops can still record the same match. Every admin can also change roles, so choose them carefully. One account has one role: a captain who also runs matches needs a second account. The last admin cannot be removed.
 
-Login: Google, or email and password. New accounts are viewers until an admin assigns a role.
+Login: Google, or email and password. Anyone can make an account with an email and a password. No email is sent, and it works at once. New accounts are viewers until an admin assigns a role. Admins see which emails nobody has checked, and must ask the person before giving a role. A forgotten password is replaced by an admin.
 
 ## 5. Match console (admin laptop)
 
@@ -111,7 +112,7 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 
 **Every award opens in 3D on its own page**, where dragging turns the trophy any way. The Awards page itself shows only pictures, so it stays quick.
 
-An admin picks every winner by hand. Goals, assists, saves and goals let in are shown beside the choice as a help; the site never fills in a winner itself. Until announced, an award shows its trophy and "To be announced". An announcement can be corrected or withdrawn, and is logged.
+An admin picks every winner by hand. The list is ranked by the usual standard for each award (see `src/lib/tournament/award-ranking.ts`), with the figures beside each player, as a help; the site never fills in a winner itself. Until announced, an award shows its trophy and "To be announced". An announcement can be corrected or withdrawn, and is logged.
 
 **Gallery** (everyone can see it): admins add, caption and delete pictures. It starts with the posters, trophies and medals.
 
@@ -131,7 +132,7 @@ An admin picks every winner by hand. Goals, assists, saves and goals let in are 
 | Validation and offline queue | Zod, idb |
 | Tests | Vitest, Playwright |
 | Errors | Sentry |
-| Password and confirmation emails | Custom SMTP (such as Resend) on the user's domain |
+| Password and confirmation emails (not used at present) | Custom SMTP (such as Resend) on the user's domain |
 
 **Instant scores use server-sent events, with cached polling behind them.**
 - `GET /api/live/stream` stays open and says only "something changed". The phone then fetches the cached `GET /api/live`. A goal should show in about 1 to 2 seconds, instead of 5 to 7.

@@ -1,3 +1,4 @@
+import type { AwardFigures } from "@/lib/tournament";
 import type { AwardKind } from "@/lib/types";
 
 /** An announced award, with names already resolved. Public. */
@@ -36,8 +37,10 @@ export interface Candidate {
   name: string;
   /** The player's number and team, or the team's captain. */
   detail: string;
-  /** Null for teams. For Man of the Match, from that match only. */
-  stats: { goals: number; assists: number; saves: number; /** Null if the player never kept goal. */ letIn: number | null } | null;
+  /** Null for teams, and for a player who took no part. For Man of the Match, from that match only. */
+  stats: AwardFigures | null;
+  /** The place by the award's usual standard, or null for whoever isn't in the running. */
+  rank: number | null;
 }
 
 export interface AwardChoice {

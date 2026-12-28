@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Button, cx, Icon, teamPaint, TeamShirt } from "@/components/ui";
+import { stageOf } from "@/lib/tournament";
 import type { EventType, Player, Team } from "@/lib/types";
 import { AddPlayer } from "./add-player";
 import { eventClock } from "./merge";
@@ -17,7 +18,9 @@ type Mode =
   /** The event was tapped first; its time is already fixed. */
   | { kind: "event"; type: EventType; at: Stamp }
   | { kind: "assist"; eventId: string; teamId: number; scorerId: string; at: Stamp }
-  | { kind: "sub"; teamId: number; offId: string | null; onId: string | null; at: Stamp };
+  | { kind: "sub"; teamId: number; offId: string | null; onId: string | null; at: Stamp }
+  /** Filling the place of someone sent off, once their 10 minutes are over. */
+  | { kind: "return"; teamId: number; offId: string; at: Stamp };
 
 const IDLE: Mode = { kind: "idle" };
 
@@ -50,6 +53,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
   /** Who a prompt is asking about, or null outside a prompt. */
   const choices: Player[] | null =
     mode.kind === "assist" ? view.pitch(mode.teamId).filter((p) => p.id !== mode.scorerId)
+    : mode.kind === "return" ? [...view.suspended(mode.teamId).filter((s) => s.player.id === mode.offId).map((s) => s.player), ...view.bench(mode.teamId)]
     : mode.kind === "sub" ? (mode.offId ? view.bench(mode.teamId) : view.pitch(mode.teamId))
     : null;
 
@@ -64,7 +68,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
     const id = recorder.record({ type, teamId, playerId: who, relatedPlayerId }, at);
     const team = teamId === home.id ? home : away;
     const secondYellow = type === "yellow" && events.some((e) => !e.voided && e.type === "yellow" && e.playerId === playerId);
-    setLast(`${eventClock(at, match.halfLengthS)} ${eventText({ type, playerId: who, relatedPlayerId }, player)}${who ? "" : `, ${team.name}`}.${
+    setLast(`${eventClock(at, match)} ${eventText({ type, playerId: who, relatedPlayerId }, player)}${who ? "" : `, ${team.name}`}.${
       secondYellow ? " That is a second yellow: record the red card too if the referee shows it." : ""}`);
     setMode(type === "goal" && who ? { kind: "assist", eventId: id, teamId, scorerId: who, at } : IDLE);
   }
@@ -89,9 +93,10 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
         void recorder.edit(mode.eventId, {
           type: "goal", teamId: mode.teamId, playerId: mode.scorerId, relatedPlayerId: p.id, half: mode.at.half, clockMs: mode.at.clockMs,
         });
-        setLast(`${eventClock(mode.at, match.halfLengthS)} ${eventText({ type: "goal", playerId: mode.scorerId, relatedPlayerId: p.id }, player)}.`);
+        setLast(`${eventClock(mode.at, match)} ${eventText({ type: "goal", playerId: mode.scorerId, relatedPlayerId: p.id }, player)}.`);
         return setMode(IDLE);
       }
+      if (mode.kind === "return") return save("sub", mode.teamId, mode.offId, mode.at, p.id);
       if (mode.kind === "sub") return save("sub", mode.teamId, mode.offId ?? p.id, mode.at, mode.offId ? p.id : mode.onId);
     }
     if (mode.kind === "event") return mode.type === "sub" ? substitute(p.teamId, p, mode.at) : save(mode.type, p.teamId, p.id, mode.at);
@@ -109,7 +114,8 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
   const setPossession = (teamId: number) => {
     if (teamId !== holder) recorder.record({ type: "possession", teamId, playerId: null, relatedPlayerId: null }, recorder.stamp());
   };
-  const playing = match.status === "first_half" || match.status === "second_half";
+  const stage = stageOf(match);
+  const playing = stage === "first_half" || stage === "second_half" || stage === "golden";
 
   useShortcuts((s) => {
     if (s.kind === "cancel") {
@@ -142,6 +148,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
         return { text: mode.type === "sub" ? "Substitution: who goes off?" : needsPlayer(mode.type) ? `${label}: who?` : `${label}: which player or team?`, cancel: "Cancel" };
       }
       case "assist": return { text: `Goal saved. Who assisted ${playerText(player(mode.scorerId))}?`, cancel: "No assist" };
+      case "return": return { text: `Who comes on? ${playerText(player(mode.offId))} may return too.`, cancel: "Cancel" };
       case "sub": return {
         text: mode.offId ? `Who comes on for ${playerText(player(mode.offId))}?` : `Who goes off for ${playerText(player(mode.onId))}?`,
         cancel: "Cancel",
@@ -161,6 +168,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
       keyOf={keyOf}
       onTeam={() => pressTeam(team.id)}
       onPlayer={pressPlayer}
+      onReturn={(offId) => { if (centre) onNeedPad?.(); setMode({ kind: "return", teamId: team.id, offId, at: recorder.stamp() }); }}
     />
   );
 
@@ -229,7 +237,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
 
 const halfOf = (status: string) => (status === "first_half" || status === "half_time" ? 1 : 2);
 
-function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyOf, onTeam, onPlayer }: {
+function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyOf, onTeam, onPlayer, onReturn }: {
   view: MatchView;
   team: Team;
   teamKey: string;
@@ -239,10 +247,13 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
   keyOf: (p: Player) => string | undefined;
   onTeam: () => void;
   onPlayer: (p: Player) => void;
+  onReturn: (offId: string) => void;
 }) {
   const pitch = view.pitch(team.id);
   const bench = view.bench(team.id);
-  const sentOff = view.sentOff(team.id);
+  const suspended = view.suspended(team.id);
+  /** Asked who fills the place, the player who was sent off is an answer too. */
+  const returning = suspended.filter((s) => choices?.some((c) => c.id === s.player.id));
   const booked = new Set(view.events.filter((e) => !e.voided && e.type === "yellow").map((e) => e.playerId));
 
   const tile = (p: Player) => {
@@ -295,14 +306,19 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
         <AddPlayer matchId={view.match.id} team={team} />
       </div>
       <div role="group" aria-label={`${team.name} bench`} className="grid min-h-0 auto-rows-max grid-cols-2 gap-2 overflow-y-auto">
+        {returning.map((s) => tile(s.player))}
         {bench.map(tile)}
         {bench.length === 0 && <p className="col-span-2 text-muted">Nobody on the bench.</p>}
       </div>
-      {sentOff.length > 0 && (
-        <p className="flex shrink-0 items-center gap-2 text-sm text-muted">
-          <Icon name="red" size={18} /> Sent off: {sentOff.map(playerText).join(", ")}
-        </p>
-      )}
+      {suspended.map(({ player: p, leftMs }) => (
+        <div key={p.id} data-testid="suspended" className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <Icon name="red" size={18} />
+          <span className="min-w-0 flex-1">{playerText(p)}</span>
+          {leftMs > 0
+            ? <span className="font-semibold">Off for <span className="figures text-lg">{Math.floor(Math.ceil(leftMs / 1000) / 60)}:{String(Math.ceil(leftMs / 1000) % 60).padStart(2, "0")}</span></span>
+            : <Button size="console" className="w-full" onClick={() => onReturn(p.id)}>10 minutes over: bring a player on</Button>}
+        </div>
+      ))}
     </section>
   );
 }

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { alreadyDone, applyQueue, eventClock, shootout, undoTarget, type Merged } from "@/components/console/merge";
 import type { PayloadByKind, QueueItem, QueueKind } from "@/lib/offline/queue";
-import { matchScore } from "@/lib/tournament";
+import { matchScore, stageOf } from "@/lib/tournament";
 import type { EventType, Match, MatchEvent } from "@/lib/types";
 
 const T0 = Date.parse("2027-01-01T04:00:00Z");
 const iso = (minutes: number) => new Date(T0 + minutes * 60_000).toISOString();
 const match = (over: Partial<Match> = {}): Match => ({
   id: 1, stage: "group", homeTeamId: 4, awayTeamId: 5, status: "first_half", plannedAt: iso(0), delayMin: 0, breakBeforeMin: 0,
-  breakLabel: null, halfLengthS: 780, h1StartedAt: iso(0), h1EndedAt: null, h2StartedAt: null, h2EndedAt: null, finishedAt: null,
+  breakLabel: null, halfLengthS: 780, h1StartedAt: iso(0), h1EndedAt: null, h2StartedAt: null, h2EndedAt: null, goldenStartedAt: null, goldenEndedAt: null, finishedAt: null,
   h1StoppageS: 0, h2StoppageS: 0, walkoverWinnerId: null, version: 1, ...over,
 });
 const event = (id: string, type: EventType, over: Partial<MatchEvent> = {}): MatchEvent => ({
@@ -58,11 +58,23 @@ describe("applyQueue", () => {
     expect(m).toMatchObject({ status: "finished", version: 4, h1StoppageS: 120, h1EndedAt: iso(14), h2StartedAt: iso(16), h2EndedAt: iso(30), finishedAt: iso(30) });
   });
 
-  it("sends a level knockout to penalties", () => {
+  it("gives a level knockout a Golden Period, and then penalties", () => {
     const knockout = match({ stage: "q1", status: "second_half", h2StartedAt: iso(16), version: 3 });
     const end = item("end_second_half", { expectedVersion: 3, occurredAt: iso(30) });
-    expect(applyQueue({ match: knockout, events: [] }, [end]).match).toMatchObject({ status: "penalties", finishedAt: null });
+    expect(applyQueue({ match: knockout, events: [] }, [end]).match).toMatchObject({ status: "second_half", h2EndedAt: iso(30), finishedAt: null });
     expect(applyQueue({ match: knockout, events: [event("a", "goal")] }, [end]).match.status).toBe("finished");
+    const start = item("start_golden", { expectedVersion: 4, occurredAt: iso(32) });
+    const stop = item("end_golden", { expectedVersion: 5, occurredAt: iso(34) });
+    const golden = (events: MatchEvent[], ...items: QueueItem[]) => applyQueue({ match: knockout, events }, items).match;
+    expect(golden([], start)).toBe(knockout); // not before full time
+    expect(golden([], end, stop).status).toBe("second_half"); // still level, so the period has to be played
+    expect(stageOf(golden([], end, start))).toBe("golden");
+    expect(golden([], end, start, stop)).toMatchObject({ status: "penalties", goldenEndedAt: iso(34), finishedAt: null, version: 6 });
+    const goal = record("late", "goal", { half: 2, clockMs: 17 * 60_000 });
+    expect(golden([], end, start, goal, stop)).toMatchObject({ status: "finished", finishedAt: iso(34) });
+    // A goal added after full time settles it without the period.
+    const settled = golden([], end, goal, { ...stop, payload: { expectedVersion: 4, occurredAt: iso(33) } } as QueueItem);
+    expect(settled).toMatchObject({ status: "finished", finishedAt: iso(30), goldenStartedAt: null });
   });
 
   it("does not apply a clock change the server would refuse, unless the admin retried it", () => {
@@ -92,14 +104,23 @@ it("names the state undo returns to", () => {
   const done = match({ status: "finished", h1EndedAt: iso(13), h2StartedAt: iso(15), h2EndedAt: iso(28), finishedAt: iso(28) });
   expect(undoTarget(done)).toBe("second_half");
   expect(undoTarget({ ...done, finishedAt: iso(33) })).toBe("penalties");
+  const level = { ...done, stage: "q1", status: "second_half", finishedAt: null } as const;
+  expect(undoTarget(level)).toBe("second_half");
+  expect(undoTarget({ ...level, goldenStartedAt: iso(30) })).toBe("golden_wait");
+  const after = { ...level, goldenStartedAt: iso(30), goldenEndedAt: iso(32) };
+  expect(undoTarget({ ...after, status: "penalties" })).toBe("golden");
+  expect(undoTarget({ ...after, status: "finished", finishedAt: iso(32) })).toBe("golden");
+  expect(undoTarget({ ...after, status: "finished", finishedAt: iso(36) })).toBe("penalties");
   expect(undoTarget(match({ status: "finished", walkoverWinnerId: 4, h1StartedAt: null, finishedAt: iso(1) }))).toBe("scheduled");
 });
 
 it("shows event times like the clock", () => {
-  expect(eventClock({ half: 1, clockMs: 552_900 }, 780)).toBe("09:12");
-  expect(eventClock({ half: 1, clockMs: 820_000 }, 780)).toBe("13:00 +0:40");
-  expect(eventClock({ half: 2, clockMs: 60_000 }, 780)).toBe("14:00");
-  expect(eventClock({ half: 2, clockMs: 864_000 }, 780)).toBe("26:00 +1:24");
+  expect(eventClock({ half: 1, clockMs: 552_900 }, match())).toBe("09:12");
+  expect(eventClock({ half: 1, clockMs: 820_000 }, match())).toBe("13:00 +0:40");
+  expect(eventClock({ half: 2, clockMs: 60_000 }, match())).toBe("14:00");
+  expect(eventClock({ half: 2, clockMs: 864_000 }, match())).toBe("26:00 +1:24");
+  const golden = match({ h2StartedAt: iso(16), goldenStartedAt: iso(32) });
+  expect(eventClock({ half: 2, clockMs: 16 * 60_000 + 45_000 }, golden)).toBe("Golden 0:45");
 });
 
 describe("shootout", () => {
@@ -114,10 +135,10 @@ describe("shootout", () => {
     expect(run("Ha")).toMatchObject({ leader: 4, decided: false, homeScore: 1, awayScore: 0 });
   });
   it("is decided when nobody can catch up", () => {
-    expect(run("HaHaHa")).toMatchObject({ leader: 4, decided: true });
-    expect(run("HaHaH").decided).toBe(false);
-    expect(run("HAHAHAHAHA")).toMatchObject({ leader: null, decided: false });
-    expect(run("HAHAHAHAHAH")).toMatchObject({ leader: 4, decided: false, next: 5 });
-    expect(run("HAHAHAHAHAHa")).toMatchObject({ leader: 4, decided: true });
+    expect(run("HaHa")).toMatchObject({ leader: 4, decided: true });
+    expect(run("HaH").decided).toBe(false);
+    expect(run("HAHAHA")).toMatchObject({ leader: null, decided: false });
+    expect(run("HAHAHAH")).toMatchObject({ leader: 4, decided: false, next: 5 });
+    expect(run("HAHAHAHa")).toMatchObject({ leader: 4, decided: true });
   });
 });

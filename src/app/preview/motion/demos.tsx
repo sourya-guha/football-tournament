@@ -7,6 +7,8 @@ import { Button, ScoreDigits, StandingsTable, TeamName } from "@/components/ui";
 import type { StandingRow } from "@/lib/types";
 import { event, standings, teams } from "../sample";
 
+const TIMES = { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null };
+
 const [, khela, , inter, gooners, comeback] = teams;
 
 const goals = {
@@ -109,7 +111,7 @@ export function MotionDemos() {
       </Demo>
       <Demo id="goal" title="Goal" buttons={{ goal: "Goal", penalty: "Penalty", own: "Own goal" }}>
         {(choice) => (
-          <GoalMoment goal={toGoal(goals[choice as keyof typeof goals], inter, gooners, 780)} className="mb-20 flex justify-center">
+          <GoalMoment goal={toGoal(goals[choice as keyof typeof goals], inter, gooners, TIMES)} className="mb-20 flex justify-center">
             <ScoreDigits size="hero" home={2} away={choice === "goal" ? 1 : 10} homeName={inter.name} awayName={gooners.name} />
           </GoalMoment>
         )}

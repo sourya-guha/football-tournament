@@ -4,6 +4,7 @@ import { GoalMoment, type Goal } from "../motion";
 import type { RailEvent } from "../rail/layout";
 import { cx } from "../ui/cx";
 import { Icon } from "../ui/icons";
+import { stageOf, type MatchStage } from "@/lib/tournament/clock";
 import { eventMinute, formatKickoff, matchLabel } from "../ui/labels";
 import { LiveBadge } from "../ui/live-badge";
 import { teamPaint } from "../ui/team-colours";
@@ -13,11 +14,13 @@ import styles from "./scoreboard.module.css";
 import { MatchClockText } from "./time";
 import type { ServerTime } from "./use-server-now";
 
-export const PHASES: Record<Match["status"], string> = {
+export const PHASES: Record<MatchStage, string> = {
   scheduled: "Not started",
   first_half: "First half",
   half_time: "Half time",
   second_half: "Second half",
+  golden_wait: "Golden Period next",
+  golden: "Golden Period",
   penalties: "Penalties",
   finished: "Full time",
 };
@@ -78,7 +81,7 @@ export function Scoreboard({
   return (
     <div data-scoreboard={match.id} className="mx-auto w-full max-w-[62.5rem]">
       <div className="flex min-h-8 flex-wrap items-center justify-center gap-x-2.5 font-bold">
-        {live && <LiveBadge phase={PHASES[match.status]} />}
+        {live && <LiveBadge phase={PHASES[stageOf(match)]} />}
         {live && <MatchClockText match={match} time={time} />}
         <span className={live ? "max-md:sr-only" : ""}>
           {matchLabel(match)}
@@ -149,7 +152,7 @@ export function Scorers({ match, home, away, events, className }: Sides & { matc
       if (!own && e.type !== "goal" && e.type !== "penalty_goal") continue;
       if (e.teamId !== (own ? other?.id : side?.id)) continue;
       const name = e.playerName ?? (own ? "Own goal" : "Goal");
-      const minute = eventMinute(e, match.halfLengthS) + (own && e.playerName ? " own goal" : e.type === "penalty_goal" ? " pen" : "");
+      const minute = eventMinute(e, match) + (own && e.playerName ? " own goal" : e.type === "penalty_goal" ? " pen" : "");
       const key = e.playerId ?? name;
       const line = byPlayer.get(key) ?? { name, id: e.playerName ? e.playerId : null, minutes: [] };
       byPlayer.set(key, { ...line, minutes: [...line.minutes, minute] });

@@ -3,7 +3,7 @@ import { loadTournament } from "@/lib/server/data";
 import { undoMatch } from "@/lib/server/matches";
 import { removePlayer, removePlayerPhoto, savePlayer, uploadPlayerPhoto } from "@/lib/server/players";
 import type { AppUser } from "@/lib/server/roles";
-import { resetDb, sql } from "../helpers/db";
+import { resetDb, sql, fileUrl } from "../helpers/db";
 import { createLineups, createSquads, createUser, getMatch, playMatch, type Squads } from "../helpers/factories";
 
 let admin: AppUser, captain: AppUser, squads: Squads;
@@ -61,7 +61,7 @@ it("stores real images only, under a random name, and replaces the old file", as
   const first = await upload([PNG], "text/html");
   if (!first.ok) throw new Error(first.error);
   expect(first.data.photoUrl).toMatch(/\/photos\/4\/[0-9a-f-]{36}\.png$/);
-  const response = await fetch(first.data.photoUrl!);
+  const response = await fetch(fileUrl(first.data.photoUrl!));
   expect([response.status, response.headers.get("content-type")]).toEqual([200, "image/png"]);
 
   const next = await upload([PNG]);

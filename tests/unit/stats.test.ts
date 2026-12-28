@@ -80,10 +80,13 @@ describe("playerStats", () => {
     expect(player(events, "4-7")).toMatchObject({ minutesPlayed: 15, appearances: 1 }); // 5-10, then 10 more
     expect(player([sub(1, 5, "4-2", "4-7", { voided: true })], "4-2").minutesPlayed).toBe(27);
   });
-  it("stops at a red card, with no way back", () => {
-    const events = [ev(1, 4, "red", { playerId: "4-2", clockMs: 6 * MIN }), sub(2, 1, "4-3", "4-2")];
-    expect(player(events, "4-2")).toMatchObject({ minutesPlayed: 6, reds: 1 });
-    expect(player(events, "4-3").minutesPlayed).toBe(15);
+  it("stops at a red card, until the player is brought back on", () => {
+    const red = ev(1, 4, "red", { playerId: "4-2", clockMs: 4 * MIN });
+    expect(player([red], "4-2")).toMatchObject({ minutesPlayed: 4, reds: 1 });
+    // The first half has 14 minutes and the second 13: on again from minute 1 of the second.
+    expect(player([red, sub(2, 1, "4-2", "4-2")], "4-2").minutesPlayed).toBe(16);
+    expect(player([red, sub(2, 1, "4-2", "4-7")], "4-7").minutesPlayed).toBe(12);
+    expect(player([red, sub(2, 1, "4-2", "4-7")], "4-2").minutesPlayed).toBe(4);
   });
   it("runs with the clock while live and pauses at half time", () => {
     const live = makeMatch({ status: "first_half", h1StartedAt: at("09:30") });
@@ -113,8 +116,8 @@ describe("leaders", () => {
 
 describe("onPitch", () => {
   it("starts with the six starters a side", () => {
-    const { home, away } = onPitch(match, lineups, []);
-    expect(home).toEqual({ playerIds: ["4-1", "4-2", "4-3", "4-4", "4-5", "4-6"], allowed: 6 });
+    const { home, away } = onPitch(match, lineups, [], 0);
+    expect(home).toEqual({ playerIds: ["4-1", "4-2", "4-3", "4-4", "4-5", "4-6"], suspended: [] });
     expect(away.playerIds).toHaveLength(6);
   });
   it("follows subs in clock order and red cards", () => {
@@ -122,10 +125,28 @@ describe("onPitch", () => {
       sub(2, 1, "4-7", "4-2"), sub(1, 5, "4-2", "4-7"), sub(2, 2, "4-3", "4-8"),
       ev(1, 4, "red", { playerId: "4-1", half: 2, clockMs: 4 * MIN }), ev(1, 5, "red", { playerId: "5-1", voided: true }),
     ];
-    const { home, away } = onPitch(match, lineups, events);
+    const { home, away } = onPitch(match, lineups, events, 0);
     expect([...home.playerIds].sort()).toEqual(["4-2", "4-4", "4-5", "4-6", "4-8"]);
-    expect(home.allowed).toBe(5);
-    expect(away).toMatchObject({ allowed: 6 });
+    expect(home.suspended).toEqual([{ playerId: "4-1", leftMs: 60_000 }]); // 9 of the 10 minutes were left in the match
+    expect(away.suspended).toEqual([]);
     expect(away.playerIds).toHaveLength(6);
+  });
+  it("keeps the place empty for 10 minutes of playing time, not counting half time, until someone fills it", () => {
+    const red = ev(1, 4, "red", { playerId: "4-1", half: 1, clockMs: 8 * MIN });
+    const live = { ...match, status: "second_half" as const, h2EndedAt: null, finishedAt: null };
+    const now = (clock: string, ...more: MatchEvent[]) => onPitch(live, lineups, [red, ...more], ms(clock)).home;
+    const played = Date.parse(live.h1EndedAt!) - Date.parse(live.h1StartedAt!) - 8 * MIN;
+    const back = Date.parse(live.h2StartedAt!) + 10 * MIN - played;
+    const at = (t: number, ...more: MatchEvent[]) => onPitch(live, lineups, [red, ...more], t).home;
+    expect(now("09:47").suspended[0]!.leftMs).toBeGreaterThan(0);
+    expect(at(back - 1000).suspended).toEqual([{ playerId: "4-1", leftMs: 1000 }]);
+    expect(at(back).suspended).toEqual([{ playerId: "4-1", leftMs: 0 }]);
+    const clockMs = back - Date.parse(live.h2StartedAt!);
+    for (const comesOn of ["4-1", "4-7"]) {
+      const side = at(back + 1000, { ...sub(2, 0, "4-1", comesOn), clockMs });
+      expect(side.suspended).toEqual([]);
+      expect(side.playerIds).toContain(comesOn);
+      expect(side.playerIds).toHaveLength(6);
+    }
   });
 });

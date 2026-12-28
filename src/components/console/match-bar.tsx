@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cx, ScoreDigits, TeamName } from "@/components/ui";
-import { matchClock, matchScore } from "@/lib/tournament";
+import { matchClock, matchScore, stageOf } from "@/lib/tournament";
 import type { Match } from "@/lib/types";
 import { useServerNow, type MatchView } from "./provider";
 import { PHASES } from "./words";
@@ -20,13 +20,13 @@ function Clock({ match, serverNow }: { match: Match; serverNow: string }) {
 export function MatchBar({ view, children }: { view: MatchView; children: ReactNode }) {
   const { match, home, away, events, state } = view;
   const score = matchScore(match, events);
-  const announced = match.status === "first_half" ? match.h1StoppageS : match.status === "second_half" ? match.h2StoppageS : 0;
+  const announced = match.status === "first_half" ? match.h1StoppageS : stageOf(match) === "second_half" ? match.h2StoppageS : 0;
   const kicks = match.status === "penalties" || score.shootoutHome + score.shootoutAway > 0;
   return (
     <section aria-label="Match" className="night flex shrink-0 flex-wrap items-start gap-x-6 gap-y-3 px-4 pt-1 pb-1 lg:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <div className="min-w-56">
         <p className="leading-5" data-testid="phase">
-          <span className="font-semibold">{match.walkoverWinnerId !== null ? "Walkover" : PHASES[match.status]}</span>
+          <span className="font-semibold">{match.walkoverWinnerId !== null ? "Walkover" : PHASES[stageOf(match)]}</span>
           {announced > 0 && <span className="text-muted">, {announced / 60} min stoppage announced</span>}
         </p>
         {match.walkoverWinnerId === null && <Clock match={match} serverNow={state.serverNow} />}

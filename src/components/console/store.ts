@@ -1,6 +1,7 @@
 import { createQueue, type NewQueueItem, type OfflineQueue, type QueueItem, type SendResult } from "@/lib/offline/queue";
-import { estimateServerOffset, type ServerTimeSample } from "@/lib/tournament";
+import { estimateServerOffset, stageOf, type MatchStage, type ServerTimeSample } from "@/lib/tournament";
 import type { LineupEntry, Match, MatchEvent, Player } from "@/lib/types";
+import { downloadBackup } from "./backup-download";
 import { alreadyDone, isClockKind } from "./merge";
 import type { ActResult, ConsoleState, ServerResult, SyncResult } from "./types";
 
@@ -21,9 +22,9 @@ const TIMEOUT_MS = 8_000;
 const ACT_TIMEOUT_MS = 15_000;
 const SAMPLES = 15;
 
-const PHASE: Record<Match["status"], string> = {
+const PHASE: Record<MatchStage, string> = {
   scheduled: "back to not started", first_half: "in the first half", half_time: "at half time",
-  second_half: "in the second half", penalties: "on penalties", finished: "finished",
+  second_half: "in the second half", golden_wait: "level at full time", golden: "in the Golden Period", penalties: "on penalties", finished: "finished",
 };
 
 const cacheKey = (matchId: number) => `bbc-console-match-${matchId}`;
@@ -129,7 +130,7 @@ export class ConsoleStore {
     if (before && withoutTime(before) === withoutTime(state)) return;
     const ours = this.acting > 0 || this.queue.getSnapshot().items.some((i) => i.matchId === state.match.id && isClockKind(i.kind));
     if (before && before.match.version !== state.match.version && !ours) {
-      this.notify(`Another laptop changed this match. It is now ${PHASE[state.match.status]}.`);
+      this.notify(`Another laptop changed this match. It is now ${PHASE[stageOf(state.match)]}.`);
     }
     this.put(state);
   }
@@ -159,7 +160,15 @@ export class ConsoleStore {
     if (state) this.put(change(state));
   }
   mergeMatch(match: Match): void {
+    const before = this.snapshot.matches.get(match.id)?.match;
+    if (match.status === "finished" && before?.status !== "finished") void this.keepCopy(match);
     this.patch(match.id, (s) => (match.version < s.match.version ? s : { ...s, match }));
+  }
+  /** This device ended the match, so it gets a copy of everything in its Downloads folder. */
+  private async keepCopy(match: Match): Promise<void> {
+    const done = await downloadBackup(match);
+    if (done === "already") return;
+    this.notify(done ? "Match over. A backup was saved in this device's Downloads folder." : "Match over, but the backup could not be downloaded. Get it from the Knockouts page.");
   }
   private mergeEvent(event: MatchEvent): void {
     this.patch(event.matchId, (s) => ({ ...s, events: [...s.events.filter((e) => e.id !== event.id), event] }));
@@ -191,9 +200,9 @@ export class ConsoleStore {
     if (code === "server_error" || code === "not_signed_in" || code === "not_allowed") return { ok: false, error, retryable: true };
     if (isClockKind(kind)) {
       if (!(await this.refresh(matchId))) return { ok: false, error: UNREACHABLE, retryable: true };
-      const status = this.snapshot.matches.get(matchId)?.match.status;
-      if (code === "stale_version" && status && alreadyDone(kind, status)) {
-        this.notify(`Another laptop had already recorded that, so yours was not needed. The match is ${PHASE[status]}.`);
+      const match = this.snapshot.matches.get(matchId)?.match;
+      if (code === "stale_version" && match && alreadyDone(kind, stageOf(match))) {
+        this.notify(`Another laptop had already recorded that, so yours was not needed. The match is ${PHASE[stageOf(match)]}.`);
         return { ok: true };
       }
     }

@@ -3,6 +3,8 @@ import type { LineupEntry, MatchEvent, Player } from "./types";
 /** Body of GET /api/match/[id]: what the match page needs beyond the live snapshot. Public. */
 export interface MatchDetail {
   serverNow: string;
+  /** The version of the public data this has at least reached. Missing if unknown. */
+  version?: number;
   matchId: number;
   /** Undone events are left out. */
   events: MatchEvent[];

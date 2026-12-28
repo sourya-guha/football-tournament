@@ -53,7 +53,7 @@ export function MatchRail({ size = "full", ...props }: Props) {
 
 function FullRail({ match, home, away, events, gambles = [], elapsed, size, className }: Props & { size: "full" | "compact" }) {
   const spec = SIZES[size];
-  const minute = (e: RailEvent) => eventMinute(e, match.halfLengthS);
+  const minute = (e: RailEvent) => eventMinute(e, match);
   const chipWidth = (event: RailEvent, words: Words) => {
     const name = chipLabel(event);
     return 26 + (words >= 1 ? minute(event).length * 7 + 2 : 0) + (words === 2 && name ? name.length * 7.7 + 4 : 0);

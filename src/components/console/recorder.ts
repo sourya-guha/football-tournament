@@ -49,7 +49,7 @@ export function useRecorder(view: MatchView) {
     const now = store.now();
     const occurredAt = new Date(now).toISOString();
     if (match.status === "penalties" && match.h2StartedAt) {
-      // Kicks keep counting from the second half, so they stay in order.
+      // Kicks keep counting from the second half, so they stay in order, like the Golden Period.
       return { half: 2, clockMs: Math.max(0, Math.floor(now - Date.parse(match.h2StartedAt))), occurredAt };
     }
     const { half, elapsedMs } = matchClock(match, now);

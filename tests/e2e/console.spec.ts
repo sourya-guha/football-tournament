@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import type { AppUser } from "@/lib/server/roles";
@@ -331,12 +332,17 @@ test("a missing gamble is explained before kickoff", async ({ context, baseURL }
   await expect(page.getByTestId("phase")).toContainText("First half");
 });
 
-test("a level knockout is settled on penalties", async ({ context, baseURL }) => {
+test("a level knockout has a Golden Period and is settled on penalties", async ({ context, baseURL }) => {
   await playGroupStage(admin);
   await sql("select public.confirm_bracket(array[1,2,3,4]::smallint[], $1)", [admin.id]);
   await playMatch(10, "second_half", admin);
   const page = await open(context, admin, baseURL!, "/console/10");
   await hold(button(page, "Full time"));
+  await expect(page.getByTestId("phase")).toContainText(/full time/i);
+  await hold(button(page, /Golden Period/));
+  await expect(page.getByTestId("phase")).toContainText("Golden Period");
+  await shot(page, "golden");
+  await hold(button(page, /End.*Golden Period/));
   await expect(page.getByTestId("next-kick")).toHaveText("Next: NP Oh Yeah FC");
   await expect(button(page, "End penalties")).toBeDisabled();
   const kick = async (name: "Scored" | "Missed", next: RegExp) => {
@@ -347,12 +353,17 @@ test("a level knockout is settled on penalties", async ({ context, baseURL }) =>
   await page.getByRole("group", { name: "Kicker" }).getByRole("button", { name: /Player 1-2/ }).click();
   await kick("Scored", /Khela Hobe/);
   await kick("Missed", /NP Oh Yeah/);
-  await kick("Scored", /Khela Hobe/);
-  await kick("Missed", /NP Oh Yeah/);
   await shot(page, "penalties");
+  // 3 kicks each: 2 ahead with 1 left can't be caught.
   await kick("Scored", /Khela Hobe/);
   await kick("Missed", /NP Oh Yeah FC have won/);
   await hold(button(page, /^End: /));
+  // The device that ended the match gets a copy of everything by itself.
+  const download = await page.waitForEvent("download");
+  expect(download.suggestedFilename()).toMatch(/^bbc-after-match-10-\d{4}\.json$/);
+  const copy = JSON.parse(readFileSync(await download.path(), "utf8"));
+  expect(JSON.stringify(copy)).toContain("shootout_scored");
+  await expect(page.getByText("A backup was saved in this device's Downloads folder.")).toBeVisible();
   await expect(page.getByTestId("outcome")).toHaveText("NP Oh Yeah FC win");
   await synced(page);
   expect(await getMatch(13)).toMatchObject({ home_team_id: 1 });

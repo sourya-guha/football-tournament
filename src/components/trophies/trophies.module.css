@@ -24,18 +24,45 @@
   translate: -50% 0;
   transition: opacity 0.4s;
 }
-/* Foggy light behind the trophy, with darker drifts in it. */
+/* Lit smoke behind the trophy, with darker drifts in it, like the photos. */
 .fog {
   background:
     radial-gradient(ellipse 20% 13% at 16% 47%, #1a1a3699, transparent),
     radial-gradient(ellipse 17% 11% at 85% 58%, #1a1a3680, transparent),
     radial-gradient(ellipse 24% 12% at 74% 27%, #1a1a3673, transparent),
     radial-gradient(ellipse 22% 13% at 30% 79%, #1a1a3680, transparent),
-    radial-gradient(ellipse 50% 50% at 50% 54%, #ffedd6, #f0c79c 22%, #b98a6ccc 44%, #5d4a5899 68%, #2a2a4a55 85%, transparent);
+    radial-gradient(ellipse 50% 50% at 50% 54%, #ffdcaee6, #d39c68cc 20%, #8a6250b3 42%, #4c3b4a8c 66%, #25294d59 85%, transparent);
 }
-/* A thin haze in front of it. */
+/* Mist in front of it: thin over the metal, thick around the foot. Two banks drift apart, by transform only. */
 .haze {
-  background: radial-gradient(ellipse 34% 36% at 50% 62%, #eec19a24, #7a57661c 60%, transparent);
+  background: radial-gradient(ellipse 40% 42% at 50% 56%, #e8c39c1f, #8f74701a 60%, transparent);
+  overflow: clip;
+}
+.haze::before,
+.haze::after {
+  content: "";
+  position: absolute;
+  inset: 52% -30% -12%;
+  background:
+    radial-gradient(ellipse 26% 30% at 24% 62%, #d9bfa64d, transparent),
+    radial-gradient(ellipse 30% 24% at 58% 74%, #b39c9a59, transparent),
+    radial-gradient(ellipse 22% 26% at 84% 58%, #d9bfa640, transparent);
+}
+.haze::after {
+  inset: 60% -30% -16%;
+  scale: -1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haze::before {
+    animation: mist 26s ease-in-out infinite alternate;
+  }
+  .haze::after {
+    animation: mist 34s -9s ease-in-out infinite alternate;
+  }
+}
+@keyframes mist {
+  from { transform: translateX(-9%); }
+  to { transform: translateX(9%) translateY(-6%); }
 }
 .model {
   opacity: 0;

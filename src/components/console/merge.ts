@@ -1,24 +1,26 @@
 import { heldBy, type NewQueueItem, type QueueItem, type QueueKind } from "@/lib/offline/queue";
-import { matchScore } from "@/lib/tournament";
-import type { EventType, Match, MatchEvent, MatchStatus } from "@/lib/types";
+import { goldenFromMs, matchScore, stageOf, type MatchStage } from "@/lib/tournament";
+import type { EventType, Match, MatchEvent } from "@/lib/types";
 
 /** The fields an admin can choose or correct. */
 export type EventFields = Pick<MatchEvent, "teamId" | "type" | "playerId" | "relatedPlayerId" | "half" | "clockMs">;
 
-export type ClockKind = "end_first_half" | "start_second_half" | "end_second_half" | "finish_shootout";
+export type ClockKind = "end_first_half" | "start_second_half" | "end_second_half" | "start_golden" | "end_golden" | "finish_shootout";
 
-const FROM: Record<ClockKind, MatchStatus> = {
+const FROM: Record<ClockKind, MatchStage> = {
   end_first_half: "first_half",
   start_second_half: "half_time",
   end_second_half: "second_half",
+  start_golden: "golden_wait",
+  end_golden: "golden",
   finish_shootout: "penalties",
 };
-const ORDER: MatchStatus[] = ["scheduled", "first_half", "half_time", "second_half", "penalties", "finished"];
+const ORDER: MatchStage[] = ["scheduled", "first_half", "half_time", "second_half", "golden_wait", "golden", "penalties", "finished"];
 
 export const isClockKind = (kind: QueueKind): kind is ClockKind => kind in FROM;
 
 /** True when the match is already past this change, so someone else made it first. */
-export const alreadyDone = (kind: ClockKind, status: MatchStatus) => ORDER.indexOf(status) > ORDER.indexOf(FROM[kind]);
+export const alreadyDone = (kind: ClockKind, stage: MatchStage) => ORDER.indexOf(stage) > ORDER.indexOf(FROM[kind]);
 
 export function fieldsOf(e: MatchEvent): EventFields {
   const { teamId, type, playerId, relatedPlayerId, half, clockMs } = e;
@@ -31,7 +33,21 @@ export const recordItem = (event: MatchEvent): NewQueueItem => ({
   payload: { eventId: event.id, ...fieldsOf(event), occurredAt: event.occurredAt },
 });
 
-/** The same rule the database follows: a level knockout goes to penalties. */
+const isLevel = (match: Match, events: MatchEvent[]) => {
+  const { home, away } = matchScore(match, events);
+  return home === away;
+};
+
+/** Whether the match is at the right point for this change, by the database's rules. */
+function fits(kind: ClockKind, match: Match, events: MatchEvent[]): boolean {
+  const stage = stageOf(match);
+  if (kind === "start_golden") return stage === "golden_wait" && isLevel(match, events);
+  // A correction after full time can settle the match without a Golden Period.
+  if (kind === "end_golden" && stage === "golden_wait") return !isLevel(match, events);
+  return stage === FROM[kind];
+}
+
+/** The same rule the database follows: a level knockout has a Golden Period, and then penalties. */
 function advance(kind: ClockKind, match: Match, events: MatchEvent[], at: string): Match {
   const next = { ...match, version: match.version + 1 };
   switch (kind) {
@@ -39,12 +55,17 @@ function advance(kind: ClockKind, match: Match, events: MatchEvent[], at: string
       return { ...next, status: "half_time", h1EndedAt: at };
     case "start_second_half":
       return { ...next, status: "second_half", h2StartedAt: at };
-    case "end_second_half": {
-      const { home, away } = matchScore(match, events);
-      return match.stage !== "group" && home === away
-        ? { ...next, status: "penalties", h2EndedAt: at }
+    case "end_second_half":
+      return match.stage !== "group" && isLevel(match, events)
+        ? { ...next, h2EndedAt: at }
         : { ...next, status: "finished", h2EndedAt: at, finishedAt: at };
-    }
+    case "start_golden":
+      return { ...next, goldenStartedAt: at };
+    case "end_golden":
+      if (!match.goldenStartedAt) return { ...next, status: "finished", finishedAt: match.h2EndedAt };
+      return isLevel(match, events)
+        ? { ...next, status: "penalties", goldenEndedAt: at }
+        : { ...next, status: "finished", goldenEndedAt: at, finishedAt: at };
     case "finish_shootout":
       return { ...next, status: "finished", finishedAt: at };
   }
@@ -79,7 +100,7 @@ export function applyQueue(
     if (isClockKind(item.kind)) {
       const payload = item.payload as { expectedVersion: number; occurredAt: string };
       const expected = retryVersions.get(item.id) ?? payload.expectedVersion;
-      if (expected === match.version && match.status === FROM[item.kind]) {
+      if (expected === match.version && fits(item.kind, match, [...byId.values()])) {
         match = advance(item.kind, match, [...byId.values()], payload.occurredAt);
       }
       continue;
@@ -109,29 +130,39 @@ export const inPlayingOrder = (a: MatchEvent, b: MatchEvent) =>
   a.half - b.half || a.clockMs - b.clockMs || Date.parse(a.occurredAt) - Date.parse(b.occurredAt);
 
 /** What "Undo last match change" would return to, as the database works it out. Null before kickoff. */
-export function undoTarget(m: Match): MatchStatus | null {
+export function undoTarget(m: Match): MatchStage | null {
   if (m.status === "scheduled") return null;
   if (m.walkoverWinnerId !== null) {
     if (!m.h1StartedAt) return "scheduled";
     if (!m.h1EndedAt) return "first_half";
     if (!m.h2StartedAt) return "half_time";
-    return m.h2EndedAt ? "penalties" : "second_half";
+    return m.goldenEndedAt ? "penalties" : stageOf({ ...m, status: "second_half" });
   }
   if (m.status === "finished") {
-    return m.finishedAt && m.h2EndedAt && Date.parse(m.finishedAt) > Date.parse(m.h2EndedAt) ? "penalties" : "second_half";
+    const playedUntil = m.goldenEndedAt ?? m.h2EndedAt;
+    if (m.finishedAt && playedUntil && Date.parse(m.finishedAt) > Date.parse(playedUntil)) return "penalties";
+    return m.goldenEndedAt ? "golden" : "second_half";
   }
-  return ORDER[ORDER.indexOf(m.status) - 1] ?? null;
+  // Shootouts from before there was a Golden Period went back to the second half.
+  if (m.status === "penalties" && !m.goldenEndedAt) return "second_half";
+  return ORDER[ORDER.indexOf(stageOf(m)) - 1] ?? null;
 }
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-/** As the big clock showed it: "09:12", "13:00 +0:40". */
-export function eventClock(e: Pick<MatchEvent, "half" | "clockMs">, halfLengthS: number): string {
+/** As the big clock showed it: "09:12", "13:00 +0:40", or "Golden 0:45". */
+export function eventClock(e: Pick<MatchEvent, "half" | "clockMs">, match: Match): string {
+  const { halfLengthS } = match;
+  const golden = e.half === 2 ? Math.floor((e.clockMs - goldenFromMs(match)) / 1000) : -1;
+  if (golden >= 0) return `Golden ${Math.floor(golden / 60)}:${String(golden % 60).padStart(2, "0")}`;
   const s = Math.floor(e.clockMs / 1000);
   const base = e.half === 2 ? halfLengthS : 0;
   const over = s - halfLengthS;
   return over > 0 ? `${mmss(base + halfLengthS)} +${Math.floor(over / 60)}:${String(over % 60).padStart(2, "0")}` : mmss(base + s);
 }
+
+/** The playing rules: three kicks each, then one each until somebody misses. */
+export const KICKS_EACH = 3;
 
 export interface Shootout {
   /** In the order they were taken. */
@@ -143,7 +174,7 @@ export interface Shootout {
   next: number;
   /** Team ahead now. The match can only be finished when there is one. */
   leader: number | null;
-  /** The other team can no longer catch up: best of five, then one kick each. */
+  /** The other team can no longer catch up: best of three, then one kick each. */
   decided: boolean;
 }
 
@@ -158,7 +189,7 @@ export function shootout(match: Match, events: MatchEvent[], first: number): Sho
   const starter = kicks[0]?.teamId ?? first;
   const [starterKicks, otherKicks] = starter === match.homeTeamId ? [home, away] : [away, home];
   const other = starter === match.homeTeamId ? match.awayTeamId : match.homeTeamId;
-  const rounds = Math.max(5, home.length, away.length);
+  const rounds = Math.max(KICKS_EACH, home.length, away.length);
   return {
     home, away, homeScore, awayScore,
     next: starterKicks.length <= otherKicks.length ? starter : (other ?? starter),

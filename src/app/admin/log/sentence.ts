@@ -65,11 +65,16 @@ export function logSentence({ action, target, before, after }: Pick<AuditEntry, 
       return `Restored the whole site from a backup${missing ? `. ${pictures(missing)} could not be brought back` : ""}`;
     }
     case "save_backup": return "Saved a full backup";
+    case "auto_backup": return "The site saved a backup by itself";
+    case "create_login": return `Made a login for ${names.people.get(id) ?? "someone"}`;
+    case "set_password": return `Set a new password for ${names.people.get(id) ?? "someone"}`;
 
     case "start_match": return `Started ${match(id)}`;
     case "end_first_half": return `Called half time in ${match(id)}`;
     case "start_second_half": return `Started the second half of ${match(id)}`;
     case "end_second_half": return `Called full time in ${match(id)}`;
+    case "start_golden": return `Started the Golden Period of ${match(id)}`;
+    case "end_golden": return `Ended the Golden Period of ${match(id)}`;
     case "finish_shootout": return `Ended the penalties in ${match(id)}`;
     case "undo_match_state": return `Took ${match(id)} back one step`;
     case "set_walkover": return `Gave ${match(id)} to ${team(now.walkover_winner_id)} as a walkover`;

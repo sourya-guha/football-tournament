@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // In development Next.js prints every action's arguments, and one of them is a gamble code.
   logging: { serverFunctions: false },
   poweredByHeader: false,
+  // Photos come by our own address, because Indian phone networks have blocked Supabase's before. Public buckets only.
+  rewrites: async () => [
+    { source: "/files/:bucket(photos|gallery)/:path*", destination: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/:bucket/:path*` },
+  ],
   headers: async () => [
     {
       source: "/:path*",
@@ -24,6 +28,8 @@ const nextConfig: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
       ],
     },
+    // A phone must hear at once when this one changes.
+    { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
   ],
 };

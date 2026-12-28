@@ -175,12 +175,12 @@ it("shows goals, assists, saves and goals let in, without choosing anyone", asyn
     if (!choice.ok) throw new Error(choice.error);
     expect(choice.data.award).toBeNull();
     const stats = (id: string | undefined) => choice.data.candidates.find((c) => c.id === id)?.stats;
-    expect(stats(keeper)).toEqual({ goals: 0, assists: 0, saves: 1, letIn: 1 });
-    expect(stats(sub)).toEqual({ goals: 0, assists: 0, saves: 0, letIn: 2 });
-    expect(stats(scorer)).toEqual({ goals: 1, assists: 0, saves: 0, letIn: null });
-    expect(stats(assister)).toEqual({ goals: 0, assists: 1, saves: 0, letIn: null });
-    expect(stats(squads[5].playerIds[0])).toMatchObject({ letIn: 1 });
-    if (input.kind === "golden-boot") expect(choice.data.candidates[0]!.id).toBe(scorer);
+    expect(stats(keeper)).toMatchObject({ goals: 0, assists: 0, saves: 1, inGoal: { letIn: 1 } });
+    expect(stats(sub)).toMatchObject({ goals: 0, assists: 0, saves: 0, inGoal: { letIn: 2 } });
+    expect(stats(scorer)).toMatchObject({ goals: 1, assists: 0, saves: 0, inGoal: null });
+    expect(stats(assister)).toMatchObject({ goals: 0, assists: 1, saves: 0, inGoal: null });
+    expect(stats(squads[5].playerIds[0])).toMatchObject({ inGoal: { letIn: 1 } });
+    if (input.kind === "golden-boot") expect(choice.data.candidates[0]).toMatchObject({ id: scorer, rank: 1 });
   }
   expect(await sql("select 1 from public.awards")).toEqual([]);
 });

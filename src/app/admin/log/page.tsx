@@ -21,7 +21,7 @@ export default async function LogPage() {
     ? audit.data.map((a) => ({
         id: a.id,
         at: time.format(new Date(a.at)),
-        who: (a.actorId && names.get(a.actorId)) || (a.action === "open_gamble" || a.action === "restore_backup" ? "Automatic" : "Unknown account"),
+        who: (a.actorId && names.get(a.actorId)) || (a.action === "open_gamble" || a.action === "restore_backup" || a.action === "auto_backup" ? "Automatic" : "Unknown account"),
         text: logSentence(a, known),
       }))
     : [];

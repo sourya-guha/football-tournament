@@ -33,7 +33,7 @@ export function EventLog({ view, recorder, className }: { view: MatchView; recor
         <ol data-testid="event-log" className="min-h-0 flex-1 overflow-y-auto bg-surface">
           {shown.map((e) => (
             <li key={e.id} data-voided={e.voided || undefined} className="flex min-h-14 items-center gap-2 pl-3 not-last:border-b not-last:border-line">
-              <span className="figures w-20 shrink-0 leading-5">{isKick(e.type) ? "Penalties" : eventClock(e, match.halfLengthS)}</span>
+              <span className="figures w-20 shrink-0 leading-5">{isKick(e.type) ? "Penalties" : eventClock(e, match)}</span>
               <Icon name={e.type} className={e.voided ? "opacity-50" : undefined} />
               <span className="min-w-0 flex-1 py-1 leading-5">
                 <span className={cx(e.voided && "text-muted line-through")}>{eventText(e, player)}</span>

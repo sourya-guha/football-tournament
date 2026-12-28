@@ -3,8 +3,8 @@ import { z } from "zod";
 import type { AwardChoice, Candidate, PickedAward, PublicAwards } from "@/components/awards/types";
 import { matchLabel } from "@/components/ui/labels";
 import { sidesOf } from "@/components/views/helpers";
-import { countedEvents, playerStats } from "@/lib/tournament";
-import type { Award, LineupEntry, Match, MatchEvent } from "@/lib/types";
+import { awardFigures, rankForAward, type PlayerAward } from "@/lib/tournament";
+import type { Award } from "@/lib/types";
 import { loadTournament, type TournamentData } from "./data";
 import { db, rpc } from "./db";
 import { AppError, attempt, type ServerResult } from "./errors";
@@ -85,45 +85,13 @@ export const adminAwards = (user: User): Promise<ServerResult<PickedAward[]>> =>
     return all.map((row) => toPicked(row, nameOf));
   });
 
-/**
- * Goals each goalkeeper let in, for everyone who kept goal. A keeper who is substituted hands over to whoever
- * comes on; after a keeper's red card nobody is known to be in goal. Shootout kicks don't count.
- * `events` must be oldest first.
- */
-export function goalsLetIn(matches: Match[], lineups: LineupEntry[], events: MatchEvent[]): Map<string, number> {
-  const letIn = new Map<string, number>();
-  for (const match of matches) {
-    if (match.status === "scheduled" || match.walkoverWinnerId !== null) continue;
-    const keepers = new Map<number, string>();
-    const keeps = (teamId: number, playerId: string) => {
-      keepers.set(teamId, playerId);
-      letIn.set(playerId, letIn.get(playerId) ?? 0);
-    };
-    for (const l of lineups) if (l.matchId === match.id && l.isStarter && l.isKeeper) keeps(l.teamId, l.playerId);
-    for (const e of countedEvents(match, events)) {
-      if ((e.type === "sub" || e.type === "red") && keepers.get(e.teamId) === e.playerId) {
-        keepers.delete(e.teamId);
-        if (e.type === "sub" && e.relatedPlayerId) keeps(e.teamId, e.relatedPlayerId);
-      }
-      const other = e.teamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId;
-      const beaten = e.type === "own_goal" ? e.teamId : e.type === "goal" || e.type === "penalty_goal" ? other : null;
-      const keeper = beaten === null ? undefined : keepers.get(beaten);
-      if (keeper) letIn.set(keeper, letIn.get(keeper)! + 1);
-    }
-  }
-  return letIn;
-}
-
-/** The figure that matters most for an award comes first in the list. It is only an order: the admin decides. */
-const ORDER: Partial<Record<Award["kind"], (s: NonNullable<Candidate["stats"]>) => number>> = {
-  "golden-boot": (s) => s.goals, "golden-glove": (s) => s.saves, playmaker: (s) => s.assists,
-};
+const POSITIONS = { GK: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
 
 const target = { kind, matchId: matchId.nullable().default(null) };
 const onlyMotmHasMatch = (i: { kind: Award["kind"]; matchId: number | null }) => (i.kind === "motm") === (i.matchId !== null);
 const choiceInput = z.object(target).refine(onlyMotmHasMatch);
 
-/** Who holds an award now, and everyone who may get it with their figures beside them. */
+/** Who holds an award now, and everyone who may get it, best first by the usual standard for that award. The admin decides. */
 export const awardChoice = (user: User, input: z.input<typeof choiceInput>): Promise<ServerResult<AwardChoice>> =>
   attempt(async () => {
     assertRole(user, "admin");
@@ -132,28 +100,24 @@ export const awardChoice = (user: User, input: z.input<typeof choiceInput>): Pro
     const [found, data] = await Promise.all([rows(i.matchId === null ? query : query.eq("match_id", i.matchId)), loadTournament()]);
     const award = found[0] ? toPicked(found[0], namer(data)) : null;
     if (isTeamAward(i.kind)) {
-      return { award, candidates: data.teams.map((t) => ({ id: String(t.id), name: t.name, detail: `Captain: ${t.captainName}`, stats: null })) };
+      return { award, candidates: data.teams.map((t) => ({ id: String(t.id), name: t.name, detail: `Captain: ${t.captainName}`, stats: null, rank: null })) };
     }
 
     const matches = i.matchId === null ? data.matches : data.matches.filter((m) => m.id === i.matchId);
     const match = i.matchId === null ? null : matches[0];
     if (match && match.status !== "finished") throw new AppError("match_not_finished");
-    const lineups = data.lineups.filter((l) => matches.some((m) => m.id === l.matchId));
-    const stats = new Map(playerStats(data.events, matches, lineups, Date.now()).map((s) => [s.playerId, s]));
-    const letIn = goalsLetIn(matches, lineups, data.events);
+    const everyone = [...data.players, ...data.removedPlayers.filter((p) => p.id === award?.winnerId)];
+    const figures = awardFigures(everyone, matches, data.lineups, data.events, Date.now());
+    const places = new Map(rankForAward(i.kind as PlayerAward, figures.values()).map((r) => [r.playerId, r.rank]));
     const teams = new Map(data.teams.map((t) => [t.id, t.name]));
-    const former = data.removedPlayers.filter((p) => p.id === award?.winnerId);
-    const candidates = [...data.players, ...former]
+    const candidates = everyone
       .filter((p) => !match || p.teamId === match.homeTeamId || p.teamId === match.awayTeamId)
-      .map((p): Candidate => {
-        const s = stats.get(p.id);
-        return {
-          id: p.id, name: p.name, detail: `#${p.jerseyNo}, ${teams.get(p.teamId)}`,
-          stats: { goals: s?.goals ?? 0, assists: s?.assists ?? 0, saves: s?.saves ?? 0, letIn: letIn.get(p.id) ?? null },
-        };
-      });
-    const value = ORDER[i.kind];
-    if (value) candidates.sort((a, b) => value(b.stats!) - value(a.stats!));
+      .map((p): Candidate => ({
+        id: p.id, name: p.name, detail: `#${p.jerseyNo}, ${teams.get(p.teamId)}, ${POSITIONS[p.position]}`,
+        stats: figures.get(p.id) ?? null, rank: places.get(p.id) ?? null,
+      }))
+      // The rest stay in squad order, below everyone who has a place.
+      .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || 0);
     return { award, candidates };
   });
 

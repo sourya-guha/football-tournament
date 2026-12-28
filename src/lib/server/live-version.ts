@@ -4,13 +4,13 @@ import { db } from "./db";
 /** The one switch for instant updates. Set LIVE_STREAM=off and redeploy: phones then update every 5 seconds. */
 export const streamingOn = () => process.env.LIVE_STREAM !== "off";
 
-const READ_EVERY_MS = 1000;
+const READ_EVERY_MS = 500;
 const READ_TIMEOUT_MS = 3000;
 const KEEP_ALIVE_MS = 10_000;
 /** Vercel's free plan cuts a response at 5 minutes, so the stream says goodbye before that. */
 const LIFETIME_MS = 285_000;
 /** Reads that fail in a row before phones are sent away to poll. */
-const MAX_FAILURES = 5;
+const MAX_FAILURES = 10;
 /** Vercel allows 1,024 open files and connections in one server. */
 const MAX_PHONES = 600;
 /** After this, the last version read is too old to greet a new phone with. */
@@ -47,7 +47,7 @@ interface Phone {
   close: () => void;
 }
 
-/** Reads the version once a second for all connected phones together, and not at all when there are none. */
+/** Reads the version twice a second for all connected phones together, and not at all when there are none. */
 export function createVersionBroadcast(read: () => Promise<number>) {
   const phones = new Map<Phone, { version: number; sentAt: number; endsAt: number }>();
   let last: { version: number; at: number } | null = null;

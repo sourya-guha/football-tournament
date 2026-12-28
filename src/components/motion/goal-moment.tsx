@@ -28,12 +28,14 @@ export type Goal = {
 type NamedEvent = MatchEvent & { playerName?: string | null };
 
 /** Null for anything that does not change the score. An own goal counts for the other side. */
-export function toGoal(event: NamedEvent, home: Team, away: Team, halfLengthS: number): Goal | null {
+type Times = Parameters<typeof eventMinute>[1];
+
+export function toGoal(event: NamedEvent, home: Team, away: Team, match: Times): Goal | null {
   if (event.voided || !["goal", "penalty_goal", "own_goal"].includes(event.type)) return null;
   const own = event.type === "own_goal";
   const side = (event.teamId === home.id) !== own ? "home" : "away";
   const scoring = side === "home" ? home : away;
-  const minute = eventMinute(event, halfLengthS);
+  const minute = eventMinute(event, match);
   const spokenMinute = `minute ${minute.replace("'", "").replace("+", " plus ")}`;
   const who = event.playerName;
   const headline = own ? "Own goal" : event.type === "penalty_goal" ? "Penalty scored" : "Goal!";
@@ -44,8 +46,8 @@ export function toGoal(event: NamedEvent, home: Team, away: Team, halfLengthS: n
 }
 
 /** New goals of the match on screen, one at a time. `<GoalMoment {...useGoals(...)}>` is all a page needs. */
-export function useGoals(events: readonly NamedEvent[], home: Team | null, away: Team | null, halfLengthS: number, ready: boolean, epoch = 0) {
-  const goals = home && away ? events.flatMap((e) => toGoal(e, home, away, halfLengthS) ?? []) : [];
+export function useGoals(events: readonly NamedEvent[], home: Team | null, away: Team | null, match: Times | null, ready: boolean, epoch = 0) {
+  const goals = home && away && match ? events.flatMap((e) => toGoal(e, home, away, match) ?? []) : [];
   const arrived = useOncePerEvent(goals.map((g) => g.id), ready && !!home && !!away, epoch);
   const [played, setPlayed] = useState(0);
   // A goal undone before its turn has gone from the list, so it is passed over.

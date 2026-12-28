@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { PageShell } from "@/components/shell";
 import { PosterSwitch } from "@/components/teams/poster-switch";
 import { TeamView } from "@/components/views";
@@ -30,6 +31,7 @@ export default async function TeamPage(props: Props) {
   const team = { ...found, posterHidden };
   return (
     <PageShell account={account}>
+      <RefreshOnChange />
       <TeamView
         team={team} players={players} data={snapshot}
         posterControl={admin && <PosterSwitch teamId={team.id} teamName={team.name} hidden={posterHidden} />}

@@ -29,7 +29,7 @@ export function LineupPitch({ match, home, away, homePlaceholder, awayPlaceholde
       return l.matchId === match.id && l.teamId === team?.id && l.isStarter === starters && player ? [{ player, isKeeper: l.isKeeper }] : [];
     });
   const counted = events.filter((e) => !e.voided);
-  const marks = (player: Player) => <Marks player={player} events={counted} halfLengthS={match.halfLengthS} />;
+  const marks = (player: Player) => <Marks player={player} events={counted} match={match} />;
 
   const half = (team: Team | null, side: "home" | "away") => {
     const lines = pitchLines(squadOf(team, true));
@@ -115,9 +115,10 @@ function NumberedShirt({ team, number }: { team: Team | null; number: number }) 
 }
 
 /** Goals, cards and substitutions beside a name. */
-function Marks({ player, events, halfLengthS }: { player: Player; events: RailEvent[]; halfLengthS: number }) {
+function Marks({ player, events, match }: { player: Player; events: RailEvent[]; match: Match }) {
   const list = events.flatMap((e): { icon: IconName; text: string; className?: string }[] => {
-    const at = eventMinute(e, halfLengthS);
+    const at = eventMinute(e, match);
+    if (e.type === "sub" && e.playerId === e.relatedPlayerId) return e.playerId === player.id ? [{ icon: "sub", text: `Back on ${at}`, className: "text-good" }] : [];
     if (e.type === "sub") {
       if (e.playerId === player.id) return [{ icon: "sub", text: `Off ${at}`, className: "text-bad" }];
       if (e.relatedPlayerId === player.id) return [{ icon: "sub", text: `On ${at}`, className: "text-good" }];

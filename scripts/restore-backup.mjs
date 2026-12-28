@@ -27,6 +27,7 @@ if (clean) {
     ...(m.stage === "group" ? {} : { home_team_id: null, away_team_id: null }),
     status: "scheduled", delay_min: 0, h1_stoppage_s: 0, h2_stoppage_s: 0, version: 0, walkover_winner_id: null,
     h1_started_at: null, h1_ended_at: null, h2_started_at: null, h2_ended_at: null, finished_at: null,
+    golden_started_at: null, golden_ended_at: null,
   }));
   console.log("Clean start: squads are kept, all matches go back to not started, and every gamble and award is removed.");
 }

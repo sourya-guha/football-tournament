@@ -188,10 +188,10 @@ describe("MatchRail", () => {
 
 describe("small pieces", () => {
   it("formats minutes, kickoffs and initials", () => {
-    expect(eventMinute(event("goal", 4, 1, "0:00"), 780)).toBe("1'");
-    expect(eventMinute(event("goal", 4, 1, "13:00"), 780)).toBe("13+1'");
-    expect(eventMinute(event("goal", 4, 2, "0:10"), 780)).toBe("14'");
-    expect(eventMinute(event("goal", 4, 2, "14:59"), 780)).toBe("26+2'");
+    expect(eventMinute(event("goal", 4, 1, "0:00"), { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null })).toBe("1'");
+    expect(eventMinute(event("goal", 4, 1, "13:00"), { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null })).toBe("13+1'");
+    expect(eventMinute(event("goal", 4, 2, "0:10"), { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null })).toBe("14'");
+    expect(eventMinute(event("goal", 4, 2, "14:59"), { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null })).toBe("26+2'");
     expect(formatKickoff("2027-01-01T04:00:00Z")).toBe("9:30");
     expect(formatKickoff("2027-01-01T07:30:00Z")).toBe("1:00");
     expect(teams.map(teamInitials)).toEqual(["NP", "KH", "Re", "IM", "Go", "C11"]);

@@ -131,10 +131,9 @@ describe("LiveView", () => {
     expect(screen.getByText("Can't reach the server. Showing the score from 2 minutes ago.")).toBeTruthy();
   });
 
-  it("puts the animation slots in place", () => {
-    render(<LiveView snapshot={tournamentAt("09:45").snapshot} goals={{ goal: { id: "g", side: "home", headline: "Goal!", detail: "Dipto, 3'", spoken: "Goal for Inter Mommy." }, onDone() {} }} gambleReveal={<i>reveal</i>} />);
+  it("puts the goal moment on the scoreboard", () => {
+    render(<LiveView snapshot={tournamentAt("09:45").snapshot} goals={{ goal: { id: "g", side: "home", headline: "Goal!", detail: "Dipto, 3'", spoken: "Goal for Inter Mommy." }, onDone() {} }} />);
     expect(screen.getByText("Goal!").closest("[data-scoreboard='1']")).toBeTruthy();
-    expect(screen.getByText("reveal")).toBeTruthy();
   });
 
   it("puts the table straight after the live score, and everything else below it", () => {

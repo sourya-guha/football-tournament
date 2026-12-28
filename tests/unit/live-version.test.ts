@@ -25,20 +25,20 @@ const setup = () => {
 };
 
 describe("version broadcast", () => {
-  it("reads once a second for a hundred phones, and not at all for none", async () => {
+  it("reads twice a second for a hundred phones, and not at all for none", async () => {
     const { read, phone, broadcast } = setup();
     await wait(5000);
     expect(read).not.toHaveBeenCalled();
     const phones = Array.from({ length: 100 }, phone);
     await wait(10_050);
-    expect(read).toHaveBeenCalledTimes(11);
+    expect(read).toHaveBeenCalledTimes(21);
     phones.forEach((p) => p.leave());
     expect(broadcast.size()).toBe(0);
     await wait(60_000);
-    expect(read).toHaveBeenCalledTimes(11);
+    expect(read).toHaveBeenCalledTimes(21);
     phone();
     await wait(1050);
-    expect(read).toHaveBeenCalledTimes(13);
+    expect(read).toHaveBeenCalledTimes(24);
   });
 
   it("greets with the version, then speaks only on a change or every 10 seconds", async () => {

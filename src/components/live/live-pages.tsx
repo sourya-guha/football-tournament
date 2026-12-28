@@ -18,15 +18,15 @@ const useLiveProps = () => {
 
 const NO_EVENTS: never[] = [];
 
-/** What animates on a scoreboard: goals as they come in, and gambles opened during this match's half time. */
+/** What animates on a scoreboard: goals as they come in, and this match's gambles, which viewers get at full time. */
 function useMatchMoments(match: Match | undefined, snapshot: LiveSnapshot, epoch: number) {
   // Only the current match, so a late correction to an earlier one is never celebrated.
   const events = match && snapshot.current?.matchId === match.id ? snapshot.current.events : NO_EVENTS;
   const sides = match && sidesOf(match, snapshot);
-  const goals = useGoals(events, sides?.home ?? null, sides?.away ?? null, match?.halfLengthS ?? 0, true, epoch);
+  const goals = useGoals(events, sides?.home ?? null, sides?.away ?? null, match ?? null, true, epoch);
 
   const opened = useOncePerEvent(snapshot.openedGambles.map(gambleId), true, epoch);
-  const reveal = match?.status !== "half_time" ? [] : opened.flatMap((id) => {
+  const reveal = match?.status !== "finished" ? [] : opened.flatMap((id) => {
     const gamble = snapshot.openedGambles.find((g) => g.matchId === match.id && gambleId(g) === id);
     const team = teamOf(snapshot.teams, gamble?.teamId);
     return gamble && team ? [{ id, team, pick: gamble.pick }] : [];
@@ -43,10 +43,10 @@ export function LiveHome({ championSquad }: { championSquad: Player[] }) {
   const squad = championSquad.length > 0 ? championSquad : (detail?.players ?? []);
   const players = squad.filter((p) => p.teamId === championId);
   const champion = teamOf(live.snapshot.teams, championId);
-  const moments = useMatchMoments(live.snapshot.matches.find(isLive), live.snapshot, live.epoch);
+  const { goals } = useMatchMoments(live.snapshot.matches.find(isLive), live.snapshot, live.epoch);
   return (
     <LiveView
-      {...live} {...moments} championSquad={players}
+      {...live} goals={goals} championSquad={players}
       championMoment={champion && <ChampionOnce key={champion.id} team={champion} headingLevel="h1" />}
     />
   );

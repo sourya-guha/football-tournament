@@ -43,7 +43,7 @@ export async function sql<T = Record<string, unknown>>(text: string, values: unk
 
 /** Empties the tournament and puts teams and the schedule back. Accounts stay, as viewers. */
 export async function resetDb() {
-  const seed = ["20261227000003_teams_and_matches", "20261228000009_knockouts_and_colours"]
+  const seed = ["20261227000003_teams_and_matches", "20261228000009_knockouts_and_colours", "20261229000019_knockout_lengths"]
     .map((f) => readFileSync(path.resolve(`supabase/migrations/${f}.sql`), "utf8")).join("\n");
   await pg().query(`
     begin;
@@ -56,7 +56,7 @@ export async function resetDb() {
     ${seed}
     commit;`);
   // Browser tests upload real photos. pg() above has already refused anything but the local database.
-  for (const bucket of ["photos", "gallery"]) {
+  for (const bucket of ["photos", "gallery", "backups"]) {
     const files = await sql<{ name: string }>("select name from storage.objects where bucket_id = $1", [bucket]);
     if (files.length === 0) continue;
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
@@ -64,3 +64,6 @@ export async function resetDb() {
     if (error) throw error;
   }
 }
+
+/** Where /files/... leads, as next.config.ts has it: these tests run without the site. */
+export const fileUrl = (path: string | null) => String(path).replace(/^\/files\//, `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`);

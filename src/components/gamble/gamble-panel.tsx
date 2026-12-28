@@ -43,7 +43,7 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
   let body: ReactNode;
   if (!gamble && locked && !replaceable) {
     body = <StatusMessage>Gambles locked when the first match kicked off. You didn&apos;t place one, so your team loses 1 point after its last group match.</StatusMessage>;
-  } else if (!gamble || !match || (changing && !locked && match.status === "scheduled")) {
+  } else if (!gamble || !match || (changing && gamble.canChange && !locked && match.status === "scheduled")) {
     body = (
       <GambleForm
         team={team}
@@ -69,16 +69,17 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
           {opponentTitle(match, team, snapshot.teams)}
           {pick && <>: <strong>{PICKS[pick]}</strong></>}
         </p>
+        {!pick && <p className="max-w-prose text-muted">Your pick isn&apos;t shown again, because an admin set your password and could log in to look.</p>}
         {published ? <StatusMessage tone="success">Opened. Everyone can see it now.</StatusMessage>
-          : match.status === "scheduled" && locked ? (
+          : match.status === "scheduled" && (locked || !gamble.canChange) ? (
             <StatusMessage>Locked. The first match has kicked off, so it can&apos;t be changed. An admin opens it at half time of Match {match.id}.</StatusMessage>
           ) : match.status === "scheduled" ? (
             <>
               <StatusMessage tone="success">Sealed. You can change it until the first match kicks off. An admin opens it at half time.</StatusMessage>
               <Button variant="quiet" className="self-start" onClick={() => { setJustSealed(false); setChanging(true); }}>Change my gamble</Button>
             </>
-          ) : match.status === "first_half" || match.status === "half_time" ? <StatusMessage>Locked. An admin opens it at half time.</StatusMessage>
-          : <StatusMessage>Your gamble is being opened.</StatusMessage>}
+          ) : match.status === "finished" ? <StatusMessage>Your gamble is being opened.</StatusMessage>
+          : <StatusMessage>Locked. The admin announces it on the ground at half time. Everyone sees it here at full time.</StatusMessage>}
       </div>
     );
   }
@@ -143,7 +144,7 @@ function GambleForm({ team, teams, matches, replacing, lastWord, initialMatchId,
     <form onSubmit={seal} className="flex flex-col gap-6">
       <p className="max-w-prose text-muted">
         Every captain gambles once, on one group match.
-        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until an admin opens the gamble at half time.
+        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until half time. Then the admin announces them on the ground.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
       {!replacing && !lastWord && <StatusMessage>Place it before the first match of the tournament kicks off. After that gambles are locked, and without one you lose 1 point.</StatusMessage>}

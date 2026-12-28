@@ -4,7 +4,7 @@ import { GET } from "@/app/(public)/gallery/latest/route";
 import { db } from "@/lib/server/db";
 import { addPicture, deletePicture, editCaption, galleryPreview, publicGallery, type NewPicture } from "@/lib/server/gallery";
 import type { AppUser } from "@/lib/server/roles";
-import { resetDb, sql } from "../helpers/db";
+import { resetDb, sql, fileUrl } from "../helpers/db";
 import { anonClient, createUser, signIn } from "../helpers/factories";
 import { jpeg } from "../helpers/pictures";
 
@@ -27,7 +27,7 @@ it("adds, captions and deletes a picture, logs each change, and tells open pages
   const added = await add({ caption: "  Kickoff  " });
   if (!added.ok) throw new Error(added.error);
   expect(added.data).toMatchObject({ caption: "Kickoff", width: 1600, height: 1200 });
-  const [small, large] = await Promise.all([added.data.smallUrl, added.data.largeUrl].map((u) => fetch(u)));
+  const [small, large] = await Promise.all([added.data.smallUrl, added.data.largeUrl].map((u) => fetch(fileUrl(u))));
   expect([small!.status, small!.headers.get("content-type"), (await small!.arrayBuffer()).byteLength]).toEqual([200, "image/jpeg", 100]);
   expect((await large!.arrayBuffer()).byteLength).toBe(900);
   expect(await version()).toBe(start + 1);

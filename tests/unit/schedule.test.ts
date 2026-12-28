@@ -56,6 +56,9 @@ describe("computeSchedule", () => {
     expect(next({ ...second, h2StoppageS: 180 }, "09:57")).toBe("10:17");
     expect(next(second, "10:20")).toBe("10:25"); // overrunning
     expect(next({ ...second, status: "penalties", h2EndedAt: at("10:10") }, "10:11")).toBe("10:20");
+    const level = { ...second, h2EndedAt: at("10:10") };
+    expect(next(level, "10:11")).toBe("10:18"); // still waiting for the Golden Period
+    expect(next({ ...level, goldenStartedAt: at("10:12") }, "10:13")).toBe("10:19");
   });
   it("returns to the plan after an undone start", () => {
     expect(times(plan({ 1: { status: "scheduled", h1StartedAt: null } }), "09:30")).toEqual(PLAN);

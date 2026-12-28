@@ -3,6 +3,7 @@ import type { Match, Team } from "@/lib/types";
 import { MatchRail } from "../rail/match-rail";
 import type { Elapsed, RailEvent } from "../rail/layout";
 import { cx } from "./cx";
+import { stageOf, type MatchStage } from "@/lib/tournament/clock";
 import { formatKickoff, matchLabel } from "./labels";
 import { LiveBadge } from "./live-badge";
 import { teamPaint } from "./team-colours";
@@ -10,10 +11,12 @@ import { TeamShirt } from "./team-name";
 
 type Score = { home: number; away: number; shootoutHome: number; shootoutAway: number };
 
-const PHASES: Partial<Record<Match["status"], string>> = {
+const PHASES: Partial<Record<MatchStage, string>> = {
   first_half: "first half",
   half_time: "half time",
   second_half: "second half",
+  golden_wait: "Golden Period next",
+  golden: "Golden Period",
   penalties: "penalties",
 };
 
@@ -41,7 +44,7 @@ export function FixtureRow({
   events?: RailEvent[];
   elapsed?: Elapsed;
 }) {
-  const phase = PHASES[match.status];
+  const phase = PHASES[stageOf(match)];
   const started = match.status !== "scheduled";
   const time = formatKickoff(expectedAt);
   const planned = formatKickoff(match.plannedAt);

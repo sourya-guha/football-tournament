@@ -12,18 +12,29 @@ type User = AppUser | null;
 /** What a captain may see about their own gamble. */
 export interface MyGamble {
   matchId: number;
-  /** Null for a captain who took over the team and did not place it. */
+  /** Null for a captain who did not place it, and while it is sealed for one whose password an admin set. */
   pick: Pick | null;
+  /** False once the tournament's first match has kicked off. */
+  canChange: boolean;
 }
 
 interface GambleRow extends SealedGamble {
-  id: string; match_id: number; team_id: number; opened_at: string | null; opened_pick: Pick | null; placed_by: string | null;
+  id: string; match_id: number; team_id: number; opened_at: string | null; opened_pick: Pick | null; placed_by: string | null; locked_at: string | null;
 }
-const COLUMNS = "id, match_id, team_id, opened_at, opened_pick, placed_by, ciphertext, salt, iv";
+const COLUMNS = "id, match_id, team_id, opened_at, opened_pick, placed_by, ciphertext, salt, iv, locked_at";
 const unseal = (g: GambleRow) => openGamble({ matchId: g.match_id, teamId: g.team_id, key: gambleKey() }, g);
-const toMine = (g: GambleRow, user: AppUser): MyGamble => ({
-  matchId: g.match_id, pick: g.opened_pick ?? (g.placed_by === user.id ? unseal(g) : null),
-});
+
+async function toMine(g: GambleRow, user: AppUser, justPlaced = false): Promise<MyGamble> {
+  const [started, account] = await Promise.all([
+    db().from("matches").select("id").not("h1_started_at", "is", null).limit(1),
+    db().from("profiles").select("password_by_admin_at").eq("user_id", user.id).single(),
+  ]);
+  const error = started.error ?? account.error;
+  if (error) throw new Error(`Could not load gamble: ${error.message}`);
+  // Whoever set the password could log in and look. Right after sealing, the captain has just typed it in.
+  const mayLook = g.placed_by === user.id && (justPlaced || !account.data!.password_by_admin_at);
+  return { matchId: g.match_id, pick: g.opened_pick ?? (mayLook ? unseal(g) : null), canChange: !g.locked_at && started.data!.length === 0 };
+}
 
 const saveInput = z.strictObject({ matchId: z.int().min(1).max(9), pick: z.enum(["win", "loss"]) });
 
@@ -36,7 +47,7 @@ export const saveGamble = (user: User, input: z.input<typeof saveInput>): Promis
     return toMine(await rpc<GambleRow>("save_gamble", {
       p_match: id, p_team: user.teamId, p_actor: user.id,
       p_ciphertext: sealed.ciphertext, p_salt: sealed.salt, p_iv: sealed.iv, p_commitment: null,
-    }), user);
+    }), user, true);
   });
 
 /** Null when nothing is placed, or when a walkover cancelled it and the captain may place another. */

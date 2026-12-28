@@ -3,10 +3,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { awardChoiceAction, saveAwardAction, withdrawAwardAction } from "@/app/(public)/awards/actions";
 import type { ServerResult } from "@/lib/server/errors";
+import { savePct, type AwardFigures } from "@/lib/tournament";
 import type { AwardKind } from "@/lib/types";
 import { Button, Field, Input, Sheet, StatusMessage, useToast } from "../ui";
 import { awardInfo } from "./kinds";
-import type { AwardChoice, Candidate } from "./types";
+import type { AwardChoice } from "./types";
 
 type Answer<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 
@@ -44,6 +45,7 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
   const opening = useRef(0);
   const toast = useToast();
   const { name, noteHint } = awardInfo(kind);
+  const team = kind === "winner" || kind === "runner-up";
   const title = about ? `${name}, ${about}` : name;
 
   async function load() {
@@ -124,17 +126,23 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
               {choice.candidates.length > SEARCH_FROM && (
                 <Field label="Find a player">{(p) => <Input {...p} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />}</Field>
               )}
+              {STANDARD[kind] && <p className="text-sm">{STANDARD[kind]} It is only a guide: you choose.</p>}
               <fieldset>
                 <legend className="mb-2 font-semibold">{kind === "motm" ? "Players in this match, with their figures from it" : "Winner"}</legend>
                 <div className="flex flex-col">
                   {shown.map((c) => (
                     <label key={c.id} className="flex min-h-tap-console items-center gap-3 border-b border-current/25 px-2 py-1 has-checked:outline-2 has-checked:-outline-offset-2">
                       <input type="radio" name={`${kind}-${matchId}`} className="size-5 shrink-0" checked={c.id === winnerId} onChange={() => setWinnerId(c.id)} />
+                      {!team && (
+                        <span className="figures w-7 shrink-0 text-center text-xl">
+                          {c.rank === null ? <span aria-hidden>{"\u2013"}</span> : <><span className="sr-only">Place </span>{c.rank}</>}
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{c.name}</span>
                         <span className="block text-sm">{c.detail}</span>
                       </span>
-                      {c.stats && <span className="max-w-[45%] text-right text-sm">{figures(c.stats)}</span>}
+                      {!team && <span className="max-w-[50%] text-right text-sm">{figures(kind, c.stats)}</span>}
                     </label>
                   ))}
                   {shown.length === 0 && <p>{choice.candidates.length === 0 ? "No players in the squads yet." : "No player matches that."}</p>}
@@ -153,8 +161,34 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
   );
 }
 
-/** "2 goals, 1 assist, let in 3". */
-function figures({ goals, assists, saves, letIn }: NonNullable<Candidate["stats"]>): string {
-  const count = (n: number, word: string) => n > 0 && `${n} ${word}${n === 1 ? "" : "s"}`;
-  return [count(goals, "goal"), count(assists, "assist"), count(saves, "save"), letIn !== null && `let in ${letIn}`].filter(Boolean).join(", ") || "None";
+const PER_MATCH = 26;
+
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const some = (n: number, word: string) => n > 0 && count(n, word);
+const each = (goals: number, minutes: number) => `${((goals / Math.max(1, minutes)) * PER_MATCH).toFixed(1)} let in per match`;
+
+/** The figures the place comes from, the most important first. */
+function figures(kind: AwardKind, s: AwardFigures | null): string {
+  if (!s || s.appearances === 0) return "Hasn't played";
+  const minutes = `${s.minutesPlayed} min`;
+  const parts: (string | false)[] =
+    kind === "golden-boot" ? [count(s.goals, "goal"), count(s.assists, "assist"), minutes]
+    : kind === "playmaker" ? [count(s.assists, "assist"), minutes]
+    : kind === "golden-glove" ? (s.inGoal
+      ? [count(s.inGoal.cleanSheets, "clean sheet"), each(s.inGoal.letIn, s.inGoal.minutes), savePct(s) !== null && `${savePct(s)}% saved`, count(s.saves, "save"), `${s.inGoal.minutes} min in goal`]
+      : ["Never in goal"])
+    : kind === "defender" ? [count(s.cleanSheets, "clean sheet"), each(s.conceded, s.minutesPlayed), some(s.goals, "goal"), some(s.assists, "assist"), minutes]
+    : [count(s.rating, "point"), some(s.goals, "goal"), some(s.assists, "assist"), some(s.cleanSheets, "clean sheet"), some(s.saves, "save")];
+  if (kind !== "golden-boot" && kind !== "playmaker") parts.push(some(s.yellows, "yellow card"), some(s.reds, "red card"));
+  return parts.filter(Boolean).join(", ");
 }
+
+/** What the order goes by. */
+const STANDARD: Partial<Record<AwardKind, string>> = {
+  "golden-boot": "Ranked as at the World Cup: most goals, then assists, then fewer minutes played.",
+  "golden-glove": "Goalkeepers ranked by clean sheets, then goals let in per match, then the share of shots saved.",
+  playmaker: "Ranked as in the Premier League: most assists, then fewer minutes played.",
+  defender: "Defenders ranked by clean sheets, then goals let in while on the pitch, then goals and assists.",
+  mvp: "Ranked by points, as in Fantasy Premier League: goals, assists, clean sheets and saves add, cards and goals let in take away.",
+  motm: "Ranked by points from this match, as in Fantasy Premier League: goals, assists, clean sheets and saves add, cards and goals let in take away.",
+};

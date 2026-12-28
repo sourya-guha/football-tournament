@@ -24,6 +24,8 @@ export interface PayloadByKind {
   end_first_half: ClockPayload;
   start_second_half: ClockPayload;
   end_second_half: ClockPayload;
+  start_golden: ClockPayload;
+  end_golden: ClockPayload;
   finish_shootout: ClockPayload;
   set_stoppage: ClockPayload;
 }

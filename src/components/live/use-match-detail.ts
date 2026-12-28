@@ -22,7 +22,9 @@ export function useMatchDetail(matchId: number | null, snapshot: VersionedSnapsh
   const live = match !== undefined && isLive(match);
   // Line-ups can change without the match or its score changing, so while it is live any change counts.
   const signature = match ? JSON.stringify([match, snapshot.scores[match.id], live ? snapshot.version : null]) : "";
-  const { serverNow } = snapshot;
+  const { serverNow, version } = snapshot;
+  /** The newest version on screen elsewhere, which this has to catch up with. */
+  const wanted = useRef(version);
 
   const seen = useRef(initial ? signature : null);
   const changedAt = useRef(-Infinity);
@@ -33,6 +35,7 @@ export function useMatchDetail(matchId: number | null, snapshot: VersionedSnapsh
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
+    wanted.current = version;
     if (!signature) return;
     if (seen.current !== signature) {
       seen.current = signature;
@@ -43,7 +46,8 @@ export function useMatchDetail(matchId: number | null, snapshot: VersionedSnapsh
     busy.current = true;
     clearTimeout(timer.current);
     let failed = false;
-    fetch(`/api/match/${matchId}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+    // With a version the answer can't be from before the change.
+    fetch(`/api/match/${matchId}${version ? `?v=${version}` : ""}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Match data: ${res.status}`);
         const next = (await res.json()) as MatchDetail;
@@ -57,12 +61,14 @@ export function useMatchDetail(matchId: number | null, snapshot: VersionedSnapsh
       })
       .finally(() => {
         busy.current = false;
-        const upToDate = latest.current !== null && Date.parse(latest.current.serverNow) >= changedAt.current;
+        const got = latest.current?.version;
+        const known = got !== undefined && wanted.current !== undefined;
+        const upToDate = known ? got >= wanted.current! : latest.current !== null && Date.parse(latest.current.serverNow) >= changedAt.current;
         // A hidden page waits for the snapshot it gets on return.
         if (upToDate || document.visibilityState !== "visible") return;
-        timer.current = setTimeout(askAgain, failed ? AFTER_FAILURE_MS : ASK_AGAIN_MS);
+        timer.current = setTimeout(askAgain, failed ? AFTER_FAILURE_MS : known ? 0 : ASK_AGAIN_MS);
       });
-  }, [matchId, signature, live, serverNow, again]);
+  }, [matchId, signature, live, serverNow, version, again]);
 
   return detail;
 }

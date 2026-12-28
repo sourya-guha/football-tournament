@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { PageShell } from "@/components/shell";
 import { PlayerView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
@@ -31,6 +32,7 @@ export default async function PlayerPage(props: Props) {
   const { player, teams, matches, events, lineups } = found;
   return (
     <PageShell account={account}>
+      <RefreshOnChange />
       <PlayerView player={player} teams={teams} matches={matches} events={events} lineups={lineups} serverNow={new Date().toISOString()} />
     </PageShell>
   );

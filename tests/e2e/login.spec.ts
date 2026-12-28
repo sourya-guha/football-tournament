@@ -78,7 +78,7 @@ test("without WebGL the glow stays and the form works", async ({ page }) => {
   await expect(page.locator("canvas")).toHaveCount(0);
   await shot(page, "login-glow");
   await page.getByRole("button", { name: "Forgot your password?" }).click();
-  await expect(page.getByRole("button", { name: "Email me a link" })).toBeVisible();
+  await expect(page.getByText("Ask an admin of the cup to set a new password")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

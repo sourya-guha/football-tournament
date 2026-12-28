@@ -1,11 +1,12 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { SyncResult } from "@/components/console/types";
 import { requireRole } from "@/lib/server/auth";
+import { backUpIfDue } from "@/lib/server/backups";
 import { AppError, attempt, type ServerResult } from "@/lib/server/errors";
 import { editEvent, recordEvent, restoreEvent, voidEvent } from "@/lib/server/events";
 import { matchId, uuid } from "@/lib/server/inputs";
-import { endFirstHalf, endSecondHalf, finishShootout, setStoppage, startSecondHalf } from "@/lib/server/matches";
+import { endFirstHalf, endGolden, endSecondHalf, finishShootout, setStoppage, startGolden, startSecondHalf } from "@/lib/server/matches";
 import type { Match, MatchEvent } from "@/lib/types";
 import { statusFor } from "../guard";
 
@@ -13,7 +14,7 @@ const itemInput = z.object({
   id: uuid,
   matchId,
   kind: z.enum(["record_event", "edit_event", "void_event", "restore_event", "end_first_half", "start_second_half",
-    "end_second_half", "finish_shootout", "set_stoppage"]),
+    "end_second_half", "start_golden", "end_golden", "finish_shootout", "set_stoppage"]),
   payload: z.record(z.string(), z.unknown()),
 });
 
@@ -43,10 +44,14 @@ export async function POST(request: NextRequest) {
       case "end_first_half": return asMatch(await endFirstHalf(user, change));
       case "start_second_half": return asMatch(await startSecondHalf(user, change));
       case "end_second_half": return asMatch(await endSecondHalf(user, change));
+      case "start_golden": return asMatch(await startGolden(user, change));
+      case "end_golden": return asMatch(await endGolden(user, change));
       case "finish_shootout": return asMatch(await finishShootout(user, change));
       case "set_stoppage": return asMatch(await setStoppage(user, change));
     }
   });
   const flat = result.ok ? result.data : result;
+  // After the answer, so the console never waits for it.
+  if (flat.ok && "match" in flat.data) after(backUpIfDue);
   return Response.json(flat, { status: statusFor(flat), headers: { "Cache-Control": "private, no-store" } });
 }

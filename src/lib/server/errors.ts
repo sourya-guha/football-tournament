@@ -16,6 +16,7 @@ const MESSAGES = {
   match_not_first_half: "The first half isn't being played.",
   match_not_half_time: "This is only possible at half time.",
   match_not_second_half: "The second half isn't being played.",
+  match_not_golden: "A Golden Period is only for a knockout that is level at full time.",
   match_not_penalties: "This match isn't on penalties.",
   match_finished: "This match has finished.",
   half_not_in_play: "Add stoppage time while that half is being played.",
@@ -59,6 +60,11 @@ const MESSAGES = {
   user_not_found: "That account doesn't exist.",
   captain_needs_team: "Choose a team for this captain.",
   team_has_captain: "That team already has a captain. Change that account first.",
+  email_taken: "That email already has an account. Find it below and choose Set password.",
+  account_exists: "That email already has an account. Log in instead.",
+  too_many_accounts: "Too many new accounts just now. Wait a while, or ask an admin to add you.",
+  weak_password: "Use at least 8 characters.",
+  backup_not_found: "That backup doesn't exist.",
   last_admin: "Make someone else an admin first, or nobody could manage accounts.",
 } as const;
 

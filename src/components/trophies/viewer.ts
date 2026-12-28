@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, Color, DirectionalLight, DoubleSide, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, Raycaster, Scene, Texture, Vector2, WebGLRenderer, type Object3D,
+  ACESFilmicToneMapping, BackSide, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
+  PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Texture, Vector2, WebGLRenderer, type BufferAttribute, type Object3D,
 } from "three";
 import type { AwardKind } from "@/lib/types";
 import { prefersReducedMotion } from "../motion/reduced-motion";
@@ -9,10 +9,24 @@ import { Pace, Turn } from "./turn";
 
 // The only file that brings in Three.js, with models.ts and parts.ts. Load it with import(), and only on the trophy pages.
 
-/** What the metal reflects: a dark violet room, with foggy warm light behind the trophy. That gives dark bronze with glowing edges. For silver the light has no colour. */
+/**
+ * What the metal reflects: a dim, smoky room, as in the photos of the real ones. The light comes from behind and draws the
+ * edges, and one soft lamp in front shows just enough of the shape. For silver the light has no colour.
+ */
 function reflections(renderer: WebGLRenderer, silver: boolean) {
   const room = new Scene();
-  room.background = new Color("#120d1c");
+  // Walls that go from a warm floor through a dark middle to a paler ceiling, so that polished metal is never flat black.
+  const walls = new SphereGeometry(40, 24, 24);
+  const at = walls.attributes.position as BufferAttribute;
+  const [floor, middle, ceiling] = (silver ? ["#3f444f", "#20242d", "#858c9a"] : ["#4d3d33", "#241c20", "#77675c"]).map((c) => new Color(c)) as [Color, Color, Color];
+  const paint: number[] = [];
+  for (let i = 0; i < at.count; i++) {
+    const h = at.getY(i) / 40;
+    const c = middle.clone().lerp(h < 0 ? floor : ceiling, Math.abs(h) ** 0.8);
+    paint.push(c.r, c.g, c.b);
+  }
+  walls.setAttribute("color", new Float32BufferAttribute(paint, 3));
+  room.add(new Mesh(walls, new MeshBasicMaterial({ vertexColors: true, side: BackSide })));
   const lamp = (w: number, h: number, x: number, y: number, z: number, colour: string, strength: number) => {
     const shade = new Color(colour);
     if (silver) shade.lerp(new Color("#dfe8f5"), 0.85);
@@ -22,16 +36,16 @@ function reflections(renderer: WebGLRenderer, silver: boolean) {
     room.add(light);
   };
   // Behind the trophy.
-  lamp(7, 11, -9, 0, -7, "#ffdcb4", 6);
-  lamp(7, 11, 9, 0, -7, "#ffdcb4", 6);
-  lamp(9, 5, 0, -3, -10, "#ffe2bd", 8);
-  // Faint, in front.
-  lamp(2, 9, -9, 3, 5, "#d9a27c", 2.2);
-  lamp(1.6, 8, 9, 3, 6, "#b592c4", 1.8);
-  lamp(8, 2, 0, 10, 3, "#8c7fa8", 1.6);
-  lamp(12, 4, 0, -9, 5, "#5c3c36", 1.2);
+  lamp(6, 12, -10, 1, -6, "#ffc489", 6.5);
+  lamp(6, 12, 10, 1, -6, "#ffc489", 6.5);
+  // In front: a big one, and a weaker one on the other side.
+  lamp(8, 10, -8, 5, 7, "#ffe6c4", 2.3);
+  lamp(4, 10, 9, 2, 6, "#ffd9ae", 1);
+  // Above, and the floor throwing some of it back.
+  lamp(9, 6, 0, 11, 2, "#ffe9cf", 1.7);
+  lamp(16, 12, 0, -10, 4, "#94806a", 0.7);
   const generator = new PMREMGenerator(renderer);
-  const target = generator.fromScene(room, 0.03);
+  const target = generator.fromScene(room, 0.09);
   generator.dispose();
   free(room);
   return target;
@@ -111,9 +125,12 @@ function start(
     if (o instanceof Mesh && o.material instanceof MeshStandardMaterial && !o.material.metalness) o.material.envMap = light.texture;
   });
   scene.add(model);
-  const behind = new DirectionalLight(silver ? "#e6eefa" : "#ffe0c0", 2);
+  const behind = new DirectionalLight(silver ? "#e6eefa" : "#ffc98f", 2.6);
   behind.position.set(4, 3, -9);
   scene.add(behind);
+  const sun = new DirectionalLight(silver ? "#ffffff" : "#ffe9c8", 0.6);
+  sun.position.set(-5, 8, 9);
+  scene.add(sun);
 
   canvas.tabIndex = 0;
   // An application gets the arrow keys from a screen reader; a picture would not.

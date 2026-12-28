@@ -8,10 +8,15 @@ import { currentVersion, readVersion } from "./live-version";
 
 const LIVE = new Set<Match["status"]>(["first_half", "half_time", "second_half", "penalties"]);
 
-/** Everything viewers may see. Voided events are left out, and so are the match and pick of sealed gambles. */
+/**
+ * Everything viewers may see. Voided events are left out, and so are the match and pick of sealed gambles. Of an opened
+ * one viewers learn only that it is open: the admins announce it on the ground, and the site shows it at full time.
+ */
 export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot {
   const events = data.events.filter((e) => !e.voided);
   const names = new Map([...data.removedPlayers, ...data.players].map((p) => [p.id, p.name]));
+  const over = new Set(data.matches.filter((m) => m.status === "finished").map((m) => m.id));
+  const openedGambles = data.openedGambles.filter((g) => over.has(g.matchId));
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? null) : null);
   const current =
     data.matches.find((m) => LIVE.has(m.status)) ??
@@ -34,8 +39,8 @@ export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot
             .map((e) => ({ ...e, playerName: nameOf(e.playerId), relatedPlayerName: nameOf(e.relatedPlayerId) })),
         }
       : null,
-    openedGambles: data.openedGambles,
-    gambles: gambleStates({ ...data, events }),
+    openedGambles,
+    gambles: gambleStates({ ...data, events }).map((g) => (openedGambles.some((o) => o.teamId === g.teamId) ? g : { ...g, pick: null })),
   };
 }
 
@@ -79,7 +84,7 @@ const snapshotOf = async (load: Load): Promise<PublicSnapshot> =>
 export const getSnapshot = (): Promise<PublicSnapshot> => snapshotOf(pageLoad());
 
 /** Never older than `version`. Null if the database has not reached it, so a made-up one costs one small shared read. */
-export async function getSnapshotSince(version: number): Promise<PublicSnapshot | null> {
+async function loadSince(version: number): Promise<Load | null> {
   let load = recentLoad();
   while (((await load.version) ?? 0) < version) {
     if (load === shared) {
@@ -89,5 +94,14 @@ export async function getSnapshotSince(version: number): Promise<PublicSnapshot 
       load = shared === load || !shared ? startLoad(reached) : shared;
     } else load = shared ?? startLoad();
   }
-  return snapshotOf(load);
+  return load;
+}
+export const getSnapshotSince = async (version: number): Promise<PublicSnapshot | null> => {
+  const load = await loadSince(version);
+  return load && snapshotOf(load);
+};
+/** The data itself, for what isn't in the snapshot. Without a version, whatever is at most a second old. */
+export async function publicTournamentSince(version: number | null): Promise<{ data: TournamentData; version: number | null } | null> {
+  const load = version === null ? pageLoad() : await loadSince(version);
+  return load && { data: await load.data, version: await load.version };
 }

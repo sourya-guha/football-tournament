@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { PageShell } from "@/components/shell";
-import { RulesOfTheCup } from "@/components/teams/rules-of-the-cup";
+import { PlayingRules, RulesOfTheCup } from "@/components/teams/rules-of-the-cup";
 import { TeamsView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
 import { getSnapshot } from "@/lib/server/snapshot";
@@ -11,7 +12,9 @@ export default async function TeamsPage() {
   const [account, { teams, standings }] = await Promise.all([headerAccount(), getSnapshot()]);
   return (
     <PageShell title="Teams" account={account}>
+      <RefreshOnChange />
       <TeamsView teams={teams} standings={standings} />
+      <PlayingRules />
       <RulesOfTheCup />
     </PageShell>
   );

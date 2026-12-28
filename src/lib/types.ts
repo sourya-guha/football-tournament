@@ -9,7 +9,8 @@ export type Pick = "win" | "loss";
 /**
  * `shot` means off target. `goal` and `penalty_goal` also count as a shot and a shot on target.
  * `own_goal` is stored against the player's own team and scored for the opponent.
- * `sub`: playerId goes off, relatedPlayerId comes on. `possession`: teamId now has the ball.
+ * `sub`: playerId goes off, relatedPlayerId comes on. After a red card has been served, playerId is the player who was
+ * sent off, and relatedPlayerId whoever fills the place, which may be the same player. `possession`: teamId now has the ball.
  * Shootout kicks never count as goals.
  */
 export type EventType =
@@ -55,6 +56,12 @@ export interface Match {
   h1EndedAt: string | null;
   h2StartedAt: string | null;
   h2EndedAt: string | null;
+  /**
+   * A knockout that is level at full time. The status stays `second_half` until the period ends: once `h2EndedAt` is
+   * set, full time has been called. Ask `stageOf` rather than reading these.
+   */
+  goldenStartedAt: string | null;
+  goldenEndedAt: string | null;
   finishedAt: string | null;
   h1StoppageS: number;
   h2StoppageS: number;
@@ -78,7 +85,7 @@ export interface MatchEvent {
   playerId: string | null;
   relatedPlayerId: string | null;
   half: 1 | 2;
-  /** Milliseconds since that half started. */
+  /** Milliseconds since that half started. In the Golden Period too, still counted from the second half. */
   clockMs: number;
   occurredAt: string;
   voided: boolean;
@@ -103,7 +110,7 @@ export interface OpenedGamble {
 export interface GambleState {
   teamId: number;
   status: "not_gambled" | "sealed" | "opened";
-  /** Once opened. */
+  /** Once opened. Viewers get it only at full time, so an opened one without a pick is still to be announced. */
   pick: Pick | null;
   /** Once its match has finished. `missed` costs a point. */
   result: "correct" | "wrong" | "drawn" | "missed" | null;

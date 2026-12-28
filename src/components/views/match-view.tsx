@@ -85,7 +85,7 @@ export function MatchView({ match, expectedAt, events: rawEvents, lineups: allLi
       ) : (
         <>
           <Scorers match={match} {...sides} events={events} className="mt-6 md:mt-10" />
-          {scheduled && match.stage !== "group" && <p className="mt-6 text-muted md:text-center">If it is level at full time, it goes straight to penalties.</p>}
+          {scheduled && match.stage !== "group" && <p className="mt-6 text-muted md:text-center">If it is level at full time, a 2-minute Golden Period follows, and then penalties.</p>}
           <div className="mt-6 md:mt-10">
             {scheduled ? (
               <section>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { breakAction, delayAction } from "@/app/console/actions";
 import { Button, buttonClass, cx, formatKickoff, LiveBadge, matchLabel, StatusMessage, TeamName } from "@/components/ui";
 import { GambleList } from "@/components/gamble/gamble-list";
+import { stageOf } from "@/lib/tournament";
 import type { Match, Stage } from "@/lib/types";
 import { ConsoleFrame } from "./frame";
 import { useConnection, useStore } from "./provider";
@@ -140,9 +141,9 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
                     <TeamName team={team(m.awayTeamId)} placeholder={slots?.[1]} className="col-start-1 row-start-2" />
                   </span>
                   <span className={cx("max-sm:col-start-2 sm:text-right", m.status === "scheduled" && !isNext && "max-sm:sr-only")}>
-                    {isLive ? <LiveBadge phase={PHASES[m.status].toLowerCase()} />
+                    {isLive ? <LiveBadge phase={PHASES[stageOf(m)].toLowerCase()} />
                       : isNext ? <span className="font-semibold text-accent">Next, set line-ups</span>
-                      : <span className="text-muted">{m.walkoverWinnerId !== null ? "Walkover" : PHASES[m.status]}</span>}
+                      : <span className="text-muted">{m.walkoverWinnerId !== null ? "Walkover" : PHASES[stageOf(m)]}</span>}
                   </span>
                 </Link>
               </li>

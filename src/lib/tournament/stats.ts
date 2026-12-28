@@ -1,9 +1,11 @@
 import type { EventType, LineupEntry, Match, MatchEvent } from "../types";
-import { halfElapsedMs } from "./clock";
+import { goldenElapsedMs, goldenFromMs, halfElapsedMs } from "./clock";
 import { countedEvents, matchScore } from "./score";
 import { RED_CARD_POINTS, YELLOW_CARD_POINTS } from "./standings";
 
 export const PLAYERS_PER_SIDE = 6;
+/** The playing rules: a red card is this much playing time off, a player short. */
+export const RED_CARD_MS = 10 * 60_000;
 
 export interface StatCounts {
   goals: number;
@@ -55,7 +57,7 @@ const noCounts = (): StatCounts => ({
 
 const isAssisted = (e: MatchEvent) => e.type === "goal" && e.relatedPlayerId !== null;
 
-const inOrder = (events: MatchEvent[]) =>
+export const inOrder = (events: MatchEvent[]) =>
   [...events].sort(
     (a, b) => a.half - b.half || a.clockMs - b.clockMs || Date.parse(a.occurredAt) - Date.parse(b.occurredAt),
   );
@@ -103,8 +105,19 @@ function possessionPct(match: Match, counted: MatchEvent[], nowMs: number | unde
   return total === 0 ? null : Math.round((home / total) * 100);
 }
 
+/** Playing time in this match up to `nowMs`, and at an event. Half time and the wait for the Golden Period don't count. */
+export function playingTime(match: Match, nowMs: number) {
+  const h1 = halfElapsedMs(match, 1, nowMs);
+  const full = h1 + halfElapsedMs(match, 2, nowMs);
+  const total = full + goldenElapsedMs(match, nowMs);
+  const from = goldenFromMs(match);
+  const at = (e: MatchEvent) =>
+    e.half === 1 ? Math.min(e.clockMs, h1) : e.clockMs >= from ? Math.min(full + e.clockMs - from, total) : Math.min(h1 + e.clockMs, full);
+  return { total, at };
+}
+
 /** Replays substitutions and red cards. `onChange` hears of each player coming on or going off. */
-function replayPitch(
+export function replayPitch(
   match: Match,
   lineups: LineupEntry[],
   events: MatchEvent[],
@@ -113,7 +126,9 @@ function replayPitch(
   const onPitchTeam = new Map<string, number>();
   const sentOff = new Map<string, number>();
   const enter = (playerId: string, teamId: number, event: MatchEvent | null) => {
-    if (onPitchTeam.has(playerId) || sentOff.has(playerId)) return;
+    // Whoever was sent off may return, but only by a change that says so.
+    if (onPitchTeam.has(playerId)) return;
+    sentOff.delete(playerId);
     onPitchTeam.set(playerId, teamId);
     onChange?.(playerId, teamId, true, event);
   };
@@ -137,19 +152,32 @@ function replayPitch(
   return onPitchTeam;
 }
 
+export interface Suspension {
+  playerId: string;
+  /** Playing time left before the team may have that place back. 0 once it may. */
+  leftMs: number;
+}
 export interface PitchSide {
   playerIds: string[];
-  /** 6 minus red cards. */
-  allowed: number;
+  /** Places lost to a red card and not filled again yet, the first one first. */
+  suspended: Suspension[];
 }
 
 /** Who is on the pitch now, for the console. */
-export function onPitch(match: Match, lineups: LineupEntry[], events: MatchEvent[]): { home: PitchSide; away: PitchSide } {
+export function onPitch(match: Match, lineups: LineupEntry[], events: MatchEvent[], nowMs: number): { home: PitchSide; away: PitchSide } {
   const current = [...replayPitch(match, lineups, events)];
-  const counted = countedEvents(match, events);
+  const time = playingTime(match, nowMs);
+  const suspended = new Map<string, { teamId: number; at: number }>();
+  for (const e of inOrder(countedEvents(match, events))) {
+    if (e.playerId === null) continue;
+    if (e.type === "red") suspended.set(e.playerId, { teamId: e.teamId, at: time.at(e) });
+    // The place is filled, by that player or by another.
+    else if (e.type === "sub") suspended.delete(e.playerId);
+  }
   const side = (teamId: number | null): PitchSide => ({
     playerIds: current.filter(([, team]) => team === teamId).map(([playerId]) => playerId),
-    allowed: Math.max(0, PLAYERS_PER_SIDE - counted.filter((e) => e.type === "red" && e.teamId === teamId).length),
+    suspended: [...suspended].filter(([, s]) => s.teamId === teamId)
+      .map(([playerId, s]) => ({ playerId, leftMs: Math.max(0, s.at + RED_CARD_MS - time.total) })),
   });
   return { home: side(match.homeTeamId), away: side(match.awayTeamId) };
 }
@@ -181,11 +209,8 @@ export function playerStats(events: MatchEvent[], matches: Match[], lineups: Lin
     }
 
     if (match.status === "scheduled" || match.walkoverWinnerId !== null) continue;
-    const h1Ms = halfElapsedMs(match, 1, nowMs);
-    const fullMs = h1Ms + halfElapsedMs(match, 2, nowMs);
-    /** Playing time elapsed at an event, leaving out half time. */
-    const timeOf = (e: MatchEvent | null) =>
-      e === null ? 0 : e.half === 1 ? Math.min(e.clockMs, h1Ms) : Math.min(h1Ms + e.clockMs, fullMs);
+    const { total: fullMs, at } = playingTime(match, nowMs);
+    const timeOf = (e: MatchEvent | null) => (e === null ? 0 : at(e));
 
     const cameOnAt = new Map<string, number>();
     const appeared = new Set<string>();

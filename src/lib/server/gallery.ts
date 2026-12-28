@@ -14,7 +14,7 @@ type User = AppUser | null;
 interface PhotoRow { id: string; small_path: string; large_path: string; width: number; height: number; caption: string }
 
 const bucket = () => db().storage.from("gallery");
-const urlOf = (path: string) => bucket().getPublicUrl(path).data.publicUrl;
+const urlOf = (path: string) => `/files/gallery/${path}`;
 const toPhoto = (r: PhotoRow): GalleryPhoto => ({
   id: r.id, smallUrl: urlOf(r.small_path), largeUrl: urlOf(r.large_path), width: r.width, height: r.height, caption: r.caption,
 });

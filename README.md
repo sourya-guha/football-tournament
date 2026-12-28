@@ -19,7 +19,7 @@ Six teams play 13 matches in a day. Admins record each match on a laptop, and ev
 
 - **Scores are never typed in.** The score, table and stats are worked out from the recorded events, so undoing a goal corrects everything.
 - **It survives bad internet.** The match console keeps recording offline and sends everything once the connection returns, without doubles.
-- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. All gambles lock when the tournament's first match kicks off. An admin opens each one at half time of its match.
+- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. All gambles lock when the tournament's first match kicks off. At half time an admin opens it and announces it on the ground, and the site shows it at full time.
 
 ## How it works
 

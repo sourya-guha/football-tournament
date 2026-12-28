@@ -37,14 +37,15 @@ export const toTeam = (r: any): Team => ({
 
 export const toPlayer = (r: any): Player => ({
   id: r.id, teamId: r.team_id, name: r.name, jerseyNo: r.jersey_no, position: r.position, squadRole: r.squad_role, batchYear: r.batch_year,
-  photoUrl: r.photo_path ? db().storage.from("photos").getPublicUrl(r.photo_path).data.publicUrl : null,
+  photoUrl: r.photo_path ? `/files/photos/${r.photo_path}` : null,
 });
 
 export const toMatch = (r: any): Match => ({
   id: r.id, stage: r.stage, homeTeamId: r.home_team_id, awayTeamId: r.away_team_id, status: r.status,
   plannedAt: new Date(r.planned_at).toISOString(), delayMin: r.delay_min, breakBeforeMin: r.break_before_min, breakLabel: r.break_label,
   halfLengthS: r.half_length_s, h1StartedAt: iso(r.h1_started_at), h1EndedAt: iso(r.h1_ended_at),
-  h2StartedAt: iso(r.h2_started_at), h2EndedAt: iso(r.h2_ended_at), finishedAt: iso(r.finished_at),
+  h2StartedAt: iso(r.h2_started_at), h2EndedAt: iso(r.h2_ended_at),
+  goldenStartedAt: iso(r.golden_started_at), goldenEndedAt: iso(r.golden_ended_at), finishedAt: iso(r.finished_at),
   h1StoppageS: r.h1_stoppage_s, h2StoppageS: r.h2_stoppage_s, walkoverWinnerId: r.walkover_winner_id, version: r.version,
 });
 

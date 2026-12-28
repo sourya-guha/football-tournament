@@ -8,7 +8,7 @@ const RESULTS: Record<NonNullable<GambleState["result"]>, string> = {
   missed: "Out of matches, −1 point",
 };
 
-/** How each team's gamble stands. Never say which match a sealed one is on: that stays private until half time. */
+/** How each team's gamble stands. Never say which match a sealed one is on: that stays private. An opened one without a pick shows only that it is open. */
 export function GambleList({ teams, gambles, narrow = false }: {
   teams: Team[];
   gambles: GambleState[];
@@ -31,12 +31,12 @@ export function GambleList({ teams, gambles, narrow = false }: {
 }
 
 export function GambleStatus({ gamble: { status, pick, result }, className }: { gamble: GambleState; className?: string }) {
-  const detail = result ? RESULTS[result] : status === "opened" ? "Match not finished" : null;
+  const detail = result ? RESULTS[result] : status !== "opened" ? null : pick ? "Match not finished" : "Announced on the ground";
   return (
     <span className={cx("shrink-0", className)}>
       {status === "not_gambled" && <span className="text-muted">Not gambled</span>}
       {status === "sealed" && <span className="font-semibold text-accent">Gambled, not opened</span>}
-      {status === "opened" && <span className="font-semibold text-ink">Opened: {pick === "win" ? "a win" : "a loss"}</span>}
+      {status === "opened" && <span className="font-semibold text-ink">Opened{pick && (pick === "win" ? ": a win" : ": a loss")}</span>}
       {detail && (
         <span className={cx("block text-sm", result === "correct" ? "text-good" : result ? "text-bad" : "text-muted")}>{detail}</span>
       )}

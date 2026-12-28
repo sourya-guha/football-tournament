@@ -16,7 +16,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    ```
 
 4. **Authentication, URL configuration:** Site URL `https://your-domain`. Redirect URLs: `https://your-domain/**`, and the `vercel.app` address in the same form while testing.
-5. **Authentication, Email:** keep "Confirm email" **on**, minimum password length 8. Someone could otherwise sign up with another person's address.
+5. **Authentication, Email:** keep "Confirm email" **on**, minimum password length 8. The site's own sign-up (`/api/signup`) needs no email and marks the account instead; this setting closes the way round it.
 
 ## 2. Vercel
 
@@ -96,7 +96,7 @@ Clear the practice matches but keep accounts and squads: see "Clean start" in `O
 
 - **Scores stop being instant:** phones go back to asking every 5 seconds by themselves. Nothing needs doing.
 - **A new version broke something:** Vercel, Deployments, choose the last good one, Instant Rollback.
-- **Data was damaged:** restore the latest backup. The command shows what it will do and changes nothing until you confirm the address. Picture files are not in a backup, only the list of them. Pictures added after the backup leave the gallery, and the command names any it can't bring back.
+- **Data was damaged:** restore the latest backup. The site makes one after every match: download it from Knockouts and backups, or from the private `backups` bucket in Supabase Storage. The command shows what it will do and changes nothing until you confirm the address. Picture files are not in a backup, only the list of them. Pictures added after the backup leave the gallery, and the command names any it can't bring back.
 
   ```powershell
   node --env-file=.env.production.local scripts/restore-backup.mjs backup.json

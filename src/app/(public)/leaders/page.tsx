@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { PageShell } from "@/components/shell";
 import { LeadersView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
@@ -12,6 +13,7 @@ export default async function LeadersPage() {
   const stats = playerStats(data.events, data.matches, data.lineups, new Date().getTime());
   return (
     <PageShell title="Leaders" account={account}>
+      <RefreshOnChange />
       <LeadersView stats={stats} players={[...data.players, ...data.removedPlayers]} teams={data.teams} />
     </PageShell>
   );

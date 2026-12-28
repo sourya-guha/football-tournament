@@ -1,3 +1,4 @@
+import { goldenFromMs } from "@/lib/tournament/clock";
 import type { EventType, Match, MatchEvent, Stage, Team } from "@/lib/types";
 
 export const EVENT_LABELS: Record<EventType, string> = {
@@ -30,9 +31,11 @@ export function matchLabel(match: Pick<Match, "id" | "stage">): string {
   return match.stage === "group" ? `Match ${match.id}` : STAGE_LABELS[match.stage];
 }
 
-/** Minute as football counts it: the first minute is 1', and stoppage reads 13+2'. */
-export function eventMinute(event: Pick<MatchEvent, "half" | "clockMs">, halfLengthS: number): string {
-  const perHalf = Math.round(halfLengthS / 60);
+/** Minute as football counts it: the first minute is 1', stoppage reads 13+2', and the Golden Period GP 1'. */
+export function eventMinute(event: Pick<MatchEvent, "half" | "clockMs">, match: Pick<Match, "halfLengthS" | "h2StartedAt" | "goldenStartedAt">): string {
+  const golden = event.half === 2 ? event.clockMs - goldenFromMs(match) : -1;
+  if (golden >= 0) return `GP ${Math.floor(golden / 60_000) + 1}'`;
+  const perHalf = Math.round(match.halfLengthS / 60);
   const minute = Math.floor(event.clockMs / 60_000) + 1;
   const end = perHalf * event.half;
   return minute > perHalf ? `${end}+${minute - perHalf}'` : `${end - perHalf + minute}'`;

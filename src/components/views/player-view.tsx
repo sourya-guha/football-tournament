@@ -97,7 +97,7 @@ export function PlayerView({ player, teams, matches, events, lineups, serverNow 
                           <li key={e.id} className="flex items-center gap-3">
                             <Icon name={e.type} size={22} className={!assist && (e.type === "goal" || e.type === "penalty_goal") ? "text-accent" : "text-muted"} />
                             <span>{assist ? "Assist" : EVENT_LABELS[e.type]}</span>
-                            {!kick && <span className="figures text-lg">{eventMinute(e, match.halfLengthS)}</span>}
+                            {!kick && <span className="figures text-lg">{eventMinute(e, match)}</span>}
                           </li>
                         );
                       })}

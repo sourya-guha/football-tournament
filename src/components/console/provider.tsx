@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import type { QueueSnapshot } from "@/lib/offline/queue";
 import { queueStatusText, useQueue, useQueueStatus } from "@/lib/offline/use-queue";
 import { onPitch } from "@/lib/tournament";
-import type { MatchEvent, Player, Team } from "@/lib/types";
+import type { Player, Team } from "@/lib/types";
 import { useToast } from "@/components/ui";
 import { applyQueue, type Merged } from "./merge";
 import { ConsoleStore, type StoreSnapshot } from "./store";
@@ -62,6 +62,20 @@ export function useServerNow(initial: string): number {
   );
 }
 
+/** The same, by the second, and standing still while it isn't needed. */
+function useServerSecond(initial: string | null, needed: boolean): number {
+  const store = useStore();
+  return useSyncExternalStore(
+    useCallback((tick: () => void) => {
+      if (!needed) return () => {};
+      const timer = setInterval(tick, 500);
+      return () => clearInterval(timer);
+    }, [needed]),
+    () => (needed ? Math.floor(store.now() / 1000) * 1000 : 0),
+    () => (needed && initial ? Date.parse(initial) : 0),
+  );
+}
+
 export interface MatchView extends Merged {
   state: ConsoleState;
   home: Team | null;
@@ -71,17 +85,19 @@ export interface MatchView extends Merged {
   pitch: (teamId: number) => Player[];
   /** Everyone else who may still come on. Players who arrive late count too, line-up or not. */
   bench: (teamId: number) => Player[];
-  sentOff: (teamId: number) => Player[];
+  /** Places lost to a red card and still empty, and how much longer they must stay so. */
+  suspended: (teamId: number) => { player: Player; leftMs: number }[];
 }
 
 const byNumber = (a: Player, b: Player) => a.jerseyNo - b.jerseyNo;
 
-export function buildView(state: ConsoleState, merged: Merged): MatchView {
+export function buildView(state: ConsoleState, merged: Merged, nowMs: number): MatchView {
   const { match, events } = merged;
   const everyone = new Map([...state.removedPlayers, ...state.players].map((p) => [p.id, p]));
-  const pitch = onPitch(match, state.lineups, events);
+  const pitch = onPitch(match, state.lineups, events, nowMs);
   const on = new Set([...pitch.home.playerIds, ...pitch.away.playerIds]);
-  const off = new Set(events.filter((e: MatchEvent) => !e.voided && e.type === "red").map((e) => e.playerId));
+  const suspended = [...pitch.home.suspended, ...pitch.away.suspended];
+  const off = new Set(suspended.map((s) => s.playerId));
   const pick = (ids: Iterable<string>, teamId: number) =>
     [...ids].flatMap((id) => everyone.get(id) ?? []).filter((p) => p.teamId === teamId).sort(byNumber);
   const benched = state.players.filter((p) => !on.has(p.id) && !off.has(p.id)).map((p) => p.id);
@@ -93,7 +109,10 @@ export function buildView(state: ConsoleState, merged: Merged): MatchView {
     player: (id) => (id === null ? null : (everyone.get(id) ?? null)),
     pitch: (teamId) => pick(on, teamId),
     bench: (teamId) => pick(benched, teamId),
-    sentOff: (teamId) => state.players.filter((p) => off.has(p.id) && p.teamId === teamId).sort(byNumber),
+    suspended: (teamId) => suspended.flatMap(({ playerId, leftMs }) => {
+      const player = everyone.get(playerId);
+      return player?.teamId === teamId ? [{ player, leftMs }] : [];
+    }),
   };
 }
 
@@ -108,5 +127,8 @@ export function useMatchView(matchId: number, initial: ConsoleState | null): Mat
   }, [store, matchId, initial]);
 
   const state = matches.get(matchId) ?? initial;
-  return useMemo(() => (state ? buildView(state, applyQueue(state, items, retryVersions)) : null), [state, items, retryVersions]);
+  const merged = useMemo(() => (state ? applyQueue(state, items, retryVersions) : null), [state, items, retryVersions]);
+  // Only the countdown after a red card depends on the time, so without one the screen isn't drawn again each second.
+  const second = useServerSecond(state?.serverNow ?? null, merged?.events.some((e) => e.type === "red" && !e.voided) ?? false);
+  return useMemo(() => (state && merged ? buildView(state, merged, second) : null), [state, merged, second]);
 }

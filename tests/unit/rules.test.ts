@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PLAYING_RULES } from "@/components/teams/playing-rules";
 import { RULES } from "@/components/teams/rules";
 import { STARTERS } from "@/components/console/lineup";
+import { KICKS_EACH } from "@/components/console/merge";
 import {
-  computeStandings, DRAW_POINTS, gamblePoints, HALF_TIME_MIN, matchScore, RED_CARD_POINTS, resolveBracket, WALKOVER_GOALS, WIN_POINTS,
+  computeStandings, DRAW_POINTS, gamblePoints, GOLDEN_PERIOD_S, HALF_TIME_MIN, halfLengths, RED_CARD_MS, matchScore, RED_CARD_POINTS, resolveBracket, WALKOVER_GOALS, WIN_POINTS,
   YELLOW_CARD_POINTS,
 } from "@/lib/tournament";
 import type { GambleRecord } from "@/lib/types";
@@ -36,12 +38,27 @@ it("states the format as it is played", () => {
 
 it("states the match lengths the database uses", () => {
   const group = /half_length_s integer not null default (\d+)/.exec(migration("20261227000001_tables"))![1];
-  const knockout = /set half_length_s = (\d+)/.exec(migration("20261228000009_knockouts_and_colours"))![1];
-  for (const [label, seconds] of [["Group matches", group], ["Final", knockout]]) {
-    const [, first, rest, second] = new RegExp(`${label}: (\\d+) minutes, a (\\d+) minute break, (\\d+) minutes`).exec(section("length"))!;
-    expect([first, second].map((m) => Number(m) * 60), label).toEqual([Number(seconds), Number(seconds)]);
-    expect(Number(rest)).toBe(HALF_TIME_MIN);
-  }
+  const [, first, rest, second] = /Group matches: (\d+) minutes, a (\d+) minute break, (\d+) minutes/.exec(section("length"))!;
+  expect([first, second].map((m) => Number(m) * 60)).toEqual([Number(group), Number(group)]);
+  expect(Number(rest)).toBe(HALF_TIME_MIN);
+  const said = [...section("length").matchAll(/(\d+) to (\d+) minutes a half/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  const ends = (stage: "q1" | "final") => [halfLengths(stage)[0], halfLengths(stage).at(-1)];
+  expect(said).toEqual([ends("q1"), ends("final")]);
+  // The knockouts start at the shortest.
+  const starts = [...migration("20261229000019_knockout_lengths").matchAll(/\((\d+), (\d+), '/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  expect(starts).toEqual([[10, 900], [11, 900], [12, 900], [13, 1020]]);
+  expect(starts.map(([, s]) => s! / 60)).toEqual([15, 15, 15, 17]);
+});
+
+it("says the same in the official playing rules", () => {
+  const official = PLAYING_RULES.flatMap((s) => s.lines).join("\n");
+  expect(official).toContain(`Each half lasts ${halfLengths("q1")[0]} to ${halfLengths("q1").at(-1)} minutes. In the Final, each half lasts ${halfLengths("final")[0]} to ${halfLengths("final").at(-1)}`);
+  expect(official).toContain(`each half lasts ${halfLengths("group")[0]} minutes, with a ${HALF_TIME_MIN}-minute half-time break`);
+  expect(official).toContain(`win +${WIN_POINTS}, draw +${DRAW_POINTS}, loss 0`);
+  for (const text of [official, section("knockouts")]) expect(text).toContain(`${GOLDEN_PERIOD_S / 60}-minute Golden Period`);
+  for (const text of [official, section("players")]) expect(text).toContain(`${RED_CARD_MS / 60_000} minutes`);
+  expect(official).toContain(`${KICKS_EACH} for each team`);
+  expect(section("knockouts")).toContain(`${KICKS_EACH} penalties each`);
 });
 
 it("states the points", () => {
@@ -109,7 +126,7 @@ describe("level on points", () => {
   });
 });
 
-it("states who meets whom in the knockouts, and that a draw goes to penalties", () => {
+it("states who meets whom in the knockouts, and that penalties settle one that stays level", () => {
   const labels = resolveBracket(null, [], []).matches.map((m) => `${m.homeLabel} v ${m.awayLabel}`.toLowerCase().replaceAll(" place", "").replaceAll("winner of eliminator", "winner of the eliminator"));
   const said = section("knockouts").toLowerCase().replaceAll("the loser", "loser").replaceAll("the winner", "winner");
   for (const label of labels) expect(said).toContain(label);
@@ -118,5 +135,4 @@ it("states who meets whom in the knockouts, and that a draw goes to penalties", 
   const final = dayPlan().map((m) => (m.id === 13 ? { ...m, homeTeamId: 1, awayTeamId: 2, status: "finished" as const } : m));
   const events = [...goals(13, 1, 1), ...goals(13, 2, 1), ev(13, 2, "shootout_scored")];
   expect(resolveBracket(null, final, events).championId).toBe(2);
-  expect(said).toContain("straight to penalties");
 });

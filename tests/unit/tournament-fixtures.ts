@@ -13,7 +13,7 @@ export function makeMatch(over: Partial<Match> = {}): Match {
   return {
     id: 1, stage: "group", homeTeamId: 4, awayTeamId: 5, status: "scheduled", plannedAt: at("09:30"),
     delayMin: 0, breakBeforeMin: 0, breakLabel: null, halfLengthS: 780,
-    h1StartedAt: null, h1EndedAt: null, h2StartedAt: null, h2EndedAt: null, finishedAt: null,
+    h1StartedAt: null, h1EndedAt: null, h2StartedAt: null, h2EndedAt: null, goldenStartedAt: null, goldenEndedAt: null, finishedAt: null,
     h1StoppageS: 0, h2StoppageS: 0, walkoverWinnerId: null, version: 0, ...over,
   };
 }

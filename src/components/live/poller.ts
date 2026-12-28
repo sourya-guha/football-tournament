@@ -9,7 +9,7 @@ export const POLL_MS = 5000;
 /** While the stream reports changes, ask this often anyway. */
 export const SAFETY_MS = 60_000;
 /** After a change, phones ask within this time rather than all at once, so the first fills the cache for the rest. */
-export const SPREAD_MS = 700;
+export const SPREAD_MS = 300;
 const JITTER_MS = 500;
 const MAX_BACKOFF_MS = 30_000;
 const TIMEOUT_MS = 8000;

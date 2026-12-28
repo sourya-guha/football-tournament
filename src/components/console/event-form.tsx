@@ -54,7 +54,8 @@ function Form({ view, recorder, event, onClose }: { view: MatchView; recorder: R
     if (typed === null) return setError("Write the time as minutes and seconds, such as 7:05.");
     if (needsPlayer(fields.type) && !fields.playerId) return setError("Choose the player.");
     if (fields.type === "sub" && !fields.relatedPlayerId) return setError("Choose who came on.");
-    if (fields.playerId && fields.playerId === fields.relatedPlayerId) return setError("Choose two different players.");
+    // The same player off and on is one who came back after a red card.
+    if (fields.playerId && fields.playerId === fields.relatedPlayerId && fields.type !== "sub") return setError("Choose two different players.");
     // An unchanged time keeps its exact milliseconds, and with them its place in the order.
     const clockMs = time === timeText(fields.clockMs) ? fields.clockMs : typed;
     const clean: EventFields = {

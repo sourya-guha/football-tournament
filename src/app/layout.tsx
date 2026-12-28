@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Saira_Condensed, Sofia_Sans } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { OfflinePage } from "@/components/shell/offline-page";
 import "./globals.css";
 
 const saira = Saira_Condensed({ subsets: ["latin"], weight: ["600", "800", "900"], variable: "--font-saira", display: "swap" });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${saira.variable} ${sofiaSans.variable}`}>
       <body>
         <ToastProvider>{children}</ToastProvider>
+        <OfflinePage />
       </body>
     </html>
   );

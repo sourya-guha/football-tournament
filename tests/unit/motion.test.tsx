@@ -6,6 +6,8 @@ import { AnimatedStandings, ChampionMoment, GambleReveal, GoalMoment, SealGamble
 import { forgetSeenEvents } from "@/components/motion/use-once-per-event";
 import { ScoreDigits, StandingsTable } from "@/components/ui";
 
+const match = { halfLengthS: 780, h2StartedAt: null, goldenStartedAt: null };
+
 const [, , , inter, gooners] = teams;
 
 function setMotion(reduced: boolean) {
@@ -98,21 +100,21 @@ describe("useOncePerEvent", () => {
 
 describe("goals", () => {
   it("words each kind of goal, and gives own goals to the other side", () => {
-    expect(toGoal(event("goal", 4, 2, "5:48", "Dipto"), inter, gooners, 780)).toMatchObject({ side: "home", headline: "Goal!", detail: "Dipto, 19'" });
-    expect(toGoal(event("penalty_goal", 5, 1, "13:10", "Joy"), inter, gooners, 780)).toMatchObject({
+    expect(toGoal(event("goal", 4, 2, "5:48", "Dipto"), inter, gooners, match)).toMatchObject({ side: "home", headline: "Goal!", detail: "Dipto, 19'" });
+    expect(toGoal(event("penalty_goal", 5, 1, "13:10", "Joy"), inter, gooners, match)).toMatchObject({
       side: "away", headline: "Penalty scored", detail: "Joy, 13+1'", spoken: "Goal for Gooners FC. Penalty scored by Joy, minute 13 plus 1.",
     });
-    expect(toGoal(event("own_goal", 4, 1, "2:00", "Rick"), inter, gooners, 780)).toMatchObject({
+    expect(toGoal(event("own_goal", 4, 1, "2:00", "Rick"), inter, gooners, match)).toMatchObject({
       side: "away", headline: "Own goal", detail: "Rick, 3', for Gooners", spoken: "Goal for Gooners FC. Own goal by Rick, minute 3.",
     });
-    expect(toGoal(event("goal", 5, 1, "2:00"), inter, gooners, 780)).toMatchObject({ detail: "Gooners, 3'", spoken: "Goal for Gooners FC. In minute 3." });
-    expect(toGoal(event("penalty_miss", 4, 1, "2:00"), inter, gooners, 780)).toBeNull();
-    expect(toGoal({ ...event("goal", 4, 1, "2:00"), voided: true }, inter, gooners, 780)).toBeNull();
+    expect(toGoal(event("goal", 5, 1, "2:00"), inter, gooners, match)).toMatchObject({ detail: "Gooners, 3'", spoken: "Goal for Gooners FC. In minute 3." });
+    expect(toGoal(event("penalty_miss", 4, 1, "2:00"), inter, gooners, match)).toBeNull();
+    expect(toGoal({ ...event("goal", 4, 1, "2:00"), voided: true }, inter, gooners, match)).toBeNull();
   });
 
   it("queues goals that arrive together and passes over one that was undone", () => {
     const [a, b, c] = [event("goal", 4, 1, "1:00"), event("goal", 5, 1, "2:00"), event("goal", 4, 1, "3:00")];
-    const { result, rerender } = renderHook(({ events }) => useGoals(events, inter, gooners, 780, true), { initialProps: { events: [a!] } });
+    const { result, rerender } = renderHook(({ events }) => useGoals(events, inter, gooners, match, true), { initialProps: { events: [a!] } });
     expect(result.current.goal).toBeNull();
     rerender({ events: [a!, b!, c!] });
     expect(result.current.goal?.id).toBe(b!.id);
@@ -125,7 +127,7 @@ describe("goals", () => {
   it("announces the goal and leaves the score as it was", async () => {
     const onDone = vi.fn();
     render(
-      <GoalMoment goal={toGoal(event("goal", 4, 1, "2:00", "Dipto"), inter, gooners, 780)} onDone={onDone}>
+      <GoalMoment goal={toGoal(event("goal", 4, 1, "2:00", "Dipto"), inter, gooners, match)} onDone={onDone}>
         <ScoreDigits home={2} away={1} homeName="Inter Mommy" awayName="Gooners FC" />
       </GoalMoment>,
     );

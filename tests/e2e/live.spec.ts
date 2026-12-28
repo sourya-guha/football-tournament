@@ -111,20 +111,25 @@ test("a goal and the final whistle reach open pages without reloading", async ({
   for (const p of [page, match, table]) expect(await kept(p)).toBe(true);
 });
 
-test("an opened gamble plays once, and not again after a reload", async ({ page }) => {
+test("an opened gamble is only named at half time, plays once at full time, and not again after a reload", async ({ page }) => {
   await resetDb();
   const admin = await createUser("admin");
   await createSquads([4, 5]);
   await placeGamble(1, 4, "win");
   await playMatch(1, "first_half", admin, { home: 1 });
   await page.waitForTimeout(1100);
-  await page.goto("/", FIRST_VISIT);
+  await page.goto("/matches/1", FIRST_VISIT);
   await expect(page.getByText("Inter Mommy 1, Gooners FC 0").first()).toBeAttached();
   const spoken = page.getByText("Inter Mommy opened their gamble: we win.");
   await expect(page.locator("main")).not.toContainText(/gamble:|sealed/i);
 
   await step("end_first_half", 1, admin);
   await sql("update public.gambles set opened_at = now(), opened_pick = 'win' where match_id = 1"); // what the admin's button does
+  const live = async () => (await page.request.get("/api/live")).json();
+  await expect.poll(async () => (await live()).gambles.find((g: { teamId: number }) => g.teamId === 4), SOON).toMatchObject({ status: "opened", pick: null });
+  expect((await live()).openedGambles).toEqual([]);
+  await expect(spoken).toHaveCount(0);
+  for (const fn of ["start_second_half", "end_second_half"]) await step(fn, 1, admin);
   await expect(page.getByRole("button", { name: "Tap to skip" })).toBeVisible(SOON);
   await shot(page, "reveal");
   await expect(spoken).toBeAttached(SOON);

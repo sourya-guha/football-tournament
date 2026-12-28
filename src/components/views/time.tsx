@@ -9,7 +9,7 @@ import { useServerNow, type ServerTime } from "./use-server-now";
 
 /** The running clock. Hidden from screen readers, which hear phases and goals instead. */
 export function MatchClockText({ match, time, className }: { match: Match; time: ServerTime; className?: string }) {
-  const start = match.status === "second_half" ? match.h2StartedAt : match.h1StartedAt;
+  const start = match.goldenStartedAt ?? (match.status === "second_half" ? match.h2StartedAt : match.h1StartedAt);
   const clock = matchClock(match, useServerNow(time, 1000, start ? Date.parse(start) : 0));
   if (!clock.isRunning) return null;
   const added = Math.round(clock.stoppageAnnouncedS / 60);

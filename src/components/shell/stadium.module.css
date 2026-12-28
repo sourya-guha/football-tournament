@@ -14,6 +14,23 @@
   background: linear-gradient(#06163a99, #06163a4d 45%, #06163a);
 }
 
+/* The whole ground, as wide as the screen and never cropped. Words stand on the dark sky above it, or on glass. */
+.turf .pitch {
+  inset: 0 0 auto;
+  aspect-ratio: 2000 / 1060;
+  background: url("/scene/turf.webp") 50% 0 / 100% 100%;
+  opacity: 1;
+  animation: none;
+  mask: linear-gradient(#000 93%, transparent);
+}
+.turf .shade {
+  background: linear-gradient(#06163acc, #06163a00 max(5rem, 14vw));
+}
+.turf .beam {
+  opacity: 0;
+  animation: none;
+}
+
 .beam {
   position: absolute;
   top: -6%;

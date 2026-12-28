@@ -56,7 +56,7 @@ const COLUMNS: Column[] = [
 const LAPTOP = "hidden md:table-cell";
 
 /**
- * The points table, on white wherever it stands. Position on the team's colour, and a blue line under the top 4.
+ * The points table, on white unless `glass`. Position on the team's colour, and a blue line under the top 4.
  * Phones show P, GD and points; tapping a row shows the rest. Rows carry data-team-id so changes can be animated.
  */
 export function StandingsTable({
@@ -66,6 +66,7 @@ export function StandingsTable({
   heading,
   caption = "Points table",
   linkTeams = true,
+  glass = false,
 }: {
   rows: StandingRow[];
   teams: Team[];
@@ -76,6 +77,8 @@ export function StandingsTable({
   /** Read out by screen readers. */
   caption?: string;
   linkTeams?: boolean;
+  /** See-through navy, for standing on a picture. */
+  glass?: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
@@ -85,7 +88,7 @@ export function StandingsTable({
   const title = "py-1 text-sm font-semibold text-muted";
 
   return (
-    <div className="day overflow-hidden rounded-card pt-3 shadow-card outline outline-line md:pt-4">
+    <div className={cx("overflow-hidden rounded-card pt-3 shadow-card outline outline-line md:pt-4", glass ? "bg-[#06163abf]" : "day")}>
       {heading && <div className="px-4 pb-1 font-headline text-section font-extrabold md:pb-2">{heading}</div>}
       <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
@@ -133,7 +136,10 @@ export function StandingsTable({
                       {row.position}
                     </span>
                   </td>
-                  <th scope="row" className="bg-linear-to-r from-[color-mix(in_srgb,var(--team)_20%,#fff)] to-white px-1.5 text-left font-bold">
+                  <th scope="row" className={cx(
+                    "bg-linear-to-r px-1.5 text-left font-bold",
+                    glass ? "from-[color-mix(in_srgb,var(--team)_38%,transparent)] to-transparent" : "from-[color-mix(in_srgb,var(--team)_20%,#fff)] to-white",
+                  )}>
                     {/* The press bubbles to the row, so the whole row works as one target. */}
                     <button
                       type="button"

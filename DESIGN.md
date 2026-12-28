@@ -97,6 +97,9 @@ A timeline under every scoreboard. Home events sit above the line, away events b
 The table keeps its place directly below in every state.
 
 ### Other viewer screens
+- **Table page:** the table stands on a photo of a floodlit small-sided turf (`Stadium scene="turf"`), shown whole and never cropped. On a phone it is above the table; on a laptop it is behind it, and the table is see-through navy.
+- **Team page formation:** the whole squad on striped turf by position, with C and VC marks. It is not a line-up, and the caption says so.
+- **Trophies:** polished gold (silver for the runner-up) and black lacquer, lit like a photo studio.
 - **Points table:** position on the team's colour, team, P, GD and points on phones; W, D, L, form and gamble as well on laptops. Tapping a row on a phone shows the rest. A blue line marks the top 4, and a note explains any tie-break used.
 - **Matches:** the day's list with lunch and breaks, then **Road to the Final**: a connected bracket on laptops, and the four matches in order on phones.
 - **Match:** scoreboard, Man of the Match, events, line-ups, stats.
@@ -104,6 +107,7 @@ The table keeps its place directly below in every state.
 - **Awards:** the two cups large, then five trophies, then Man of the Match for every match.
   - Every card is a picture marked "Open in 3D" (just "3D" on the small cards). Six are the real photos; the Winner and the Runner-up are stills of their 3D models, in the same mood. Pictures tilt under a mouse or a sideways drag. The Awards page loads no 3D.
   - Man of the Match keeps its list, with one link to its trophy in 3D.
+- **Trophies look old, not polished:** satin metal with tarnish, light from behind through drifting smoke, as in the real photos.
 - **Trophy in 3D**, one page for each of the eight awards, with links to the previous and next trophy:
   - One mood for all: dark bronze lit from behind through warm fog, slightly soft. The Runner-up is the winner's cup in silver, lit in cool white.
   - The models are shaped by hand after the photos in Three.js, so they are close, not exact. The site's own models are in `src/components/trophies/`; `designs/trophies3d-src/` is only the mockup's source.
@@ -120,7 +124,7 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 1. Choose one of the three matches.
 2. Choose "We win" or "We lose". The screen shows: right +1, wrong −1, draw −1.
 3. Press "Seal my gamble". The envelope closes and a seal stamps it.
-4. Before the tournament's first kickoff: "Change my gamble". After it: "Locked". Once an admin opens it at half time: "Opened."
+4. Before the tournament's first kickoff: "Change my gamble". Then "Locked". At full time: "Opened."
 
 ### Match console (laptop)
 White panels on pale blue, readable in daylight. The layout does not change: home players, events in the middle, away players, with each team's heading in its colour.
@@ -237,7 +241,8 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 
 ```
 scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
-    │                                        └─▸ penalties ─▸ finished
+    │                                        └─▸ Golden Period ─▸ finished
+    │                                                  └─▸ penalties ─▸ finished
     └─▸ walkover
 ```
 
@@ -246,12 +251,13 @@ scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
 | Start Match | Checks no other match is live, 6 starters per side and missing gambles; the first one of the day locks every gamble; stamps the time |
 | Half Time | Stamps the time. **Open gambles** then appears beside **Start second half** if there are any |
 | Second Half | Stamps the time |
-| Full Time | Finishes. A level knockout goes to penalties. |
+| Full Time | Finishes. A level knockout keeps the status `second_half` and waits for its Golden Period (`h2_ended_at` set). |
+| Start and End Golden Period | Stamp `golden_started_at` and `golden_ended_at`. At the end it finishes, or goes to penalties if still level. |
 | Undo | Returns to the previous state, clears its stamp, keeps the audit entry. Undoing Start Match does **not** unlock a gamble on that match. Undoing the day's only kickoff lets the others be changed again. |
 
 Each change sends the match `version` it expects. If another laptop acted first, it is refused and the console refreshes.
 
-**Clock:** elapsed time is the server time now minus the half's start stamp. Devices estimate their offset from the server's time and tick locally. The clock counts past the half's length, as `13:00 +1:24` or `20:00 +1:24`; it never ends a half by itself. The second half begins at 13:00 or 20:00.
+**Clock:** elapsed time is the server time now minus the half's start stamp. Devices estimate their offset from the server's time and tick locally. The clock counts past the half's length, as `13:00 +1:24` or `15:00 +1:24`; it never ends a half by itself. The second half begins where the first was due to end. The Golden Period has its own clock, from 0:00 to 2:00.
 
 ## 13. Gamble protocol
 
@@ -277,7 +283,7 @@ Gamble points enter the table at full time, not while the match is live.
 
 ## 14. Live snapshot
 
-`GET /api/live` returns everything viewers need for the live, table and schedule screens: server time, a version, current match and events, standings, schedule, and opened gambles.
+`GET /api/live` returns everything viewers need for the live, table and schedule screens: server time, a version, current match and events, standings, schedule, and gambles whose match has finished.
 
 - Cached at Vercel for 2 seconds, with stale data served while refreshing.
 - `GET /api/live/stream` (server-sent events) sends the version number when it changes, and a small keep-alive. The phone then fetches `/api/live?v=<version>`, so the cache can never answer with older data.

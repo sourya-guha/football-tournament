@@ -73,12 +73,16 @@ test("a gamble is sealed, changed, locked at kickoff and opens without the capta
   await expect(page.getByRole("button", { name: "Change my gamble" })).toHaveCount(0);
   await sql("update public.matches set status = 'finished', finished_at = now() where id = 2");
   await playMatch(1, "first_half", admin);
-  await expect(page.getByText(/^Locked\. An admin opens it at half time/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/^Locked\. The admin announces/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Change my gamble" })).toHaveCount(0);
   await expect(page.getByText("Squads locked when the first match kicked off")).toBeVisible();
 
   await sql("select public.end_first_half(1::smallint, (select version from public.matches where id = 1), $1)", [admin.id]);
   await sql("select public.start_second_half(1::smallint, (select version from public.matches where id = 1), $1)", [admin.id]);
+  // Open, but only the admins know what it says until full time.
+  await expect(page.getByTestId("gambled-4")).toContainText("OpenedAnnounced on the ground", { timeout: 15_000 });
+  expect((await (await page.request.get("/api/live")).json()).openedGambles).toEqual([]);
+  await sql("select public.end_second_half(1::smallint, (select version from public.matches where id = 1), $1)", [admin.id]);
   await expect(page.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: /open.*gamble/i })).toHaveCount(0);
   await expect(page.getByTestId("gambled-4")).toContainText("Opened: a win", { timeout: 15_000 });

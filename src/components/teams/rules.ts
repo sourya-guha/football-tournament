@@ -24,7 +24,7 @@ export const RULES: RuleSection[] = [
     id: "length", title: "Match length",
     lines: [
       "Group matches: 13 minutes, a 2 minute break, 13 minutes.",
-      "Qualifier 1, Eliminator, Qualifier 2 and Final: 20 minutes, a 2 minute break, 20 minutes.",
+      "Qualifier 1, Eliminator and Qualifier 2: 15 to 17 minutes a half, with a 2 minute break. The Final: 17 to 20 minutes a half. The admin sets it before kickoff, by the time left in the day.",
       "The referee can add stoppage time at the end of each half.",
     ],
   },
@@ -41,7 +41,7 @@ export const RULES: RuleSection[] = [
       "The match is drawn: \u22121 point, whichever way they gambled.",
       "Never gambling: \u22121 point. The last chance is before the first match of the tournament kicks off.",
       "All gambles lock when the first match of the tournament kicks off. Until then they can be changed.",
-      "An admin opens each gamble at half time of its match.",
+      "At half time of its match the admin opens it and announces it on the ground. The site shows it at full time.",
       "Before that, everyone can see whether a captain has gambled, but not on which match or which way.",
     ],
   },
@@ -49,8 +49,8 @@ export const RULES: RuleSection[] = [
     id: "players", title: "Substitutions and cards",
     lines: [
       "Each team starts with exactly 6 players, one of them in goal.",
-      "Substitutions are rolling and unlimited, and a squad can be any size.",
-      "After a red card the team plays on with one player fewer.",
+      "Substitutions are rolling and unlimited, while the ball is out.",
+      "After a red card the team plays with one player fewer for 10 minutes. Then that player, or another, may come on.",
     ],
   },
   {
@@ -72,7 +72,7 @@ export const RULES: RuleSection[] = [
       "Eliminator: 3rd v 4th. The loser is out.",
       "Qualifier 2: the loser of Qualifier 1 v the winner of the Eliminator.",
       "Final: the winner of Qualifier 1 v the winner of Qualifier 2.",
-      "Level at full time: straight to penalties, with no extra period.",
+      "Level at full time: a 2-minute Golden Period. Still level: 3 penalties each, then one each until a team misses.",
     ],
   },
   {

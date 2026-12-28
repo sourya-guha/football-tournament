@@ -1,0 +1,55 @@
+/* Mown stripes in the greens of the ground, brighter under the lights at the top. */
+.turf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 32rem;
+  overflow: clip;
+  border-radius: 10px;
+  padding: 2rem 0.75rem 1.5rem;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0, #d9ff9a40, transparent),
+    linear-gradient(#0000 60%, #06163a66),
+    repeating-linear-gradient(#2f8a2c 0 3.5rem, #1f6d29 3.5rem 7rem);
+}
+.lines,
+.lines i {
+  position: absolute;
+  border: 2px solid #ffffff8c;
+}
+.lines {
+  inset: 0.75rem;
+}
+/* Halfway line, centre circle, and the curved area in front of each goal, as on the real ground. */
+.lines i:nth-child(1) {
+  inset: 50% 0 auto;
+  border-width: 2px 0 0;
+}
+.lines i:nth-child(2) {
+  top: 50%;
+  left: 50%;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.lines i:nth-child(3),
+.lines i:nth-child(4) {
+  left: 50%;
+  width: min(58%, 18rem);
+  height: 5.5rem;
+  translate: -50% 0;
+}
+.lines i:nth-child(3) {
+  top: -2px;
+  border-radius: 0 0 9rem 9rem;
+}
+.lines i:nth-child(4) {
+  bottom: -2px;
+  border-radius: 9rem 9rem 0 0;
+}
+.shirt {
+  filter: drop-shadow(0 3px 3px #0006);
+}

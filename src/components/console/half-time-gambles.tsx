@@ -24,7 +24,7 @@ export function OpenGamblesButton({ view }: { view: MatchView }) {
     setBusy(false);
   }
   return (
-    <HoldButton onConfirm={() => void open()} confirmText="Open the gambles on this match? Everyone will see them." confirmLabel="Open gambles" disabled={!connected} loading={busy}>
+    <HoldButton onConfirm={() => void open()} confirmText="Open the gambles on this match? Only admins will see them, so announce them on the ground." confirmLabel="Open gambles" disabled={!connected} loading={busy}>
       {busy ? "Opening" : "Open gambles"}
     </HoldButton>
   );
@@ -49,6 +49,7 @@ export function HalfTimeGambles({ view }: { view: MatchView }) {
           </div>
         );
       })}
+      {view.state.openedGambles.length > 0 && <p className="border-l-4 border-accent bg-surface px-3 py-2">Only admins see this. Announce it on the ground. Everyone else sees it at full time.</p>}
       {sealed !== null && sealed.length === 0 ? null : <p className="text-sm text-muted">Any gamble you don&apos;t open now opens by itself once the second half starts.</p>}
     </section>
   );
