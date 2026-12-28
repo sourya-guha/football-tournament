@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CanvasTexture, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
+  BufferGeometry, CanvasTexture, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshPhysicalMaterial,
   RepeatWrapping, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferAttribute, type Material, type MeshPhysicalMaterialParameters,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
