@@ -5,30 +5,31 @@
 <p align="center">The website of a one-day, 6-a-side reunion football tournament on 1 January 2027.<br>
 <strong><a href="https://boots-brotherhood-cup.vercel.app">boots-brotherhood-cup.vercel.app</a></strong></p>
 
-Six teams play 13 matches in a day. Organizers record each match on a laptop, and everyone else follows the score, table and stats on their phones.
+Six teams play 13 matches in a day. Admins record each match on a laptop, and everyone else follows the score, table and stats on their phones.
+
+**An initiative of MB22 Batch, RKMV.**
 
 ## What it does
 
 | Who | What they can do |
 |---|---|
-| **Viewers** (no login) | Live score and match timeline, table, schedule, line-ups, player stats, top scorers, knockout bracket |
+| **Viewers** (no login) | Live score and match timeline, table, schedule, line-ups, player stats, top scorers, knockout bracket, teams and rules, awards with 3D trophies, gallery |
 | **Captains** | Manage their squad and photos, and place one secret gamble |
-| **Organizers** | Run the clock, record goals, cards and substitutions, undo mistakes, run penalty shootouts |
-| **Admin** | All of that, plus roles, team colours, backups and a dashboard |
+| **Admins** | Run the clock, record goals, cards and substitutions, undo mistakes, run penalty shootouts, announce awards, add pictures, set roles and team colours, save backups |
 
 - **Scores are never typed in.** The score, table and stats are worked out from the recorded events, so undoing a goal corrects everything.
 - **It survives bad internet.** The match console keeps recording offline and sends everything once the connection returns, without doubles.
-- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. It locks at kickoff, and an organizer opens it at half time.
+- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. It locks at kickoff, and an admin opens it at half time.
 
 ## How it works
 
 ![Diagram: phones and laptops talk to the Next.js server on Vercel, and only that server can reach the Supabase database](docs/architecture.png)
 
 - **Browsers never reach the database.** Every read and change goes through the server, which checks the person's role first.
-- **Phones ask for the score every 5 seconds** and get a shared copy that is cached for about 2 seconds, so a crowd costs hardly more than one viewer.
+- **Goals show within a second or two.** An open connection tells each phone that something changed, and the phone fetches a shared, cached copy, so a crowd costs little more than one viewer. If that connection fails, phones ask every 5 seconds instead.
 - **Match changes are Postgres functions**, so each one happens completely or not at all. Starting a match and saving a gamble lock the same row, which is what stops late gambles.
 
-**Built with** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, GSAP, Supabase and Vercel. Tested with Vitest, Playwright and axe.
+**Built with** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, GSAP, Three.js, Supabase and Vercel. Tested with Vitest, Playwright and axe.
 
 ## Run it on your computer
 
@@ -86,5 +87,5 @@ The database and browser tests refuse to run against anything but the local Supa
 
 - [SPEC.md](SPEC.md): tournament rules, features and decisions
 - [DESIGN.md](DESIGN.md): look, screens, data model and the gamble protocol
-- [ORGANIZERS.md](ORGANIZERS.md): the printed guide for running matches
+- [ORGANIZERS.md](ORGANIZERS.md): the printed match day guide
 - [DEPLOY.md](DEPLOY.md): going live, backups and restoring

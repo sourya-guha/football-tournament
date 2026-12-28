@@ -39,11 +39,11 @@ Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no
 - **`src/lib/tournament/` is pure**: scores, stats, standings, clock, schedule and bracket are computed from events, on the server and in the console alike.
 - **`src/lib/types.ts`** is the shared contract. The meaning of each event type is documented there.
 - **Route handlers, not server actions, for the console queue and saving a gamble:** actions run one at a time and cannot be cancelled, and `next dev` prints their arguments.
-- **Reads:** viewers poll the cached `GET /api/live`. **Writes:** server actions returning `ActionResult`. Console events queue in IndexedDB first, with IDs made in the browser.
+- **Reads:** viewers get the cached `GET /api/live`, told when by a stream. **Writes:** server actions returning `ActionResult`. Console events queue in IndexedDB first, with IDs made in the browser.
 
 ## What this is
 
-Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-side reunion football tournament on **1 January 2027**, with at most about 120 users. Organizers use laptops; everyone else uses phones. The user wants production quality and a memorable, animated maroon and gold UI.
+Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-side reunion football tournament on **1 January 2027**, with at most about 120 users. Organizers use laptops; everyone else uses phones. The user wants production quality and a memorable, animated UI in floodlit navy, with the teams' shirt colours (the look before 28 Dec 2026 was maroon and gold).
 
 ## Teams
 
@@ -54,9 +54,11 @@ Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-
 
 ## Constraints that are easy to break
 
-- **Gamble secrecy:** organizers must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them when an organizer presses Open gambles at half time, or by itself once the second half starts. Gambles lock on Start Match, never at a clock time.
+- **No organizer role:** admins run the matches. The database function that checks for this is still called `need_organizer`.
+- **Unannounced awards are private:** only admin code may read an award whose `announced_at` is null.
+- **Gamble secrecy:** admins must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them when an admin presses Open gambles at half time, or by itself once the second half starts. Gambles lock on Start Match, never at a clock time.
 - **Derived scores:** scores, stats and rankings are calculated from match events, never stored as typed-in values. Undo voids events rather than deleting them.
-- **Live updates use cached polling, not Supabase Realtime.** The free Realtime limit of 100 messages per second cannot fan out a goal to about 150 phones.
+- **Live updates use our own stream, not Supabase Realtime,** whose free limit of 100 messages per second cannot fan out a goal to about 150 phones. `/api/live/stream` sends only a version number; phones then fetch the cached `/api/live?v=`, and poll every 5 seconds if the stream fails. `LIVE_STREAM=off` switches it off. A table that viewers see needs the `raise_live_version` trigger.
 - **No local SQLite:** Vercel's filesystem is not persistent. The database is Supabase Free, which has no automatic backups and can pause after a week of low activity.
 - **"Extra time" means referee stoppage** at the end of a half. Drawn knockouts go straight to penalties.
 - **Head-to-head applies only when exactly two teams are level on points.**

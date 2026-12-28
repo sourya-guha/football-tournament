@@ -1,6 +1,6 @@
-# Organizer guide
+# Match day guide
 
-Print this. Log in on a laptop and open **/console**.
+For the people who run the matches. Each needs an **Admin** account, and shouldn't be a captain. Print this. Log in on a laptop and open **/console**.
 
 ## Before 9:30
 
@@ -8,7 +8,8 @@ Print this. Log in on a laptop and open **/console**.
 - [ ] Phone hotspot tested, on a different network from the venue internet
 - [ ] Paper score sheets and a pen, in case everything fails
 - [ ] Every captain has added their squad and placed, or planned, their gamble
-- [ ] The admin can save a full backup
+- [ ] You can save a full backup
+- [ ] The laptop is set never to sleep, and its screen never to turn off, while plugged in
 
 **Who does what:** laptop 1 runs the clock and one team, laptop 2 records the other team. Only laptop 1 presses the gold buttons.
 
@@ -21,7 +22,8 @@ Print this. Log in on a laptop and open **/console**.
 5. **Half time.** Hold **Half time** at the whistle.
 6. **Gambles.** At half time, hold **Open gambles**, beside Start second half. If the button isn't there, there is nothing to open. If you forget, they open once the second half starts.
 7. **Start second half**, then **Full time** at the end. Check the score with the referee.
-8. **Save a copy:** Knockouts and final table, then Save full backup (admin) or Save scores for Excel.
+8. **Save a copy:** Knockouts and final table, then Save full backup and Save scores for Excel.
+9. **Man of the Match.** Press **Choose Man of the Match**. This can wait, and can also be done on the Awards page.
 
 ## Keys
 
@@ -60,15 +62,25 @@ A goal already counts as a shot on target, so do not record both. For an own goa
 4. The Qualifier 2 and Final places fill in by themselves.
 5. Level at full time means penalties straight away: choose who kicks first, then **Scored** or **Missed** for each kick.
 
+## Match length
+
+Group matches are 13 + 13 minutes. **Qualifier 1, Eliminator, Qualifier 2 and Final are 20 + 20.** The break is 2 minutes. The clock keeps counting past the end of a half: you end it at the whistle.
+
+## Awards and gallery
+
+- **Awards page:** press **Choose** under a trophy. Goals, assists, saves and goals let in are shown to help, but you decide. Nobody else sees a choice until you announce it. You can correct or withdraw it later.
+- **Gallery page:** choose pictures, add captions, then **Add to gallery**. They are public at once, so ask the people in them first.
+- **A player doesn't want to be on a poster:** open the team's page and hide the poster.
+
 ## Points
 
 Win 4, draw 2, loss 0. Gamble right +1, wrong -1, drawn match -1. Never gambling is -1.
 
 Level on points: result between them (only if exactly two teams are level), goal difference, goals scored, fewest cards (yellow 1, red 3), coin toss.
 
-## Clean start after the mock match (admin)
+## Clean start after the mock match
 
-Clears all practice matches and gambles but keeps squads. **Captains must gamble again afterwards.**
+Clears all practice matches, gambles and awards but keeps squads and the gallery. **Captains must gamble again afterwards.**
 
 1. Save a full backup from the knockouts page.
 2. In the project folder, run this with the backup's file name. It explains what it will do and changes nothing yet.

@@ -11,7 +11,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    ```powershell
    npm run db:login             # opens the browser
    npm run db:link              # choose the project
-   npm run db:push -- --dry-run # lists 4 migrations and changes nothing
+   npm run db:push -- --dry-run # lists the migrations still to run and changes nothing
    npm run db:push              # creates tables, teams and fixtures on the linked project
    ```
 
@@ -29,6 +29,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
    | `SUPABASE_SECRET_KEY` | Secret key. Mark it sensitive. |
    | `GAMBLE_KEY` | 32 random bytes in base64. Mark it sensitive. Set it once: after a change, gambles sealed before can't be opened. |
+   | `LIVE_STREAM` | Optional. `off` makes scores update every 5 seconds instead of at once. See "Free limits". |
    | `NEXT_PUBLIC_SENTRY_DSN` | From Sentry. Optional. |
    | `NEXT_PUBLIC_GOOGLE_LOGIN` | `on`, after step 3 |
 
@@ -45,7 +46,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
 
 Supabase's own email service sends only a couple of messages an hour, and only to members of the Supabase project, so confirmations and password resets need another sender. Create an account with an email service such as Resend, verify your domain, and enter its SMTP details in Supabase under Authentication, Emails. Then raise the email limit under Rate Limits.
 
-Until this works, ask captains and organizers to use Google.
+Until this works, ask captains and admins to use Google.
 
 ## 5. First admin and roles
 
@@ -56,7 +57,7 @@ Until this works, ask captains and organizers to use Google.
    node --env-file=.env.production.local scripts/make-admin.mjs person@example.com
    ```
 
-3. Captains and organizers log in once. The admin then sets their roles under **People** (`/admin`) and the shirts under **Team colours**.
+3. Captains and everyone who will run matches log in once. The admin then makes them captains or admins under **People** (`/admin`) and the shirts under **Team colours**.
 
 ## 6. Check it
 
@@ -67,14 +68,35 @@ Until this works, ask captains and organizers to use Google.
 - [ ] Vercel's usage page shows plenty of allowance left
 - [ ] Mock match on 31 December, following `ORGANIZERS.md`
 
+## Updating a site that is already live (the Season 1 redesign)
+
+Not during a match. The database changes come first, then the site straight after.
+
+1. Save a full backup from the live knockouts page, and copy it to a second place.
+2. `npm run db:push -- --dry-run`, check the list, then `npm run db:push`. **Everyone with the old organizer role becomes a viewer**, so make those who run matches admins under **People**.
+3. Deploy a **preview** first and check that it builds. `vercel.json` names the stream's file so that phones that leave are noticed; Vercel's guide doesn't show this for a `src` folder. If the build complains about it, remove the `functions` line and deploy again: the stream then only lets go of such phones after about 5 minutes.
+4. Deploy to production, then go through "Check it" above.
+5. Save a new full backup. Backups made now also hold awards and the gallery list. The old site can't restore them.
+
+## Free limits
+
+An open stream keeps a server busy, and going over a Vercel limit stops the whole site. Run the load test, then compare Vercel's usage page before and after:
+
+- **Memory** (360 GB-hours a month): how many servers run at once, and whether it drops soon after phones leave
+- **CPU** (4 hours a month)
+- **Requests** (1,000,000 a month)
+
+If a match day would use more than half of what is left, set `LIVE_STREAM` to `off` and redeploy.
+
 ## After the mock match
 
 Clear the practice matches but keep accounts and squads: see "Clean start" in `ORGANIZERS.md`. Save a full backup first.
 
 ## If something goes wrong
 
+- **Scores stop being instant:** phones go back to asking every 5 seconds by themselves. Nothing needs doing.
 - **A new version broke something:** Vercel, Deployments, choose the last good one, Instant Rollback.
-- **Data was damaged:** restore the latest backup. The command shows what it will do and changes nothing until you confirm the address.
+- **Data was damaged:** restore the latest backup. The command shows what it will do and changes nothing until you confirm the address. Picture files are not in a backup, only the list of them. Pictures added after the backup leave the gallery, and the command names any it can't bring back.
 
   ```powershell
   node --env-file=.env.production.local scripts/restore-backup.mjs backup.json
