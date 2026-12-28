@@ -25,3 +25,6 @@ exports/
 
 # Google login keys
 client_secret*.json
+
+# Private chat screenshots
+suggestions/

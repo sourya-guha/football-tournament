@@ -57,11 +57,14 @@ test("the score is the first thing seen in every state, with the table under it"
   await settle(page);
   await scoreFirst(page, "Boots & Brotherhood Cup", "[data-scoreboard='1']");
   await expect(page.getByTestId("countdown")).toBeInViewport();
+  await expect(page.getByTestId("cup-title")).toHaveText("RKMVNDP MB-22 Batch presentsBoots & Brotherhood CupSeason 1, 2027–2028");
+  await expect(page.getByTestId("cup-title")).toBeInViewport({ ratio: 1 });
   await shot(page, "state-before");
 
   await playMatch(1, "first_half", admin, { home: 1 });
   await settle(page);
   await scoreFirst(page, "Inter Mommy v Gooners FC, live", "[data-scoreboard='1']");
+  await expect(page.getByTestId("cup-title")).toHaveCount(0);
 
   for (const fn of ["end_first_half", "start_second_half", "end_second_half"]) await step(fn, 1, admin);
   await settle(page);

@@ -34,6 +34,8 @@ export interface Player {
   photoUrl: string | null;
   jerseyNo: number;
   position: Position;
+  /** On the squad list only. It gives no access to anything. */
+  squadRole: "captain" | "vice" | null;
   batchYear: number | null;
 }
 

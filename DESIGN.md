@@ -67,7 +67,7 @@ A timeline under every scoreboard. Home events sit above the line, away events b
 
 ## 6. Screens
 
-**Navigation.** Phones: Home, Table, Matches, Teams, More. "More" opens a sheet with Awards, Gallery, Rules and the account. Laptops: Home, Table, Matches, Teams, Awards, Gallery along the top, then the pages for that person's role.
+**Navigation.** Phones: Home, Table, Matches, Teams, More. "More" opens a sheet with Awards, Gallery, Rules and the account. The account, or "Log in", is also at the top right. Laptops: Home, Table, Matches, Teams, Awards, Gallery along the top, then the pages for that person's role.
 
 ### Home
 ```
@@ -102,10 +102,10 @@ The table keeps its place directly below in every state.
 - **Match:** scoreboard, Man of the Match, events, line-ups, stats.
 - **Teams:** six cards with the top of each poster; the team page shows the whole poster, squad, results and form. **Rules of the cup** follows, in sections that open.
 - **Awards:** the two cups large, then five trophies, then Man of the Match for every match.
-  - Every card is a picture marked "Open in 3D" (just "3D" on the small cards). Seven are the real photos; the Winner is a still of its 3D model, in the same mood. Pictures tilt under a mouse or a sideways drag. The Awards page loads no 3D.
-  - Man of the Match keeps its list, with one link to the medal in 3D.
+  - Every card is a picture marked "Open in 3D" (just "3D" on the small cards). Six are the real photos; the Winner and the Runner-up are stills of their 3D models, in the same mood. Pictures tilt under a mouse or a sideways drag. The Awards page loads no 3D.
+  - Man of the Match keeps its list, with one link to its trophy in 3D.
 - **Trophy in 3D**, one page for each of the eight awards, with links to the previous and next trophy:
-  - One mood for all: dark bronze lit from behind through warm fog, slightly soft. The medal is brighter, as in its photo.
+  - One mood for all: dark bronze lit from behind through warm fog, slightly soft. The Runner-up is the winner's cup in silver, lit in cool white.
   - The models are shaped by hand after the photos in Three.js, so they are close, not exact. The site's own models are in `src/components/trophies/`; `designs/trophies3d-src/` is only the mockup's source.
   - A trophy turns slowly until touched. Dragging turns it any way, left, right, up and down; it stops before going upside down, and a double tap puts it back. Arrow keys and Home do the same.
   - A finger on the trophy turns it; a finger beside it scrolls the page.
@@ -214,7 +214,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 |---|---|
 | `profiles` | `user_id`, `display_name`, `role`, `team_id` |
 | `teams` | `name`, `short_name`, `group`, `colour`, `poster_hidden` |
-| `players` | `team_id`, `name`, `photo_path`, `jersey_no` (unique per team), `position`, `batch_year` |
+| `players` | `team_id`, `name`, `photo_path`, `jersey_no` (unique per team), `position`, `squad_role` (captain or vice, only shown), `batch_year` |
 | `matches` | `number`, `stage`, `home_team_id`, `away_team_id`, `status`, `planned_at`, `delay_min`, `half_length_s`, `h1_started_at`, `h1_ended_at`, `h2_started_at`, `h2_ended_at`, `h1_stoppage_s`, `h2_stoppage_s`, `walkover_winner_id`, `version` |
 | `lineups` | `match_id`, `team_id`, `player_id`, `is_starter`, `is_keeper` |
 | `match_events` | `id` (made by the console), `match_id`, `team_id`, `type`, `player_id`, `related_player_id`, `half`, `clock_ms`, `occurred_at`, `created_by`, `voided_at` |

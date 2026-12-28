@@ -268,4 +268,5 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 28 Dec 2026 | Added stage 7: the redesign, awards, gallery, 20-minute knockouts, no organizer role, instant scores |
 | 28 Dec 2026 | Planned stage 7 as 9 tracks for 3 agents in `GANTT.md` |
 | 28 Dec 2026 | Stage 7 built, merged and tested on this computer. 7.7, 7.10, 7.14b, 7.15 and 7.15b are built but stay open until checked on real phones. 7.1 and 7.18 need the live site. |
+| 28 Dec 2026 | Organizers' suggestions: real positions, captains and vice-captains from the official squad list; trophies matched to the right awards, with a silver runner-up cup; "Log in" at the top right on phones; the cup's full title on the home page |
 | 28 Dec 2026 | The redesign is live, after a backup of the live data. The film now runs edge to edge. All branches are on GitHub, without the original media or personal email. |

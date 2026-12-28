@@ -7,7 +7,7 @@ import { Icon } from "../ui/icons";
 import { EVENT_LABELS, eventMinute, matchLabel } from "../ui/labels";
 import { PlayerAvatar } from "../ui/player-avatar";
 import { TeamName } from "../ui/team-name";
-import { POSITIONS, inOrder, teamOf } from "./helpers";
+import { inOrder, rolesOf, teamOf } from "./helpers";
 
 type Props = {
   player: Player;
@@ -53,7 +53,7 @@ export function PlayerView({ player, teams, matches, events, lineups, serverNow 
             {/* Without a photo the portrait already shows the number. */}
             <p className={cx("figures text-3xl", !player.photoUrl && "sr-only")}><span className="sr-only">Number </span>{player.jerseyNo}</p>
             <h1 className="headline text-[clamp(1.9375rem,7vw,4.5rem)] break-words">{player.name}</h1>
-            <p className="mt-1 text-muted">{POSITIONS[player.position]}{player.batchYear !== null && `, batch of ${player.batchYear}`}</p>
+            <p className="mt-1 text-muted">{rolesOf(player)}{player.batchYear !== null && `, batch of ${player.batchYear}`}</p>
             {team && <Link href={`/teams/${team.id}`} className="inline-flex min-h-tap items-center font-bold underline-offset-4 hover:underline"><TeamName team={team} /></Link>}
           </div>
         </div>

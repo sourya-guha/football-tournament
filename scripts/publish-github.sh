@@ -23,7 +23,7 @@ git filter-branch \
 
 # Stop rather than publish something private.
 if git log --branches --format='%ae %ce' | tr ' ' '\n' | grep -vxF "$NOREPLY"; then echo "An email address is left. Nothing was pushed." >&2; exit 1; fi
-if git log --branches -m --name-only --format= | grep -E '^media/|(^|/)\.env(\.|$)|client_secret|^exports/' | grep -vxF .env.example; then
+if git log --branches -m --name-only --format= | grep -E '^media/|(^|/)\.env(\.|$)|client_secret|^exports/|^suggestions/' | grep -vxF .env.example; then
   echo "A private file is left. Nothing was pushed." >&2; exit 1
 fi
 # To a file first: with a pipe, grep stopping early would hide a match.

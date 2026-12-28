@@ -36,7 +36,7 @@ export const toTeam = (r: any): Team => ({
 });
 
 export const toPlayer = (r: any): Player => ({
-  id: r.id, teamId: r.team_id, name: r.name, jerseyNo: r.jersey_no, position: r.position, batchYear: r.batch_year,
+  id: r.id, teamId: r.team_id, name: r.name, jerseyNo: r.jersey_no, position: r.position, squadRole: r.squad_role, batchYear: r.batch_year,
   photoUrl: r.photo_path ? db().storage.from("photos").getPublicUrl(r.photo_path).data.publicUrl : null,
 });
 

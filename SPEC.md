@@ -101,13 +101,13 @@ Login: Google, or email and password. New accounts are viewers until an admin as
 | Award | Trophy | Given to |
 |---|---|---|
 | Winner | Big gold cup | Team |
-| Runner-up | Cup with a wreath | Team |
+| Runner-up | The same cup in silver | Team |
 | MVP | Gold ball | Player |
 | Golden Boot | Boot | Player |
 | Golden Glove | Glove | Player |
-| Best Playmaker | Five-star globe | Player |
-| Best Defender | Open two-handled cup | Player |
-| Man of the Match | Gold medal | One player in each of the 13 matches |
+| Best Playmaker | Open two-handled cup | Player |
+| Best Defender | Five-star globe | Player |
+| Man of the Match | Gold cup with a wreath | One player in each of the 13 matches |
 
 **Every award opens in 3D on its own page**, where dragging turns the trophy any way. The Awards page itself shows only pictures, so it stays quick.
 
@@ -116,6 +116,8 @@ An admin picks every winner by hand. Goals, assists, saves and goals let in are 
 **Gallery** (everyone can see it): admins add, caption and delete pictures. It starts with the posters, trophies and medals.
 
 **Credit line**, always "An initiative of MB22 Batch, RKMV": under the scoreboard, in the footer, on login, awards and gallery, and in the picture shown when the link is shared.
+
+**Title** at the top of the home page, except during a match: "RKMVNDP MB-22 Batch presents", "Boots & Brotherhood Cup", "Season 1, 2027–2028". **Log in** is at the top right of every page, on phones too.
 
 **After the event:** the champion leads the home page.
 

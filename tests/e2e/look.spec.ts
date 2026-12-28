@@ -141,6 +141,7 @@ test("tapping a row on a phone shows the rest, and More leads everywhere else", 
   await expect(page.getByRole("link", { name: "See Khela Hobe Syndicate" })).toBeVisible();
   await shot(page, "row-open");
 
+  await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "More" }).click();
   const more = page.getByRole("dialog", { name: "More" });
   await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Rules", "Log in"]);

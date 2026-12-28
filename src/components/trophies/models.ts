@@ -1,5 +1,5 @@
 import {
-  Box3, CircleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, Path, Shape, SphereGeometry, TorusGeometry,
+  Box3, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry,
   Vector3, type BufferAttribute,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -98,7 +98,7 @@ function winner() {
   return g;
 }
 
-function runnerUp() {
+function wreathCup() {
   const g = new Group();
   const m = gold();
   const leafy = gold({ roughness: 0.36 });
@@ -312,7 +312,7 @@ function goldenGlove() {
   return g;
 }
 
-function playmaker() {
+function starGlobe() {
   const g = new Group();
   const m = gold();
   g.add(octagon(1.62, 2.1), lathe([[0, 2.1], [1.5, 2.1], [1.5, 2.2], [0, 2.2]], darkStone()));
@@ -347,7 +347,7 @@ function playmaker() {
   return g;
 }
 
-function defender() {
+function twoHandledCup() {
   const g = new Group();
   const m = gold();
   const leafy = gold({ roughness: 0.34, side: DoubleSide });
@@ -425,89 +425,30 @@ function defender() {
   return g;
 }
 
-function motm() {
-  const g = new Group();
-  const m = gold({ color: "#cdb56c", roughness: 0.27 });
-  const grain = pressed((pen, w, h) => {
-    pen.filter = "none";
-    for (let i = 0; i < 9000; i++) {
-      pen.fillStyle = `hsl(0 0% ${30 + Math.random() * 60}%)`;
-      pen.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-    }
-  }, { width: 512, height: 512 });
-  const face = () => {
-    const s = new Group();
-    const middle = new Mesh(new CircleGeometry(2.46, 72), gold({ color: "#c4ae6c", roughness: 0.5, bumpMap: grain, bumpScale: 3 }));
-    middle.rotation.x = -PI / 2;
-    middle.position.y = 0.13;
-    s.add(
-      lathe([[2.62, 0.16], [2.95, 0.28], [3.45, 0.32], [3.72, 0.24], [3.84, 0.1], [3.86, 0]], m),
-      lathe([[2.45, 0.13], [2.52, 0.19], [2.62, 0.16]], m),
-      middle,
-    );
-    for (const k of upTo(6)) {
-      const a = (k * PI) / 3 + PI / 2;
-      const point = star(0.42, 0.16, m);
-      point.rotation.set(-PI / 2, 0, a - PI / 2);
-      point.position.set(cos(a) * 3.15, 0.3, -sin(a) * 3.15);
-      s.add(point);
-      for (const i of upTo(11)) {
-        const b = a + 0.24 + i * 0.056;
-        const leaf = ellipsoid(0.05 + 0.2 * sin(((i + 1) / 12) * PI), 0.05, 0.035, m);
-        leaf.position.set(cos(b) * 2.92, 0.28, -sin(b) * 2.92);
-        leaf.rotation.y = b;
-        s.add(leaf);
-      }
-    }
-    s.rotation.x = PI / 2;
-    const turned = new Group();
-    turned.add(s);
-    return turned;
-  };
-  g.add(...both(face));
-  // The rope around the edge.
-  for (const i of upTo(90)) {
-    const a = (i * PI) / 45;
-    const strand = ellipsoid(0.13, 0.08, 0.22, m);
-    strand.position.set(cos(a) * 3.88, sin(a) * 3.88, 0);
-    strand.rotation.set(0, 0, a + 0.5);
-    g.add(strand);
-  }
-  // The loop for the ribbon.
-  const outline = new Shape();
-  outline.moveTo(-1.15, 0);
-  outline.lineTo(-1.25, 1.25);
-  outline.quadraticCurveTo(-1.25, 1.4, -1.1, 1.4);
-  outline.lineTo(1.1, 1.4);
-  outline.quadraticCurveTo(1.25, 1.4, 1.25, 1.25);
-  outline.lineTo(1.15, 0);
-  const slot = new Path();
-  slot.moveTo(-0.98, 0.72);
-  slot.lineTo(0.98, 0.72);
-  slot.lineTo(0.98, 1.14);
-  slot.lineTo(-0.98, 1.14);
-  outline.holes.push(slot);
-  const loop = new Mesh(new ExtrudeGeometry(outline, { depth: 0.14, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2 }), m);
-  loop.position.set(0, 3.68, -0.07);
-  g.add(loop);
+/** The runner-up's trophy is the winner's cup in silver. */
+function silverCup() {
+  const g = winner();
+  g.traverse((o) => {
+    if (o instanceof Mesh && o.material instanceof MeshStandardMaterial && o.material.metalness) o.material.color.set("#c3ccd8");
+  });
   return g;
 }
 
-/** `start`: how it is turned at first. `exposure`: how bright it is. */
-const KINDS: Record<AwardKind, { make: () => Group; start?: Partial<Angles>; exposure?: number }> = {
+/** `start`: how it is turned at first. `exposure`: how bright it is. `silver`: lit in cool white. */
+const KINDS: Record<AwardKind, { make: () => Group; start?: Partial<Angles>; exposure?: number; silver?: boolean }> = {
   winner: { make: winner },
-  "runner-up": { make: runnerUp },
+  "runner-up": { make: silverCup, silver: true },
   mvp: { make: mvp, start: { y: 0 } },
   "golden-boot": { make: goldenBoot, start: { y: -0.25 }, exposure: 1.25 },
   "golden-glove": { make: goldenGlove, start: { y: -0.25 }, exposure: 1.35 },
-  playmaker: { make: playmaker, start: { y: -0.3 } },
-  defender: { make: defender, start: { y: -0.2 } },
-  motm: { make: motm, start: { x: -0.08, y: -0.45 }, exposure: 1.9 },
+  playmaker: { make: twoHandledCup, start: { y: -0.2 } },
+  defender: { make: starGlobe, start: { y: -0.3 } },
+  motm: { make: wreathCup },
 };
 
 /** Tip `model` and turn `inner`, which is inside it. */
-export function build(kind: AwardKind): { model: Group; inner: Group; start: Angles; exposure: number } {
-  const { make, start, exposure = 0.95 } = KINDS[kind];
+export function build(kind: AwardKind): { model: Group; inner: Group; start: Angles; exposure: number; silver: boolean } {
+  const { make, start, exposure = 0.95, silver = false } = KINDS[kind];
   const trophy = make();
   const inner = new Group();
   const model = new Group();
@@ -519,5 +460,5 @@ export function build(kind: AwardKind): { model: Group; inner: Group; start: Ang
   const k = min(10.7 / (box.max.y - box.min.y), 4.1 / reach);
   trophy.scale.setScalar(k);
   trophy.position.set(off * k, (-(box.min.y + box.max.y) / 2) * k, 0);
-  return { model, inner, start: { x: 0.12, y: -0.35, ...start }, exposure };
+  return { model, inner, start: { x: 0.12, y: -0.35, ...start }, exposure, silver };
 }

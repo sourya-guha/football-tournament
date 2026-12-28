@@ -40,7 +40,7 @@ it("reads times", () => {
   expect(parseTime("")).toBeNull();
 });
 
-const squad = Array.from({ length: 8 }, (_, i): Player => ({ id: `p${i}`, teamId: 4, name: `P${i}`, photoUrl: null, jerseyNo: i, position: "MID", batchYear: null }));
+const squad = Array.from({ length: 8 }, (_, i): Player => ({ id: `p${i}`, teamId: 4, name: `P${i}`, photoUrl: null, jerseyNo: i, position: "MID", squadRole: null, batchYear: null }));
 it("builds a line-up tap by tap", () => {
   let places = placesFrom(squad, []);
   expect(missingFrom(squad, places)).toEqual(["Choose 6 more starters.", "Choose the goalkeeper."]);

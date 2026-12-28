@@ -198,7 +198,7 @@ test("cards on Awards and home lead to their trophies, and a tilt-drag does not"
     await expect(card(kind)).toHaveAttribute("href", `/awards/${kind}`);
     await expect(card(kind)).toHaveAccessibleName(new RegExp(`^Open in 3D ${name}`));
   }
-  await expect(page.getByRole("link", { name: "Open the medal in 3D" })).toHaveAttribute("href", "/awards/motm");
+  await expect(page.getByRole("link", { name: "Open the trophy in 3D" })).toHaveAttribute("href", "/awards/motm");
   await card("mvp").scrollIntoViewIfNeeded();
   const box = (await card("mvp").boundingBox())!;
   await page.mouse.move(box.x + 40, box.y + 60);

@@ -74,6 +74,7 @@ export function LiveView({ snapshot, offsetMs, stale = false, championSquad = []
       <div className={cx("grid grid-cols-[minmax(0,1fr)]", !stale && "page-top")}>
         <StadiumBackdrop key="lights" className="page-bleed-x relative col-start-1 row-start-1 row-end-3" />
         <div key="top" className="night z-1 col-start-1 row-start-1 bg-transparent pt-3 pb-4">
+          {state.kind !== "live" && <CupTitle as={state.kind === "before" || state.kind === "empty" ? "h1" : "p"} />}
           {state.kind === "empty" && <Empty />}
           {state.kind === "before" && <Before state={state} {...shared} />}
           {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} gambleReveal={gambleReveal} />}
@@ -197,11 +198,21 @@ function MatchLink({ match, snapshot, heading }: { match: Match; snapshot: LiveS
   );
 }
 
+/** Not during a match, when the score needs the room. */
+function CupTitle({ as: Name }: { as: "h1" | "p" }) {
+  return (
+    <div data-testid="cup-title" className="mb-5 text-center">
+      <p className="font-semibold">RKMVNDP MB-22 Batch presents</p>
+      <Name className="headline text-[clamp(1.75rem,9vw,4rem)]">Boots &amp; Brotherhood Cup</Name>
+      <p className="font-bold md:text-lg">Season 1, 2027–2028</p>
+    </div>
+  );
+}
+
 function Empty() {
   return (
     <div className="flex flex-col items-center gap-6 pb-6">
       <Crest size={256} priority className="size-44 md:size-64" />
-      <h1 className="sr-only">Boots &amp; Brotherhood Cup</h1>
       <EmptyState title="No matches yet" className="day w-full max-w-xl">The fixtures for 1 January will be here soon.</EmptyState>
     </div>
   );
@@ -211,7 +222,6 @@ function Before({ state, snapshot, time }: StateProps<"before">) {
   const { next, nextAt } = state;
   return (
     <>
-      <h1 className="sr-only">Boots &amp; Brotherhood Cup</h1>
       <p className="mb-2 text-center font-bold md:text-lg">{formatDay(nextAt)}, first kickoff {formatKickoff(nextAt)}</p>
       <Countdown to={nextAt} time={time} />
       <div className="mt-4"><Board match={next} snapshot={snapshot} time={time} /></div>

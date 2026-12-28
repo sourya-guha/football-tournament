@@ -10,7 +10,7 @@ import { formatKickoff, matchLabel } from "../ui/labels";
 import { LiveBadge } from "../ui/live-badge";
 import { PlayerAvatar } from "../ui/player-avatar";
 import { TeamShirt } from "../ui/team-name";
-import { POSITIONS, expectedAt, inOrder, isLive, knockoutSlots, ordinal, outcomeFor, plural, shootoutOf, sidesOf, type DayData } from "./helpers";
+import { expectedAt, inOrder, isLive, knockoutSlots, ordinal, outcomeFor, plural, rolesOf, shootoutOf, sidesOf, type DayData } from "./helpers";
 
 type Props = {
   team: Team;
@@ -84,7 +84,7 @@ export function TeamView({ team, players, data, posterControl }: Props) {
                     <span className="w-10 shrink-0 font-headline text-2xl font-black text-accent tabular-nums">{p.jerseyNo}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block leading-5 font-semibold break-words underline-offset-4 group-hover:underline">{p.name}</span>
-                      <span className="block text-sm text-muted">{POSITIONS[p.position]}</span>
+                      <span className="block text-sm text-muted">{rolesOf(p)}</span>
                     </span>
                     {p.photoUrl && <PlayerAvatar player={p} size={44} />}
                   </Link>

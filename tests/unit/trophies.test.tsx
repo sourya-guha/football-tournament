@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Box3, Mesh, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MEDAL } from "@/components/awards/kinds";
+import { MOTM } from "@/components/awards/kinds";
 import { TrophyCard } from "@/components/awards/trophy-card";
 import { build } from "@/components/trophies/models";
 import { findTrophy } from "@/components/trophies/order";
@@ -163,7 +163,7 @@ describe("the page", () => {
 
   it("keeps the picture, without an error, when the device has no 3D", async () => {
     const complain = vi.spyOn(console, "error");
-    render(<TrophyStage info={MEDAL}><h1>Medal</h1></TrophyStage>);
+    render(<TrophyStage info={MOTM}><h1>Medal</h1></TrophyStage>);
     expect(screen.getByRole("img", { name: "Man of the Match trophy" })).toBeTruthy();
     await vi.waitFor(() => expect(stage().dataset.shown).toBe("picture"));
     expect(stage().querySelector("canvas")).toBeNull();
@@ -177,7 +177,7 @@ describe("the page", () => {
       lose = onLost;
       return remove;
     });
-    const { unmount } = render(<TrophyStage info={MEDAL}><h1>Medal</h1></TrophyStage>);
+    const { unmount } = render(<TrophyStage info={MOTM}><h1>Medal</h1></TrophyStage>);
     await vi.waitFor(() => expect(stage().dataset.shown).toBe("3d"));
     act(() => lose());
     expect(stage().dataset.shown).toBe("picture");
@@ -188,7 +188,7 @@ describe("the page", () => {
 
 describe("a trophy card", () => {
   it("leads to its trophy, has the heading level it is given, and keeps buttons outside the link", () => {
-    render(<TrophyCard info={MEDAL} award={undefined} fresh={false} heading="h3"><button>Choose</button></TrophyCard>);
+    render(<TrophyCard info={MOTM} award={undefined} fresh={false} heading="h3"><button>Choose</button></TrophyCard>);
     const link = screen.getByRole("link", { name: /Open in 3D/ });
     expect(link.getAttribute("href")).toBe("/awards/motm");
     expect(link.contains(screen.getByRole("heading", { level: 3 }))).toBe(true);

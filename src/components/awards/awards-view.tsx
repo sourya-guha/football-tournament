@@ -9,7 +9,7 @@ import { trophyHref } from "../trophies/order";
 import { cx } from "../ui/cx";
 import { AwardButton } from "./award-button";
 import styles from "./awards.module.css";
-import { CUPS, MEDAL, TROPHIES, type AwardInfo } from "./kinds";
+import { CUPS, MOTM, TROPHIES, type AwardInfo } from "./kinds";
 import { TrophyCard } from "./trophy-card";
 import type { PickedAward, PublicAwards } from "./types";
 import { useLatestAwards } from "./use-latest-awards";
@@ -50,7 +50,7 @@ export function AwardsView({ initial, picked }: { initial: PublicAwards; picked:
   return (
     <div className="bg-white text-ink">
       <p role="status" className="sr-only">
-        {news.map((a) => `${[...CUPS, ...TROPHIES, MEDAL].find((i) => i.kind === a.kind)!.name}: ${a.winner}.`).join(" ")}
+        {news.map((a) => `${[...CUPS, ...TROPHIES, MOTM].find((i) => i.kind === a.kind)!.name}: ${a.winner}.`).join(" ")}
       </p>
       <header className={cx(styles.hero, "text-white")}>
         <i aria-hidden className={styles.beam} />
@@ -73,7 +73,7 @@ export function AwardsView({ initial, picked }: { initial: PublicAwards; picked:
             <h2 id="motm" className={cx(TITLE, "text-[clamp(1.9375rem,4.4vw,2.875rem)]")}>Man of the Match</h2>
             <p className="text-muted">One for every match, {matches.length} in all.</p>
           </div>
-          <Link href={trophyHref("motm")} className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Open the medal in 3D</Link>
+          <Link href={trophyHref("motm")} className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Open the trophy in 3D</Link>
         </div>
         <ul className="grid gap-x-10 md:grid-cols-2">
           {matches.map((m) => {
@@ -81,13 +81,13 @@ export function AwardsView({ initial, picked }: { initial: PublicAwards; picked:
             return (
               <li key={m.id} data-testid={`motm-${m.id}`} data-fresh={(award && fresh.includes(award.id)) || undefined}
                 className="grid grid-cols-[3.25rem_1fr_auto] content-center items-center gap-x-3 border-b border-line py-1">
-                <Image {...MEDAL.picture} alt="" unoptimized className="h-15 w-13 rounded-[4px] object-cover" />
+                <Image {...MOTM.picture} alt="" unoptimized className="h-15 w-13 rounded-[4px] object-cover" />
                 <div className="min-w-0">
                   <p key={award?.id} className={cx("font-bold", award && styles.name)}>{award?.winner ?? "To be announced"}</p>
                   <p className="text-muted">{m.label}: {m.teams}</p>
                 </div>
                 <p className="font-headline text-xl font-extrabold tabular-nums">{m.score}</p>
-                {admin(MEDAL, false, m)}
+                {admin(MOTM, false, m)}
               </li>
             );
           })}

@@ -13,3 +13,4 @@
 client_secret*.json
 /exports
 /designs
+/suggestions

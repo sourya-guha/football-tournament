@@ -1,7 +1,7 @@
 import type { AwardKind } from "@/lib/types";
-import { CUPS, MEDAL, TROPHIES, type AwardInfo } from "../awards/kinds";
+import { CUPS, MOTM, TROPHIES, type AwardInfo } from "../awards/kinds";
 
-const ALL = [...CUPS, ...TROPHIES, MEDAL];
+const ALL = [...CUPS, ...TROPHIES, MOTM];
 
 export const trophyHref = (kind: AwardKind) => `/awards/${kind}`;
 

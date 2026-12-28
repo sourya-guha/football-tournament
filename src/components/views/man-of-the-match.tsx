@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import type { Match } from "@/lib/types";
-import { MEDAL } from "../awards/kinds";
+import { MOTM } from "../awards/kinds";
 import type { PublicAwards } from "../awards/types";
 import { useLatestAwards } from "../awards/use-latest-awards";
 import { useOncePerEvent } from "../motion";
@@ -37,7 +37,7 @@ function Medal({ match, initial, className }: { match: Match; initial: PublicAwa
       className={cx("night mx-auto grid max-w-[45rem] grid-cols-[6rem_1fr] items-center gap-x-4 overflow-hidden rounded-card", className)}
     >
       <span className={styles.medal}>
-        <Image {...MEDAL.picture} alt="" unoptimized className="h-30 w-24 object-cover" />
+        <Image {...MOTM.picture} alt="" unoptimized className="h-30 w-24 object-cover" />
       </span>
       <div className="min-w-0 py-3 pr-4">
         <h2 id="motm-title" className="font-bold">Man of the Match</h2>

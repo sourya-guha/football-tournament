@@ -9,12 +9,14 @@ import { Pace, Turn } from "./turn";
 
 // The only file that brings in Three.js, with models.ts and parts.ts. Load it with import(), and only on the trophy pages.
 
-/** What the metal reflects: a dark violet room, with foggy warm light behind the trophy. That gives dark bronze with glowing edges. */
-function reflections(renderer: WebGLRenderer) {
+/** What the metal reflects: a dark violet room, with foggy warm light behind the trophy. That gives dark bronze with glowing edges. For silver the light has no colour. */
+function reflections(renderer: WebGLRenderer, silver: boolean) {
   const room = new Scene();
   room.background = new Color("#120d1c");
   const lamp = (w: number, h: number, x: number, y: number, z: number, colour: string, strength: number) => {
-    const light = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(colour).multiplyScalar(strength), side: DoubleSide }));
+    const shade = new Color(colour);
+    if (silver) shade.lerp(new Color("#dfe8f5"), 0.85);
+    const light = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: shade.multiplyScalar(strength), side: DoubleSide }));
     light.position.set(x, y, z);
     light.lookAt(0, 0, 0);
     room.add(light);
@@ -98,10 +100,10 @@ function start(
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 1, 100);
-  const { model, inner, start: first, exposure } = build(kind);
+  const { model, inner, start: first, exposure, silver } = build(kind);
   undo.unshift(() => free(scene));
   renderer.toneMappingExposure = exposure;
-  const light = reflections(renderer);
+  const light = reflections(renderer, silver);
   undo.unshift(() => light.dispose());
   scene.environment = light.texture;
   // Only with its own map does a base's own light level count.
@@ -109,7 +111,7 @@ function start(
     if (o instanceof Mesh && o.material instanceof MeshStandardMaterial && !o.material.metalness) o.material.envMap = light.texture;
   });
   scene.add(model);
-  const behind = new DirectionalLight("#ffe0c0", 2);
+  const behind = new DirectionalLight(silver ? "#e6eefa" : "#ffe0c0", 2);
   behind.position.set(4, 3, -9);
   scene.add(behind);
 

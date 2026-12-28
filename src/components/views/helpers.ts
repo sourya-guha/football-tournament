@@ -127,6 +127,10 @@ const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", 
 export const formatDay = (iso: string) => day.format(new Date(iso)).replace(",", "");
 
 export const POSITIONS: Record<Player["position"], string> = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" };
+const SQUAD_ROLES = { captain: "Captain", vice: "Vice-captain" };
+/** "Midfielder", or "Captain, midfielder". */
+export const rolesOf = (p: Pick<Player, "position" | "squadRole">) =>
+  p.squadRole ? `${SQUAD_ROLES[p.squadRole]}, ${POSITIONS[p.position].toLowerCase()}` : POSITIONS[p.position];
 
 /** Fills in names, for events that did not come from the snapshot. Include removed players. */
 export function withNames(events: MatchEvent[], players: Player[]) {

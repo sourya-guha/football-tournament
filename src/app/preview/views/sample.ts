@@ -31,6 +31,7 @@ export const players: Player[] = Object.entries(SQUADS).flatMap(([teamId, list])
     return {
       id: `p${teamId}-${parts[0]}`, teamId: Number(teamId), jerseyNo: Number(parts[0]), position: parts.at(-1) as Position,
       name: name.replace("*", ""), photoUrl: name.endsWith("*") ? PORTRAIT(["#7d8f69", "#5b7a99", "#a0785a"][Number(parts[0]) % 3]!) : null,
+      squadRole: parts[0] === "1" ? "captain" : parts[0] === "2" ? "vice" : null,
       batchYear: Number(parts[0]) % 4 === 0 ? null : 2022,
     };
   }),
