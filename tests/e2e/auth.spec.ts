@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { resetDb } from "../helpers/db";
-import { createUser, PASSWORD } from "../helpers/factories";
+import { resetDb, sql } from "../helpers/db";
+import { createSquads, createUser, PASSWORD, playMatch } from "../helpers/factories";
 
 test.beforeAll(async () => {
   await resetDb();
@@ -69,6 +69,33 @@ test("an admin makes someone a captain and sets a team colour", async ({ page })
   await expect(page.getByText("Gooners FC's colour saved")).toBeVisible();
   await openAdminPage(page, "Change log");
   await expect(page.getByText("Set team colour").first()).toBeVisible();
+});
+
+test("the change log tells what happened in sentences", async ({ page }) => {
+  await resetDb();
+  const admin = await createUser("admin");
+  await createSquads([4, 5]);
+  await playMatch(1, "finished", admin, { home: 1 });
+  const award = (kind: string, team: number, announce: boolean, seen: string) =>
+    sql(`select public.save_award($1, null, $2::smallint, null, '', $3, ${seen}, $4)`, [kind, team, announce, admin.id]);
+  const seen = "(select updated_at from public.awards)";
+  await award("winner", 4, false, "null");
+  await award("winner", 4, true, seen);
+  await award("winner", 5, true, seen);
+  await sql("select public.withdraw_award((select id from public.awards), (select updated_at from public.awards), $1)", [admin.id]);
+  await sql("select public.set_poster_hidden(4::smallint, true, $1)", [admin.id]);
+  await sql("select public.set_poster_hidden(4::smallint, false, $1)", [admin.id]);
+  await page.goto("/login?next=/admin/log");
+  await logIn(page, admin.email);
+  await expect(page.getByRole("heading", { name: "Change log", level: 1 })).toBeVisible({ timeout: 20_000 });
+  for (const line of [
+    "Showed the poster of Inter Mommy again", "Hid the poster of Inter Mommy",
+    'Withdrew the Winner award from Gooners FC. It is "To be announced" again', "Corrected the Winner award from Inter Mommy to Gooners FC",
+    "Announced the Winner award: Inter Mommy", "Chose Inter Mommy for the Winner award, not announced yet",
+    "Called full time in Match 1", "Recorded in Match 1: goal, Inter Mommy", "Started Match 1",
+  ]) await expect(page.getByText(line, { exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}/);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/log-${test.info().project.name}.png` });
 });
 
 test("the live feed is public and holds all 13 matches", async ({ request }) => {
