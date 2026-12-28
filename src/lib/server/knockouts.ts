@@ -66,13 +66,20 @@ export const settleTie = (user: User, input: z.input<typeof tossInput>): Promise
 
 const TABLES = {
   teams: "id", players: "id", matches: "id", lineups: "player_id", match_events: "id", gambles: "id", tiebreak_tosses: "id",
+  awards: "id", gallery_photos: "id",
 } as const;
 
-/** Full backup for scripts/restore-backup.mjs. Admin only: it shows that sealed gambles exist, though not what they say. */
+/**
+ * Full backup for scripts/restore-backup.mjs. Admin only: it shows that sealed gambles exist, though not what they
+ * say, and holds awards that aren't announced yet.
+ */
 export const makeBackup = (user: User): Promise<ServerResult<Record<string, unknown>>> =>
   attempt(async () => {
     assertRole(user, "admin");
-    const backup: Record<string, unknown> = { format: "bbc-backup-1", madeAt: new Date().toISOString() };
+    const backup: Record<string, unknown> = {
+      format: "bbc-backup-2", madeAt: new Date().toISOString(),
+      about: "Pictures are listed here, but the picture files themselves are not in this backup.",
+    };
     for (const [table, order] of Object.entries(TABLES)) {
       const rows: unknown[] = [];
       for (;;) {
