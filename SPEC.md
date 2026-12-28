@@ -11,7 +11,7 @@
 - Group match: 13 + 2 break + 13 minutes. Qualifier 1, Eliminator, Qualifier 2 and Final: **20 + 2 + 20 minutes**. Both have referee stoppage in each half.
 - Exactly 6 on the pitch at kickoff, unlimited rolling subs, no squad size limit. A red card reduces the allowed number on the pitch.
 - Knockouts: Q1 (1st v 2nd), Eliminator (3rd v 4th), Q2 (Q1 loser v Eliminator winner), Final (Q1 winner v Q2 winner). Level at full time: straight to penalties.
-- Walkover: 3-0. Gambles on a walkover are void (0), and the captain may gamble again if they have a match left.
+- Walkover: 3-0. Gambles on a walkover are void (0), and the captain may gamble again, once, if they have a match left.
 
 **Tie-breaks on equal points**
 1. Exactly two teams tied: head-to-head, if they met and it was not a draw
@@ -50,14 +50,14 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 | Stage | What happens |
 |---|---|
 | Place | The captain chooses a match and win or loss. The server encrypts the pick before saving it. There is no code to keep. |
-| Change | Allowed until kickoff by replacing the sealed gamble. |
-| Lock | When the server records Start Match. Never at a clock time. |
+| Change | Allowed until the tournament's first match kicks off, by replacing the sealed gamble. |
+| Lock | All six at once, when the server records Start Match for the tournament's first match. Never at a clock time. After that nobody can place or change one, even for a later match. The only exception is a gamble cancelled by a walkover: that captain may place a new one, once. |
 | Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. |
-| Never placed | At the captain's third match: place it before kickoff or take -1. |
+| Never placed | -1, after the team's third match. The console names every captain without a gamble before the first kickoff. |
 
 **Crypto:** AES-256-GCM with a random salt and IV; the key comes from `GAMBLE_KEY` by HKDF-SHA-256, bound to the match and team. `GAMBLE_KEY` is only in the hosting settings, never in the database.
 
-**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
+**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable warning before the last match of a team whose gamble a walkover cancelled. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
 **Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). Admins should therefore not be captains. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
 

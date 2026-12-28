@@ -48,7 +48,7 @@ describe("line-ups and starting", () => {
     expect(await line(5, away, 6, null)).toMatchObject({ ok: true });
     expect(await startMatch(admin, await at(1))).toMatchObject({ code: "lineup_incomplete", teamIds: [5] });
     expect(await line(5, away)).toMatchObject({ ok: true });
-    expect(await startMatch(admin, await at(1))).toMatchObject({ ok: true, data: { status: "first_half", version: 1 } });
+    expect(await startMatch(admin, { ...(await at(1)), acceptMissingGamble: true })).toMatchObject({ ok: true, data: { status: "first_half", version: 1 } });
     expect(await line(5, away)).toMatchObject({ code: "match_not_scheduled" });
   });
 
@@ -63,7 +63,7 @@ describe("line-ups and starting", () => {
 
   it("lets only one of two simultaneous starts through", async () => {
     await createLineups(1);
-    const results = await Promise.all([startMatch(admin, { matchId: 1, expectedVersion: 0 }), startMatch(second, { matchId: 1, expectedVersion: 0 })]);
+    const results = await Promise.all([startMatch(admin, { matchId: 1, expectedVersion: 0, acceptMissingGamble: true }), startMatch(second, { matchId: 1, expectedVersion: 0, acceptMissingGamble: true })]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(results.find((r) => !r.ok)).toMatchObject({ code: "stale_version" });
   });
@@ -71,7 +71,7 @@ describe("line-ups and starting", () => {
   it("allows one live match, even when two different ones start together", async () => {
     await createLineups(1);
     await createLineups(2);
-    const results = await Promise.all([startMatch(admin, { matchId: 1, expectedVersion: 0 }), startMatch(second, { matchId: 2, expectedVersion: 0 })]);
+    const results = await Promise.all([startMatch(admin, { matchId: 1, expectedVersion: 0, acceptMissingGamble: true }), startMatch(second, { matchId: 2, expectedVersion: 0, acceptMissingGamble: true })]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(results.find((r) => !r.ok)).toMatchObject({ code: "another_match_live" });
   });

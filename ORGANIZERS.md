@@ -16,7 +16,7 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 ## Every match
 
 1. **Line-ups.** Open the match and choose 6 players and a goalkeeper for each team.
-2. **Start.** Ask both captains: "Gambles done?" Then hold **Hold to start match** at the whistle. This locks the gambles and needs internet. If a captain is on their last chance and has no gamble, you are warned first.
+2. **Start.** Hold **Hold to start match** at the whistle. This needs internet. **The day's first start locks every team's gamble**, so before Match 1 ask all six captains: "Gambles done?" You are warned first if any is missing.
 3. **Record.** Press the event, then the player. After a goal, choose who assisted or press **No assist**.
 4. **Stoppage.** Press **+1**, **+2** or **+3** when the referee announces it.
 5. **Half time.** Hold **Half time** at the whistle.

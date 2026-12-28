@@ -171,7 +171,7 @@ If time runs short, cut from 4.13 upward.
 - [ ] First line-ups entered
 
 **Each match**
-- [ ] Line-ups set, any third-match gamble warning handled, then Start Match
+- [ ] Line-ups set, any missing-gamble warning handled, then Start Match
 - [ ] Half time: hold **Open gambles**
 - [ ] Full time: check score and scorers with the referee, then export
 
@@ -270,3 +270,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 28 Dec 2026 | Stage 7 built, merged and tested on this computer. 7.7, 7.10, 7.14b, 7.15 and 7.15b are built but stay open until checked on real phones. 7.1 and 7.18 need the live site. |
 | 28 Dec 2026 | Organizers' suggestions: real positions, captains and vice-captains from the official squad list; trophies matched to the right awards, with a silver runner-up cup; "Log in" at the top right on phones; the cup's full title on the home page |
 | 28 Dec 2026 | The redesign is live, after a backup of the live data. The film now runs edge to edge. All branches are on GitHub, without the original media or personal email. |
+| 28 Dec 2026 | Every gamble now locks at the tournament's first kickoff, not when its own match starts; the console names all captains without one before that kickoff |

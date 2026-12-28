@@ -33,7 +33,7 @@ test("captain, admin and viewer go through a whole match together", async ({ bro
     await page.getByLabel(/Match 1, against/).check(FIRST_VISIT);
     await page.getByLabel(pick).check();
     await page.getByRole("button", { name: "Seal my gamble" }).click();
-    await expect(page.getByText(/^Sealed\. You can change it until kickoff\./)).toBeVisible(SOON);
+    await expect(page.getByText(/^Sealed\. You can change it until the first match kicks off\./)).toBeVisible(SOON);
   };
 
   const captain = await open("/captain", dipto, "phone");
@@ -46,7 +46,10 @@ test("captain, admin and viewer go through a whole match together", async ({ bro
   const state = await laptop.request.get("/console/state?match=1");
   expect(await state.json()).toMatchObject({ data: { openedGambles: [] } });
 
+  // The first kickoff locks every gamble, so the four captains without one are named first.
   await hold(laptop, "Hold to start match");
+  await expect(laptop.getByRole("dialog")).toContainText("Debu (NP Oh Yeah FC), Hridish (Khela Hobe Syndicate), Tridip (Revengers FC), Soham (Comeback 11)");
+  await laptop.getByRole("button", { name: "Start anyway" }).click();
   await expect(laptop.getByTestId("phase")).toContainText("First half", SOON);
   await expect(captain.getByText(/^Locked\./)).toBeVisible({ timeout: 15_000 });
 

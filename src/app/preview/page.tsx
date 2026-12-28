@@ -169,7 +169,7 @@ export default function Preview() {
       <Section title="Messages">
         <div className="flex max-w-2xl flex-col gap-3">
           <StatusMessage>This match has started, so your gamble is locked.</StatusMessage>
-          <StatusMessage tone="success">Sealed. You can change it until kickoff.</StatusMessage>
+          <StatusMessage tone="success">Sealed. You can change it until the first match kicks off.</StatusMessage>
           <StatusMessage tone="error" action={<Button variant="quiet">Try again</Button>}>
             Can&apos;t reach the server. Showing the score from 2 minutes ago.
           </StatusMessage>

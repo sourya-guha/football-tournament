@@ -120,7 +120,7 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 1. Choose one of the three matches.
 2. Choose "We win" or "We lose". The screen shows: right +1, wrong −1, draw −1.
 3. Press "Seal my gamble". The envelope closes and a seal stamps it.
-4. Before kickoff: "Change my gamble". After kickoff: "Locked. An admin opens it at half time." After that: "Opened."
+4. Before the tournament's first kickoff: "Change my gamble". After it: "Locked". Once an admin opens it at half time: "Opened."
 
 ### Match console (laptop)
 White panels on pale blue, readable in daylight. The layout does not change: home players, events in the middle, away players, with each team's heading in its colour.
@@ -183,8 +183,8 @@ Plain, warm and short. The same action keeps the same name throughout.
 | Viewer loses connection | "Can't reach the server. Showing the score from 2 minutes ago." |
 | Award not given yet | "To be announced" |
 | Film | "Turn sound on" / "Turn sound off" |
-| Gamble saved | "Sealed. You can change it until kickoff." |
-| Late change | "This match has started, so your gamble is locked." |
+| Gamble saved | "Sealed. You can change it until the first match kicks off." |
+| Late change | "The first match has kicked off, so gambles are locked." |
 | Empty squad | "No players yet. Add your first player." |
 
 ## 9. Accessibility
@@ -243,11 +243,11 @@ scheduled ─▸ first_half ─▸ half_time ─▸ second_half ─▸ finished
 
 | Change | Server does, in one transaction |
 |---|---|
-| Start Match | Checks no other match is live, 6 starters per side and any missing third-match gamble; locks gambles; stamps the time |
+| Start Match | Checks no other match is live, 6 starters per side and missing gambles; the first one of the day locks every gamble; stamps the time |
 | Half Time | Stamps the time. **Open gambles** then appears beside **Start second half** if there are any |
 | Second Half | Stamps the time |
 | Full Time | Finishes. A level knockout goes to penalties. |
-| Undo | Returns to the previous state, clears its stamp, keeps the audit entry. Undoing Start Match does **not** unlock a gamble. |
+| Undo | Returns to the previous state, clears its stamp, keeps the audit entry. Undoing Start Match does **not** unlock a gamble on that match. Undoing the day's only kickoff lets the others be changed again. |
 
 Each change sends the match `version` it expects. If another laptop acted first, it is refused and the console refreshes.
 
@@ -257,7 +257,7 @@ Each change sends the match `version` it expects. If another laptop acted first,
 
 **Seal, on the server:** the pick arrives over HTTPS at `POST /captain/gamble` and is encrypted as one letter with AES-256-GCM. The key comes from `GAMBLE_KEY`, a random salt, the match and the team (HKDF-SHA-256). The pick is never logged or stored in the clear.
 
-**Save, on the server:** locks the match row, then accepts only if the match is `scheduled`, the user captains that team, and the team is playing in it. Because Start Match locks the same row, a change cannot slip in during kickoff.
+**Save, on the server:** locks all group match rows, then accepts only if no match has ever kicked off, the user captains that team, and the team is playing in the chosen match. A captain whose gamble a walkover cancelled may still place one on a `scheduled` match. Because Start Match locks one of the same rows, a change cannot slip in during kickoff.
 
 **Open, on the server:** at half time an admin's button calls `openGambles`. From the second half on, `openDueGambles` opens any that are left whenever the tournament or a console is loaded, so no timer is needed. The database refuses anything earlier.
 
@@ -271,7 +271,7 @@ Each change sends the match `version` it expects. If another laptop acted first,
 | Wrong | -1 |
 | Drawn match | -1 |
 | Walkover | 0 |
-| None placed by the third match | -1 |
+| None placed before the first kickoff | -1 |
 
 Gamble points enter the table at full time, not while the match is live.
 

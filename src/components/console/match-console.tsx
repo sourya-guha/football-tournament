@@ -76,13 +76,13 @@ function BeforeKickoff({ view }: { view: MatchView }) {
     state.otherLiveMatchId !== null && `Match ${state.otherLiveMatchId} is still being played. Finish it first.`,
     ...teams.flatMap((t) => missingForTeam(view, t).map((m) => `${t.name}: ${m}`)),
   ].filter((r) => r !== false);
-  const late = teams.filter((t) => gambleMissing?.includes(t.id));
+  const late = [...teams, ...(state.otherTeams ?? [])].filter((t) => gambleMissing?.includes(t.id));
 
   return (
     <>
       <div className="night sticky top-0 z-10 pb-2">
         <MatchBar view={view}>
-          <HoldButton onConfirm={() => void start(false)} confirmText="Start the match? This locks both gambles." confirmLabel="Start match"
+          <HoldButton onConfirm={() => void start(false)} confirmText="Start the match? The first kickoff of the day locks every gamble." confirmLabel="Start match"
             disabled={reasons.length > 0} loading={busy}>{busy ? "Starting" : "Hold to start match"}</HoldButton>
           <MatchMenu view={view} />
         </MatchBar>
@@ -96,7 +96,7 @@ function BeforeKickoff({ view }: { view: MatchView }) {
       </div>
       <Sheet open={gambleMissing !== null} onClose={() => setGambleMissing(null)} title="No gamble placed">
         <Confirm
-          text={`${late.map((t) => t.captainName).join(" and ")} (${late.map((t) => t.name).join(", ")}) ${late.length > 1 ? "haven't" : "hasn't"} placed the compulsory gamble, and this is the last group match to place it on. If you start now, ${late.length > 1 ? "each team loses" : "the team loses"} 1 point. To avoid that, wait while the captain places it on their phone.`}
+          text={`Not placed yet: ${late.map((t) => `${t.captainName} (${t.name})`).join(", ")}. Gambles lock when this match starts, and without one ${late.length > 1 ? "each of these teams loses" : "the team loses"} 1 point. To avoid that, wait while the ${late.length > 1 ? "captains place theirs" : "captain places it"} on their phone.`}
           label="Start anyway" back="Wait" busy={busy} onBack={() => setGambleMissing(null)} onConfirm={() => void start(true)} />
       </Sheet>
     </>

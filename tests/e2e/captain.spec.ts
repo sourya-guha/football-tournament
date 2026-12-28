@@ -39,14 +39,14 @@ test("a captain builds a squad with a photo", async ({ page }) => {
 test("a gamble is sealed, changed, locked at kickoff and opens without the captain doing anything", async ({ page }) => {
   await resetDb();
   const [admin, captain] = await Promise.all([createUser("admin"), createUser("captain", 4)]);
-  await createSquads([4, 5]);
+  await createSquads();
   await open(page, captain);
 
   const seal = async (pick: string) => {
     await page.getByLabel(/Match 1, against Gooners FC/).check();
     await page.getByLabel(pick).check();
     await page.getByRole("button", { name: "Seal my gamble" }).click();
-    await expect(page.getByText(/^Sealed\. You can change it until kickoff\./)).toBeVisible();
+    await expect(page.getByText(/^Sealed\. You can change it until the first match kicks off\./)).toBeVisible();
   };
   await seal("We lose");
   await shot(page, "sealed");
@@ -68,8 +68,12 @@ test("a gamble is sealed, changed, locked at kickoff and opens without the capta
   await page.reload();
   await expect(page.getByText("We win")).toBeVisible();
 
+  await playMatch(2, "first_half", admin); // other teams, but it is the day's first kickoff
+  await expect(page.getByText(/^Locked\. The first match has kicked off/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Change my gamble" })).toHaveCount(0);
+  await sql("update public.matches set status = 'finished', finished_at = now() where id = 2");
   await playMatch(1, "first_half", admin);
-  await expect(page.getByText(/^Locked\./)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/^Locked\. An admin opens it at half time/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Change my gamble" })).toHaveCount(0);
   await expect(page.getByText("Squads locked when the first match kicked off")).toBeVisible();
 

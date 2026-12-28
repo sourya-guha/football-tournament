@@ -28,13 +28,12 @@ it("plays all 13 matches with gambles and matches a table worked out by hand", a
   const step = (fn: string, id: number) =>
     sql(`select public.${fn}($1::smallint, (select version from public.matches where id = $1), $2)`, [id, admin.id]);
 
+  // All before the first kickoff, which locks them.
+  for (const [i, { matchId, pick }] of GAMBLES.entries()) {
+    expect(await saveGamble(captains[i]!, { matchId, pick })).toMatchObject({ ok: true });
+  }
   for (let id = 1; id <= 9; id++) {
     const [home, away] = SCORES[id - 1]!;
-    const i = GAMBLES.findIndex((g) => g.matchId === id);
-    if (i >= 0) {
-      const { matchId, pick } = GAMBLES[i]!;
-      expect(await saveGamble(captains[i]!, { matchId, pick })).toMatchObject({ ok: true });
-    }
     await playMatch(id, "half_time", admin, { home, away });
     await step("start_second_half", id);
     await step("end_second_half", id);

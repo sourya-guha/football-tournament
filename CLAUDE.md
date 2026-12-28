@@ -35,7 +35,7 @@ Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no
 ## Architecture
 
 - **Browsers never touch the database.** RLS is on with no policies and no grants for `anon` or `authenticated`. Everything goes through server code in `src/lib/server/` using the secret key, after checking the user's role. Never import that folder from a client component.
-- **Match changes are Postgres functions** in `supabase/migrations/`, so each is one transaction. Start Match and saving a gamble lock the same match row, which is what stops late gambles.
+- **Match changes are Postgres functions** in `supabase/migrations/`, so each is one transaction. Saving a gamble locks every group match row and Start Match locks one of them, which is what stops late gambles.
 - **`src/lib/tournament/` is pure**: scores, stats, standings, clock, schedule and bracket are computed from events, on the server and in the console alike.
 - **`src/lib/types.ts`** is the shared contract. The meaning of each event type is documented there.
 - **Route handlers, not server actions, for the console queue and saving a gamble:** actions run one at a time and cannot be cancelled, and `next dev` prints their arguments.
@@ -56,7 +56,7 @@ Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-
 
 - **No organizer role:** admins run the matches. The database function that checks for this is still called `need_organizer`.
 - **Unannounced awards are private:** only admin code may read an award whose `announced_at` is null.
-- **Gamble secrecy:** admins must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them when an admin presses Open gambles at half time, or by itself once the second half starts. Gambles lock on Start Match, never at a clock time.
+- **Gamble secrecy:** admins must not be able to learn a pick before half time, even by reading the database. Everyone may see *whether* a team has gambled, never on which match. The server seals picks with `GAMBLE_KEY`, which must never be in the database, a log or a browser, and opens them when an admin presses Open gambles at half time, or by itself once the second half starts. All gambles lock on the tournament's first Start Match, never at a clock time; only one cancelled by a walkover may be placed again.
 - **Derived scores:** scores, stats and rankings are calculated from match events, never stored as typed-in values. Undo voids events rather than deleting them.
 - **Live updates use our own stream, not Supabase Realtime,** whose free limit of 100 messages per second cannot fan out a goal to about 150 phones. `/api/live/stream` sends only a version number; phones then fetch the cached `/api/live?v=`, and poll every 5 seconds if the stream fails. `LIVE_STREAM=off` switches it off. A table that viewers see needs the `raise_live_version` trigger.
 - **No local SQLite:** Vercel's filesystem is not persistent. The database is Supabase Free, which has no automatic backups and can pause after a week of low activity.

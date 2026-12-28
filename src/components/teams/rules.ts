@@ -39,9 +39,10 @@ export const RULES: RuleSection[] = [
       "Right: +1 point.",
       "Wrong: \u22121 point.",
       "The match is drawn: \u22121 point, whichever way they gambled.",
-      "Never gambling: \u22121 point. The last chance is before their third match kicks off.",
-      "A gamble can be changed until its match kicks off. Then it is locked, and it is opened at half time.",
-      "Until then everyone can see whether a captain has gambled, but not on which match or which way.",
+      "Never gambling: \u22121 point. The last chance is before the first match of the tournament kicks off.",
+      "All gambles lock when the first match of the tournament kicks off. Until then they can be changed.",
+      "An admin opens each gamble at half time of its match.",
+      "Before that, everyone can see whether a captain has gambled, but not on which match or which way.",
     ],
   },
   {
@@ -78,7 +79,7 @@ export const RULES: RuleSection[] = [
     id: "walkover", title: "Walkover",
     lines: [
       "If a team can't play, the other team wins 3\u20130.",
-      "Gambles on that match score 0. The captain may gamble again if they have a group match left.",
+      "Gambles on that match score 0. The captain may gamble again, once, if they have a group match left.",
     ],
   },
 ];

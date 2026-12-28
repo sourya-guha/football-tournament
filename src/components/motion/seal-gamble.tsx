@@ -33,7 +33,7 @@ function Stamp() {
 
 /**
  * The captain's envelope closing: the card drops in, the flap folds down and the seal is stamped, in 1.2 s.
- * It stays sealed at the end. Mount it when the gamble has been saved, and put "Sealed. You can change it until kickoff." beside it.
+ * It stays sealed at the end. Mount it when the gamble has been saved, and put "Sealed. You can change it until the first match kicks off." beside it.
  */
 export function SealGamble({ team, pick, onDone, className }: { team: Team; pick: Pick; onDone?: () => void; className?: string }) {
   const id = useId();

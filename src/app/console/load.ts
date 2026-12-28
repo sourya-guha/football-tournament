@@ -24,7 +24,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
   const teamIds = [match.homeTeamId, match.awayTeamId].filter((id) => id !== null);
 
   const [teams, players, lineups, events, gambles] = await Promise.all([
-    rows("teams", db().from("teams").select("*").in("id", teamIds)),
+    rows("teams", db().from("teams").select("*").order("id")),
     rows("players", db().from("players").select("*").in("team_id", teamIds).order("jersey_no").order("id")),
     rows("line-ups", db().from("lineups").select("*").in("team_id", teamIds).lte("match_id", matchId).order("player_id")),
     rows("events", db().from("match_events").select("*").eq("match_id", matchId).order("half").order("clock_ms").order("created_at").order("id")),
@@ -47,6 +47,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
   return {
     match,
     teams: teamIds.flatMap((id) => teams.filter((t) => t.id === id)).map(toTeam),
+    otherTeams: teams.filter((t) => !teamIds.includes(t.id)).map(toTeam),
     players: players.filter((p) => !p.removed_at).map(toPlayer),
     removedPlayers: players.filter((p) => p.removed_at).map(toPlayer),
     lineups: entries.filter((l) => l.matchId === matchId),

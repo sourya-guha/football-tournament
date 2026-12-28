@@ -10,6 +10,8 @@ export interface ConsoleState {
   match: Match;
   /** Home first. Empty until a knockout's teams are known. */
   teams: Team[];
+  /** The teams not playing here, to name whoever has not gambled. Missing in a copy saved by an older version. */
+  otherTeams?: Team[];
   players: Player[];
   /** Only for names on older events. */
   removedPlayers: Player[];

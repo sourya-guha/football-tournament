@@ -25,8 +25,11 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
   const [justSealed, setJustSealed] = useState(false);
 
   const matches = snapshot.matches.filter((m) => m.stage === "group" && (m.homeTeamId === team.id || m.awayTeamId === team.id));
-  // The server is asked again whenever one of the team's matches moves on: it may have locked or cancelled the gamble.
-  const progress = matches.map((m) => `${m.status}${m.walkoverWinnerId ?? ""}`).join();
+  const locked = snapshot.matches.some((m) => m.h1StartedAt !== null);
+  // Only a gamble that a walkover cancelled may be placed again after the first kickoff.
+  const replaceable = matches.some((m) => m.walkoverWinnerId !== null);
+  // The server is asked again at the first kickoff and whenever one of the team's matches moves on: it may have locked or cancelled the gamble.
+  const progress = String(locked) + matches.map((m) => `${m.status}${m.walkoverWinnerId ?? ""}`).join();
   useEffect(() => {
     let current = true;
     myGambleAction().then((r) => { if (current && r.ok) setGamble(r.data); }).catch(() => {});
@@ -38,13 +41,16 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
   const pick = published?.pick ?? gamble?.pick;
 
   let body: ReactNode;
-  if (!gamble || !match || (changing && match.status === "scheduled")) {
+  if (!gamble && locked && !replaceable) {
+    body = <StatusMessage>Gambles locked when the first match kicked off. You didn&apos;t place one, so your team loses 1 point after its last group match.</StatusMessage>;
+  } else if (!gamble || !match || (changing && !locked && match.status === "scheduled")) {
     body = (
       <GambleForm
         team={team}
         teams={snapshot.teams}
         matches={matches}
         replacing={!!gamble}
+        lastWord={locked}
         initialMatchId={gamble?.matchId}
         onCancel={gamble ? () => setChanging(false) : undefined}
         onSealed={(saved) => {
@@ -64,9 +70,11 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
           {pick && <>: <strong>{PICKS[pick]}</strong></>}
         </p>
         {published ? <StatusMessage tone="success">Opened. Everyone can see it now.</StatusMessage>
-          : match.status === "scheduled" ? (
+          : match.status === "scheduled" && locked ? (
+            <StatusMessage>Locked. The first match has kicked off, so it can&apos;t be changed. An admin opens it at half time of Match {match.id}.</StatusMessage>
+          ) : match.status === "scheduled" ? (
             <>
-              <StatusMessage tone="success">Sealed. You can change it until kickoff. An admin opens it at half time.</StatusMessage>
+              <StatusMessage tone="success">Sealed. You can change it until the first match kicks off. An admin opens it at half time.</StatusMessage>
               <Button variant="quiet" className="self-start" onClick={() => { setJustSealed(false); setChanging(true); }}>Change my gamble</Button>
             </>
           ) : match.status === "first_half" || match.status === "half_time" ? <StatusMessage>Locked. An admin opens it at half time.</StatusMessage>
@@ -88,11 +96,13 @@ function opponentTitle(match: Match, team: Team, teams: Team[]): string {
   return `Match ${match.id}, against ${teams.find((t) => t.id === id)?.name ?? "to be decided"}`;
 }
 
-function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel, onSealed }: {
+function GambleForm({ team, teams, matches, replacing, lastWord, initialMatchId, onCancel, onSealed }: {
   team: Team;
   teams: Team[];
   matches: Match[];
   replacing: boolean;
+  /** The tournament has kicked off, so what is sealed now can never be changed. */
+  lastWord: boolean;
   initialMatchId?: number;
   onCancel?: () => void;
   onSealed: (saved: MyGamble) => void;
@@ -136,7 +146,8 @@ function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel,
         Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until an admin opens the gamble at half time.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
-      {open.length === 1 && !replacing && <StatusMessage>This is your last chance. Without a gamble you lose 1 point.</StatusMessage>}
+      {!replacing && !lastWord && <StatusMessage>Place it before the first match of the tournament kicks off. After that gambles are locked, and without one you lose 1 point.</StatusMessage>}
+      {lastWord && <StatusMessage>A walkover cancelled your gamble, so you may place a new one. You can&apos;t change it after you seal it.</StatusMessage>}
       <fieldset>
         <legend className="mb-2 headline text-xl">Which match?</legend>
         <div className="flex flex-col gap-2">

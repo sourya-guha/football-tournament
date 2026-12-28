@@ -76,6 +76,7 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
   await expect(page.getByText("Ready to start.")).toHaveCount(2);
   await shot(page, "lineups");
   await hold(button(page, "Hold to start match"));
+  await button(page, "Start anyway").click(); // no captain has gambled
   await expect(page.getByTestId("phase")).toContainText("First half");
   await shot(page, "live");
 });
@@ -83,6 +84,7 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
 test("a full match, with a refresh and a gamble opened at half time", async ({ context, baseURL }) => {
   await createLineups(1);
   await placeGamble(1, 4, "win");
+  for (const [match, team] of [[4, 1], [2, 2], [2, 3], [5, 5], [3, 6]] as const) await placeGamble(match, team, "win");
   const page = await open(context, admin, baseURL!, "/console/1");
   await hold(button(page, "Hold to start match"));
   await expect(page.getByTestId("phase")).toContainText("First half");
@@ -315,15 +317,15 @@ test("corrections: edit, add, undo a state, copy a line-up, walkover", async ({ 
 });
 
 test("a missing gamble is explained before kickoff", async ({ context, baseURL }) => {
-  // Inter Mommy's last group match is number 6.
-  await sql("update public.matches set status = 'finished', walkover_winner_id = home_team_id, finished_at = now() where id in (1, 3)");
-  await createLineups(6);
-  const page = await open(context, admin, baseURL!, "/console/6");
+  await createLineups(1);
+  await placeGamble(1, 4, "win");
+  const page = await open(context, admin, baseURL!, "/console/1");
   await hold(button(page, "Hold to start match"));
-  await expect(page.getByRole("dialog")).toContainText("lose");
+  await expect(page.getByRole("dialog")).toContainText("Mehraj (Gooners FC)");
+  await expect(page.getByRole("dialog")).not.toContainText("Inter Mommy");
   await shot(page, "gamble-missing");
   await button(page, "Wait").click();
-  expect((await getMatch(6)).status).toBe("scheduled");
+  expect((await getMatch(1)).status).toBe("scheduled");
   await hold(button(page, "Hold to start match"));
   await button(page, "Start anyway").click();
   await expect(page.getByTestId("phase")).toContainText("First half");

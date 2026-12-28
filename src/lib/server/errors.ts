@@ -24,7 +24,7 @@ const MESSAGES = {
   team_not_in_match: "That team isn't playing in this match.",
   lineup_incomplete: "Each team needs 6 starters, including one goalkeeper.",
   invalid_lineup: "Pick at most 6 starters, with the goalkeeper among them.",
-  gamble_missing: "A team hasn't placed its gamble and this is its last group match. Starting now costs it 1 point.",
+  gamble_missing: "A team hasn't placed its gamble and this is its last chance. Starting now costs it 1 point.",
   no_winner: "This knockout match has no winner yet.",
   later_match_started: "A later match that depends on this result has already started.",
   nothing_to_undo: "This match hasn't started, so there is nothing to undo.",
@@ -41,6 +41,7 @@ const MESSAGES = {
   // Gambles
   gamble_locked: "This match has started, so your gamble is locked.",
   gamble_used: "You've already used your gamble.",
+  gamble_final: "The first match has kicked off, so gambles are locked.",
   not_group_match: "Gambles are only for group matches.",
   gamble_not_found: "There is no gamble to open for this match.",
   // Awards

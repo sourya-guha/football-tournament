@@ -30,7 +30,7 @@ export function CaptainView({ teamId, players: initial, gamble }: { teamId: numb
           <h1 className="headline min-w-0 text-section break-words">{team.name}</h1>
         </div>
         <ul aria-label="To do" className="mt-4 flex flex-wrap gap-x-8">
-          <Todo href="#gamble-title" done={!!mine && mine.status !== "not_gambled"}>{gambleTodo(mine)}</Todo>
+          <Todo href="#gamble-title" done={!!mine && mine.status !== "not_gambled"}>{gambleTodo(mine, snapshot.matches.some((m) => m.h1StartedAt !== null))}</Todo>
           <Todo href="#squad-title" done={squadReady}>
             {squadReady ? `Squad ready: ${players.length} players` : locked ? "The squad is not complete" : "Finish your squad"}
           </Todo>
@@ -54,10 +54,10 @@ export function CaptainView({ teamId, players: initial, gamble }: { teamId: numb
 }
 
 /** What the captain still has to do about the gamble, without naming its match or pick. */
-function gambleTodo(gamble: GambleState | undefined): string {
+function gambleTodo(gamble: GambleState | undefined, locked: boolean): string {
   if (gamble?.status === "opened") return "Gamble open to everyone";
   if (gamble?.status === "sealed") return "Gamble placed";
-  return gamble?.result === "missed" ? "No gamble was placed" : "Place your gamble";
+  return locked || gamble?.result === "missed" ? "No gamble was placed" : "Place your gamble";
 }
 
 function Todo({ href, done, children }: { href: string; done: boolean; children: ReactNode }) {

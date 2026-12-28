@@ -51,13 +51,6 @@ export function gamblePoints(
   return { points: 0, status: allPlayed || voidedMatchId !== null ? "void" : "none", matchId: voidedMatchId };
 }
 
-/** True when `matchId` has not started and is the team's last chance to place its compulsory gamble. */
-export function mustGambleNow(teamId: number, matchId: number, matches: Match[], hasActiveGamble: boolean): boolean {
-  if (hasActiveGamble) return false;
-  const open = groupMatchesOf(teamId, matches).filter((m) => m.status === "scheduled" && m.walkoverWinnerId === null);
-  return open.length === 1 && open[0]?.id === matchId;
-}
-
 export function gambleStates({ teams, matches, events, gambles, openedGambles, gambledTeamIds }: {
   teams: Team[];
   matches: Match[];

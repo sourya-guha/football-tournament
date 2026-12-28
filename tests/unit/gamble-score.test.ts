@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { gamblePoints, mustGambleNow } from "@/lib/tournament";
+import { gamblePoints } from "@/lib/tournament";
 import type { Match, Pick } from "@/lib/types";
-import { dayPlan, play } from "./tournament-fixtures";
+import { play } from "./tournament-fixtures";
 
 // Team 1 plays matches 4 (v 3), 6 (v 4) and 9 (v 2).
 const score = (results: Record<number, [number, number]>, pick?: Pick | null, matchId = 4, change?: (m: Match) => Match) => {
@@ -46,20 +46,5 @@ describe("gamblePoints", () => {
   it("ignores other teams' gambles", () => {
     const { matches, events } = play({ 4: [1, 0] });
     expect(gamblePoints(1, matches, events, [{ teamId: 3, matchId: 4, openedPick: "win" }])).toMatchObject({ points: 0, status: "none" });
-  });
-});
-
-describe("mustGambleNow", () => {
-  const { matches } = play({ 4: [1, 0], 6: [1, 0] });
-  it("warns only for the last chance without a gamble", () => {
-    expect(mustGambleNow(1, 9, matches, false)).toBe(true);
-    expect(mustGambleNow(1, 9, matches, true)).toBe(false);
-    expect(mustGambleNow(2, 9, matches, false)).toBe(false); // still has match 7
-    expect(mustGambleNow(1, 9, dayPlan(), false)).toBe(false);
-    expect(mustGambleNow(1, 8, matches, false)).toBe(false);
-  });
-  it("warns earlier when the last match is already a walkover, and not after kickoff", () => {
-    expect(mustGambleNow(1, 6, play({ 4: [1, 0] }).matches.map(walkover(9)), false)).toBe(true);
-    expect(mustGambleNow(1, 9, matches.map((m) => (m.id === 9 ? { ...m, status: "first_half" } : m)), false)).toBe(false);
   });
 });

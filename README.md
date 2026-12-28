@@ -19,7 +19,7 @@ Six teams play 13 matches in a day. Admins record each match on a laptop, and ev
 
 - **Scores are never typed in.** The score, table and stats are worked out from the recorded events, so undoing a goal corrects everything.
 - **It survives bad internet.** The match console keeps recording offline and sends everything once the connection returns, without doubles.
-- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. It locks at kickoff, and an admin opens it at half time.
+- **The gamble.** Each captain predicts a win or loss in one of their group matches: +1 point if right, −1 if wrong or if the match is drawn. Everyone can see who has gambled, but not the match or the pick. All gambles lock when the tournament's first match kicks off. An admin opens each one at half time of its match.
 
 ## How it works
 
@@ -27,7 +27,7 @@ Six teams play 13 matches in a day. Admins record each match on a laptop, and ev
 
 - **Browsers never reach the database.** Every read and change goes through the server, which checks the person's role first.
 - **Goals show within a second or two.** An open connection tells each phone that something changed, and the phone fetches a shared, cached copy, so a crowd costs little more than one viewer. If that connection fails, phones ask every 5 seconds instead.
-- **Match changes are Postgres functions**, so each one happens completely or not at all. Starting a match and saving a gamble lock the same row, which is what stops late gambles.
+- **Match changes are Postgres functions**, so each one happens completely or not at all. Starting a match and saving a gamble lock the same rows, which is what stops late gambles.
 
 **Built with** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, GSAP, Three.js, Supabase and Vercel. Tested with Vitest, Playwright and axe.
 

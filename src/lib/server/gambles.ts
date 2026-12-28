@@ -27,7 +27,7 @@ const toMine = (g: GambleRow, user: AppUser): MyGamble => ({
 
 const saveInput = z.strictObject({ matchId: z.int().min(1).max(9), pick: z.enum(["win", "loss"]) });
 
-/** Seals or replaces the captain's gamble, until kickoff. Never log the input. */
+/** Seals or replaces the captain's gamble, until the tournament's first kickoff. Never log the input. */
 export const saveGamble = (user: User, input: z.input<typeof saveInput>): Promise<ServerResult<MyGamble>> =>
   attempt(async () => {
     assertRole(user, "captain");
