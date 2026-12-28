@@ -16,17 +16,17 @@ import { SEAL, SealDefs, SealShadow, WholeSeal } from "./wax-seal";
 const LENGTH = 1.2;
 const HIT = 0.88;
 
-/** The stamp from behind: a brass head with its turned handle towards you. */
+/** The stamp from behind: a steel head with its turned handle towards you. */
 function Stamp() {
   return (
     <svg viewBox="0 0 92 92" width={SEAL} height={SEAL} className="block overflow-visible">
-      <circle cx="46" cy="46" r="33" fill="#b98532" />
-      <circle cx="46" cy="46" r="32" fill="none" stroke="#f9dc8f" strokeWidth="1.500" />
-      <circle cx="46" cy="46" r="27" fill="none" stroke="#7d5518" strokeWidth="1.500" />
-      <circle cx="46" cy="45" r="19" fill="#3d0e12" />
-      <circle cx="46" cy="43" r="18" fill="#5a1a1c" />
-      <circle cx="46" cy="41" r="13" fill="#6f2624" />
-      <path d="M37 36a11 11 0 0 1 10-7" fill="none" stroke="#d99a86" strokeWidth="2.500" strokeLinecap="round" />
+      <circle cx="46" cy="46" r="33" fill="#8fa6d3" />
+      <circle cx="46" cy="46" r="32" fill="none" stroke="#eef5ff" strokeWidth="1.500" />
+      <circle cx="46" cy="46" r="27" fill="none" stroke="#4a5d85" strokeWidth="1.500" />
+      <circle cx="46" cy="45" r="19" fill="#06163a" />
+      <circle cx="46" cy="43" r="18" fill="#0d2659" />
+      <circle cx="46" cy="41" r="13" fill="#17377a" />
+      <path d="M37 36a11 11 0 0 1 10-7" fill="none" stroke="#4cc3ff" strokeWidth="2.500" strokeLinecap="round" />
     </svg>
   );
 }

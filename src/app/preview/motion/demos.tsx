@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatedStandings, BracketAdvance, ChampionMoment, GambleReveal, GoalMoment, Intro, SealGamble, toGoal } from "@/components/motion";
+import { AnimatedStandings, BracketAdvance, ChampionMoment, GambleReveal, GoalMoment, SealGamble, toGoal } from "@/components/motion";
 import { Button, ScoreDigits, StandingsTable, TeamName } from "@/components/ui";
 import type { StandingRow } from "@/lib/types";
 import { event, standings, teams } from "../sample";
@@ -71,10 +71,6 @@ function BracketDemo() {
   );
 }
 
-const squad = ["Dipto", "Arjun", "Rick", "Bappa", "Subhransu", "Sayan", "Joy", "Neel"].map((name, i) => ({
-  id: name, name, jerseyNo: i + 2, photoUrl: null,
-}));
-
 /** Nothing plays until asked, so each moment can be watched from its first frame. */
 function Demo({ id, title, buttons, children }: { id: string; title: string; buttons: Record<string, string>; children: (choice: string, run: number) => ReactNode }) {
   const [state, setState] = useState<{ choice: string; run: number } | null>(null);
@@ -119,11 +115,8 @@ export function MotionDemos() {
       </Demo>
       <Demo id="table" title="Table change" buttons={{ go: "Change the table" }}>{() => <TableDemo />}</Demo>
       <Demo id="bracket" title="Qualification" buttons={{ go: "Send them through" }}>{() => <BracketDemo />}</Demo>
-      <Demo id="champion" title="Champions" buttons={{ squad: "With squad", plain: "Name only", later: "Opened later" }}>
-        {(choice) => <ChampionMoment team={choice === "plain" ? comeback : khela} players={choice === "plain" ? [] : squad} play={choice !== "later"} />}
-      </Demo>
-      <Demo id="intro" title="Intro" buttons={{ video: "Play the intro", still: "Slow connection" }}>
-        {(choice) => <Intro force={choice as "video" | "still"} />}
+      <Demo id="champion" title="Champions" buttons={{ now: "At the whistle", long: "Long name", later: "Opened later" }}>
+        {(choice) => <ChampionMoment team={choice === "now" ? comeback : khela} play={choice !== "later"} />}
       </Demo>
     </>
   );

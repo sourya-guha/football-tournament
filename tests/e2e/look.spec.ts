@@ -3,8 +3,6 @@ import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, playMatch } from "../helpers/factories";
 
 test.describe.configure({ timeout: 180_000 });
-const origin = `http://127.0.0.1:${process.env.PORT ?? 3101}`;
-test.use({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "bbc-intro-seen", value: "1" }] }] } });
 
 const FIRST_VISIT = { timeout: 20_000 };
 const SOON = { timeout: 10_000 };

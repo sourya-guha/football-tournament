@@ -1,0 +1,47 @@
+/* Every card is as wide as the next, margin included, so the row can be moved by a percentage of itself and
+   needs no measuring when the window changes. */
+.track {
+  --card: min(80vw, 440px);
+  display: flex;
+  width: max-content;
+}
+.row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.row[data-moving] {
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: var(--card);
+  height: clamp(230px, 40vh, 320px);
+  margin-right: 14px;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    100deg,
+    var(--home) calc(50% - 1.5px),
+    #fff calc(50% - 1.5px) calc(50% + 1.5px),
+    var(--away) calc(50% + 1.5px)
+  );
+}
+.card[data-live] {
+  box-shadow: 0 0 0 4px var(--color-lime);
+}
+.card:focus-visible {
+  outline-color: var(--color-lime);
+}
