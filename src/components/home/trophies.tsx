@@ -68,7 +68,6 @@ function useAwardsInView(initial: PublicAwards) {
 /** The first four trophies, with their winners once announced. */
 export function TrophyRow({ initial }: { initial: PublicAwards }) {
   const { awards, box } = useAwardsInView(initial);
-  const downAt = useRef(0);
   return (
     <section aria-labelledby="trophies-title" className="py-10 md:py-16">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6">
@@ -77,14 +76,7 @@ export function TrophyRow({ initial }: { initial: PublicAwards }) {
       </div>
       <div ref={box} className="grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-5">
         {SHOWN.map((info) => (
-          <Link
-            key={info.kind} href="/awards" draggable={false} className="press block rounded-card"
-            onPointerDown={(e) => { downAt.current = e.clientX; }}
-            // Dragging tilts the picture, and must not open the page.
-            onClick={(e) => { if (e.detail > 0 && Math.abs(e.clientX - downAt.current) > 8) e.preventDefault(); }}
-          >
-            <TrophyCard info={info} award={awards.find((a) => a.kind === info.kind)} fresh={false} />
-          </Link>
+          <TrophyCard key={info.kind} info={info} award={awards.find((a) => a.kind === info.kind)} fresh={false} heading="h3" />
         ))}
       </div>
     </section>

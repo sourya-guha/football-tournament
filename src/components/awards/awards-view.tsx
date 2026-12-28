@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AwardKind } from "@/lib/types";
 import { useOncePerEvent } from "../motion/use-once-per-event";
+import { trophyHref } from "../trophies/order";
 import { cx } from "../ui/cx";
 import { AwardButton } from "./award-button";
 import styles from "./awards.module.css";
@@ -59,15 +61,20 @@ export function AwardsView({ initial, picked }: { initial: PublicAwards; picked:
           <p className="mt-1.5 font-semibold text-on-navy">An initiative of MB22 Batch, RKMV</p>
         </div>
       </header>
-      <section aria-label="Trophies" className="-mt-px bg-navy pb-[clamp(2.5rem,7vw,5rem)] text-white">
+      <section aria-label="Trophies" className="-mt-px night pb-[clamp(2.5rem,7vw,5rem)]">
         <div className={WIDE}>
           <div className="mb-5 grid gap-5 md:grid-cols-[7fr_5fr]">{CUPS.map((info) => card(info, true))}</div>
           <div className={styles.five}>{TROPHIES.map((info) => card(info, false))}</div>
         </div>
       </section>
       <section aria-labelledby="motm" className={cx(WIDE, "py-[clamp(2.5rem,7vw,5rem)]")}>
-        <h2 id="motm" className={cx(TITLE, "text-[clamp(1.9375rem,4.4vw,2.875rem)]")}>Man of the Match</h2>
-        <p className="mb-6 text-muted">One for every match, {matches.length} in all.</p>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6">
+          <div>
+            <h2 id="motm" className={cx(TITLE, "text-[clamp(1.9375rem,4.4vw,2.875rem)]")}>Man of the Match</h2>
+            <p className="text-muted">One for every match, {matches.length} in all.</p>
+          </div>
+          <Link href={trophyHref("motm")} className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Open the medal in 3D</Link>
+        </div>
         <ul className="grid gap-x-10 md:grid-cols-2">
           {matches.map((m) => {
             const award = given("motm", m.id);

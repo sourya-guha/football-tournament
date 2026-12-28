@@ -1,0 +1,61 @@
+/* Ported from designs/trophy.html. The light has soft edges by itself: no blur filters, which stutter on phones. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 25rem;
+}
+.stage > * {
+  position: absolute;
+  inset: 0;
+}
+.picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.fog,
+.haze {
+  left: 50%;
+  width: min(100%, 47.5rem);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 0.4s;
+}
+/* Foggy light behind the trophy, with darker drifts in it. */
+.fog {
+  background:
+    radial-gradient(ellipse 20% 13% at 16% 47%, #1a1a3699, transparent),
+    radial-gradient(ellipse 17% 11% at 85% 58%, #1a1a3680, transparent),
+    radial-gradient(ellipse 24% 12% at 74% 27%, #1a1a3673, transparent),
+    radial-gradient(ellipse 22% 13% at 30% 79%, #1a1a3680, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 54%, #ffedd6, #f0c79c 22%, #b98a6ccc 44%, #5d4a5899 68%, #2a2a4a55 85%, transparent);
+}
+/* A thin haze in front of it. */
+.haze {
+  background: radial-gradient(ellipse 34% 36% at 50% 62%, #eec19a24, #7a57661c 60%, transparent);
+}
+.model {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.model canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline-offset: -4px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage[data-shown="3d"] :is(.fog, .haze, .model) {
+  opacity: 1;
+}
+.stage[data-shown="3d"] .picture {
+  visibility: hidden;
+  opacity: 0;
+}
