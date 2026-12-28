@@ -55,7 +55,7 @@ export function CaptainView({ teamId, players: initial, gamble }: { teamId: numb
 
 /** What the captain still has to do about the gamble, without naming its match or pick. */
 function gambleTodo(gamble: GambleState | undefined): string {
-  if (gamble?.status === "opened") return "Gamble open to everyone";
+  if (gamble?.status === "opened") return "Gamble opened";
   if (gamble?.status === "sealed") return "Gamble placed";
   return gamble?.result === "missed" ? "No gamble was placed" : "Place your gamble";
 }

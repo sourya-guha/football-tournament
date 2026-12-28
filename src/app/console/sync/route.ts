@@ -1,7 +1,8 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { SyncResult } from "@/components/console/types";
 import { requireRole } from "@/lib/server/auth";
+import { backUpIfDue } from "@/lib/server/backups";
 import { AppError, attempt, type ServerResult } from "@/lib/server/errors";
 import { editEvent, recordEvent, restoreEvent, voidEvent } from "@/lib/server/events";
 import { matchId, uuid } from "@/lib/server/inputs";
@@ -48,5 +49,7 @@ export async function POST(request: NextRequest) {
     }
   });
   const flat = result.ok ? result.data : result;
+  // After the answer, so the console never waits for it.
+  if (flat.ok && "match" in flat.data) after(backUpIfDue);
   return Response.json(flat, { status: statusFor(flat), headers: { "Cache-Control": "private, no-store" } });
 }

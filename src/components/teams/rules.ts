@@ -40,8 +40,9 @@ export const RULES: RuleSection[] = [
       "Wrong: \u22121 point.",
       "The match is drawn: \u22121 point, whichever way they gambled.",
       "Never gambling: \u22121 point. The last chance is before their third match kicks off.",
-      "A gamble can be changed until its match kicks off. Then it is locked, and it is opened at half time.",
-      "Until then everyone can see whether a captain has gambled, but not on which match or which way.",
+      "A gamble can be changed until the team's first match kicks off. After that it is final.",
+      "At half time of its match the admin opens it and announces it on the ground. The site shows it at full time.",
+      "Before that, everyone can see whether a captain has gambled, but not on which match or which way.",
     ],
   },
   {

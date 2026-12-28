@@ -41,10 +41,12 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   const state = async () => {
     const all = buildSnapshot(await loadTournament(), Date.now()).gambles;
     expect(JSON.stringify(all)).not.toMatch(/match/i);
-    expect((await loadListState(admin)).gambles).toEqual(all);
-    return all.find((g) => g.teamId === 4);
+    const admins = (await loadListState(admin)).gambles;
+    // Admins see the pick from half time on, to announce it. Everyone else gets the rest.
+    expect(admins.map((g, i) => ({ ...g, pick: all[i]!.pick }))).toEqual(all);
+    return { ...all.find((g) => g.teamId === 4)!, adminPick: admins.find((g) => g.teamId === 4)!.pick };
   };
-  const none = { teamId: 4, status: "not_gambled", pick: null, result: null };
+  const none = { teamId: 4, status: "not_gambled", pick: null, result: null, adminPick: null };
   expect(await state()).toEqual(none);
   await placeGamble(1, 4, "win");
   expect(await state()).toEqual({ ...none, status: "sealed" });
@@ -56,9 +58,9 @@ it("shows how a gamble stands, and never which match it is on", async () => {
   await step("end_first_half");
   expect(await state()).toEqual({ ...none, status: "sealed" });
   await step("start_second_half");
-  expect(await state()).toEqual({ ...none, status: "opened", pick: "win" });
+  expect(await state()).toEqual({ ...none, status: "opened", adminPick: "win" });
   await step("end_second_half");
-  expect(await state()).toEqual({ ...none, status: "opened", pick: "win", result: "correct" });
+  expect(await state()).toEqual({ ...none, status: "opened", pick: "win", adminPick: "win", result: "correct" });
   await sql("update public.gambles set voided_at = now()");
   expect(await state()).toEqual(none);
 });

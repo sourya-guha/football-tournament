@@ -50,14 +50,14 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 | Stage | What happens |
 |---|---|
 | Place | The captain chooses a match and win or loss. The server encrypts the pick before saving it. There is no code to keep. |
-| Change | Allowed until kickoff by replacing the sealed gamble. |
+| Change | Allowed until the team's first group match kicks off, by replacing the sealed gamble. After that it is final, even if its own match is later. A captain who has not gambled yet may still place one, once. |
 | Lock | When the server records Start Match. Never at a clock time. |
-| Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. |
+| Open | An admin holds **Open gambles** at half time. Any left sealed open by themselves once the second half starts, so nobody loses a point for it. Captains have no button. Opened gambles stay open if half time is undone. **Only admins see the pick then, and announce it on the ground.** Everyone else sees "Opened" until full time, when the site shows the pick and the result. |
 | Never placed | At the captain's third match: place it before kickoff or take -1. |
 
 **Crypto:** AES-256-GCM with a random salt and IV; the key comes from `GAMBLE_KEY` by HKDF-SHA-256, bound to the match and team. `GAMBLE_KEY` is only in the hosting settings, never in the database.
 
-**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened with its result. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
+**What others see before half time:** everyone, viewers included, sees each captain's gamble as not gambled, gambled but not opened, or opened. The pick and the result follow at full time. Nobody sees which match it is on or the pick, except through the unavoidable third-match warning. Someone with raw database access could see that a gamble *exists* for a match, but not whether it is win or loss.
 
 **Known limit:** the site can open gambles itself, so someone who controls the hosting *and* the database could open one early. The user accepted this for automatic opening (27 Dec 2026). Admins should therefore not be captains. If `GAMBLE_KEY` is lost or changed, gambles sealed before can never be opened.
 

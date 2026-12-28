@@ -8,10 +8,15 @@ import { currentVersion, readVersion } from "./live-version";
 
 const LIVE = new Set<Match["status"]>(["first_half", "half_time", "second_half", "penalties"]);
 
-/** Everything viewers may see. Voided events are left out, and so are the match and pick of sealed gambles. */
+/**
+ * Everything viewers may see. Voided events are left out, and so are the match and pick of sealed gambles. Of an opened
+ * one viewers learn only that it is open: the admins announce it on the ground, and the site shows it at full time.
+ */
 export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot {
   const events = data.events.filter((e) => !e.voided);
   const names = new Map([...data.removedPlayers, ...data.players].map((p) => [p.id, p.name]));
+  const over = new Set(data.matches.filter((m) => m.status === "finished").map((m) => m.id));
+  const openedGambles = data.openedGambles.filter((g) => over.has(g.matchId));
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? null) : null);
   const current =
     data.matches.find((m) => LIVE.has(m.status)) ??
@@ -34,8 +39,8 @@ export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot
             .map((e) => ({ ...e, playerName: nameOf(e.playerId), relatedPlayerName: nameOf(e.relatedPlayerId) })),
         }
       : null,
-    openedGambles: data.openedGambles,
-    gambles: gambleStates({ ...data, events }),
+    openedGambles,
+    gambles: gambleStates({ ...data, events }).map((g) => (openedGambles.some((o) => o.teamId === g.teamId) ? g : { ...g, pick: null })),
   };
 }
 

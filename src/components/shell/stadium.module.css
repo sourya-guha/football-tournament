@@ -14,6 +14,16 @@
   background: linear-gradient(#06163a99, #06163a4d 45%, #06163a);
 }
 
+/* The turf itself carries no small text: words stand on the dark top, or in white cards. */
+.turf .pitch {
+  background-image: url("/scene/turf.webp");
+  background-position: 50% 100%;
+  opacity: 1;
+}
+.turf .shade {
+  background: linear-gradient(#06163af2, #06163ad9 11rem, transparent 18rem calc(100% - 5rem), #06163a);
+}
+
 .beam {
   position: absolute;
   top: -6%;

@@ -38,13 +38,14 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
   const pick = published?.pick ?? gamble?.pick;
 
   let body: ReactNode;
-  if (!gamble || !match || (changing && match.status === "scheduled")) {
+  if (!gamble || !match || (changing && gamble.canChange && match.status === "scheduled")) {
     body = (
       <GambleForm
         team={team}
         teams={snapshot.teams}
         matches={matches}
         replacing={!!gamble}
+        lastWord={matches.some((m) => m.h1StartedAt !== null)}
         initialMatchId={gamble?.matchId}
         onCancel={gamble ? () => setChanging(false) : undefined}
         onSealed={(saved) => {
@@ -63,14 +64,17 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
           {opponentTitle(match, team, snapshot.teams)}
           {pick && <>: <strong>{PICKS[pick]}</strong></>}
         </p>
+        {!pick && <p className="max-w-prose text-muted">Your pick isn&apos;t shown again, because an admin set your password and could log in to look.</p>}
         {published ? <StatusMessage tone="success">Opened. Everyone can see it now.</StatusMessage>
-          : match.status === "scheduled" ? (
+          : match.status === "scheduled" && !gamble.canChange ? (
+            <StatusMessage>Final. Your team has kicked off, so it can&apos;t be changed. An admin opens it at half time of Match {match.id}.</StatusMessage>
+          ) : match.status === "scheduled" ? (
             <>
-              <StatusMessage tone="success">Sealed. You can change it until kickoff. An admin opens it at half time.</StatusMessage>
+              <StatusMessage tone="success">Sealed. You can change it until your team&apos;s first kickoff. An admin opens it at half time.</StatusMessage>
               <Button variant="quiet" className="self-start" onClick={() => { setJustSealed(false); setChanging(true); }}>Change my gamble</Button>
             </>
-          ) : match.status === "first_half" || match.status === "half_time" ? <StatusMessage>Locked. An admin opens it at half time.</StatusMessage>
-          : <StatusMessage>Your gamble is being opened.</StatusMessage>}
+          ) : match.status === "finished" ? <StatusMessage>Your gamble is being opened.</StatusMessage>
+          : <StatusMessage>Locked. The admin announces it on the ground at half time. Everyone sees it here at full time.</StatusMessage>}
       </div>
     );
   }
@@ -88,11 +92,13 @@ function opponentTitle(match: Match, team: Team, teams: Team[]): string {
   return `Match ${match.id}, against ${teams.find((t) => t.id === id)?.name ?? "to be decided"}`;
 }
 
-function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel, onSealed }: {
+function GambleForm({ team, teams, matches, replacing, lastWord, initialMatchId, onCancel, onSealed }: {
   team: Team;
   teams: Team[];
   matches: Match[];
   replacing: boolean;
+  /** The team has kicked off, so what is sealed now can never be changed. */
+  lastWord: boolean;
   initialMatchId?: number;
   onCancel?: () => void;
   onSealed: (saved: MyGamble) => void;
@@ -133,10 +139,11 @@ function GambleForm({ team, teams, matches, replacing, initialMatchId, onCancel,
     <form onSubmit={seal} className="flex flex-col gap-6">
       <p className="max-w-prose text-muted">
         Every captain gambles once, on one group match.
-        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until an admin opens the gamble at half time.
+        Everyone can see that you&apos;ve gambled. Your match and your pick stay secret until half time. Then the admin announces them on the ground.
       </p>
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
       {open.length === 1 && !replacing && <StatusMessage>This is your last chance. Without a gamble you lose 1 point.</StatusMessage>}
+      {lastWord && <StatusMessage>Your team has already kicked off, so you can&apos;t change this after you seal it.</StatusMessage>}
       <fieldset>
         <legend className="mb-2 headline text-xl">Which match?</legend>
         <div className="flex flex-col gap-2">

@@ -1,6 +1,6 @@
 import {
-  BufferGeometry, CanvasTexture, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshStandardMaterial,
-  RepeatWrapping, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferAttribute, type Material, type MeshStandardMaterialParameters,
+  BufferGeometry, CanvasTexture, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
+  RepeatWrapping, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferAttribute, type Material, type MeshPhysicalMaterialParameters,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -13,10 +13,52 @@ export const v = (x: number, y: number, z = 0) => new Vector3(x, y, z);
 /** `count` whole numbers from 0. */
 export const upTo = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-export const gold = (more: MeshStandardMaterialParameters = {}) =>
-  new MeshStandardMaterial({ color: "#a87f62", metalness: 1, roughness: 0.32, ...more });
-export const darkStone = (more: MeshStandardMaterialParameters = {}) =>
-  new MeshStandardMaterial({ color: "#2a181c", metalness: 0, roughness: 0.6, envMapIntensity: 0.12, ...more });
+/** Polished yellow plating under a thin lacquer, like the real cup in daylight. */
+export const gold = (more: MeshPhysicalMaterialParameters = {}) =>
+  new MeshPhysicalMaterial({
+    color: "#f0b13c", metalness: 1, roughness: 0.2, roughnessMap: wear(), clearcoat: 0.35, clearcoatRoughness: 0.12, ...more,
+  });
+/** Black lacquered wood. */
+export const darkStone = (more: MeshPhysicalMaterialParameters = {}) =>
+  new MeshPhysicalMaterial({
+    color: "#0d0b0d", metalness: 0, roughness: 0.45, roughnessMap: wear(), clearcoat: 0.6, clearcoatRoughness: 0.22, envMapIntensity: 0.55, ...more,
+  });
+
+/** Faint smudges and hairlines, so that no surface is perfectly clean. Only the green part counts: 1 leaves the roughness as it is. */
+function wear() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const pen = canvas.getContext("2d");
+  if (pen) {
+    // Looks random, but is the same on every visit.
+    let seed = 7;
+    const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    pen.fillStyle = "#b4b4b4";
+    pen.fillRect(0, 0, size, size);
+    pen.filter = "blur(9px)";
+    for (let i = 0; i < 46; i++) {
+      pen.fillStyle = chance() > 0.5 ? "#ffffff66" : "#7a7a7a66";
+      pen.beginPath();
+      pen.ellipse(chance() * size, chance() * size, 8 + chance() * 30, 5 + chance() * 14, chance() * 3, 0, 7);
+      pen.fill();
+    }
+    pen.filter = "none";
+    pen.lineWidth = 0.6;
+    for (let i = 0; i < 90; i++) {
+      const [x, y] = [chance() * size, chance() * size];
+      pen.strokeStyle = "#ffffff40";
+      pen.beginPath();
+      pen.moveTo(x, y);
+      pen.lineTo(x + 14 + chance() * 50, y + chance() * 8 - 4);
+      pen.stroke();
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3, 2);
+  return texture;
+}
 
 const turned = (points: readonly P2[], segments: number) => new LatheGeometry(points.map(([r, y]) => new Vector2(r, y)), segments);
 /** A shape turned on a lathe, from [radius, height] points. */
@@ -114,7 +156,7 @@ export function football(radius: number, material: Material, seam: number) {
   const f = (1 + Math.sqrt(5)) / 2;
   const corners = [-1, 1].flatMap((a) => [-f, f].flatMap((b) => [v(0, a, b), v(a, b, 0), v(b, 0, a)]));
   const besides = (a: Vector3, b: Vector3) => a !== b && a.distanceTo(b) < 2.1;
-  const line = gold({ roughness: 0.45, color: "#5b3a26" });
+  const line = gold({ roughness: 0.4, color: "#7d4f12" });
   const seamed = (a: Vector3, b: Vector3) =>
     group.add(tube([0, 0.25, 0.5, 0.75, 1].map((t) => a.clone().lerp(b, t).setLength(radius * 1.002)), radius * seam, line, 10));
   const cut = (a: Vector3, b: Vector3) => a.clone().lerp(b, 1 / 3);

@@ -41,6 +41,7 @@ const MESSAGES = {
   // Gambles
   gamble_locked: "This match has started, so your gamble is locked.",
   gamble_used: "You've already used your gamble.",
+  gamble_final: "Your team has already kicked off, so your gamble can't be changed any more.",
   not_group_match: "Gambles are only for group matches.",
   gamble_not_found: "There is no gamble to open for this match.",
   // Awards
@@ -58,6 +59,9 @@ const MESSAGES = {
   user_not_found: "That account doesn't exist.",
   captain_needs_team: "Choose a team for this captain.",
   team_has_captain: "That team already has a captain. Change that account first.",
+  email_taken: "That email already has an account. Find it below and choose Set password.",
+  weak_password: "Use at least 8 characters.",
+  backup_not_found: "That backup doesn't exist.",
   last_admin: "Make someone else an admin first, or nobody could manage accounts.",
 } as const;
 

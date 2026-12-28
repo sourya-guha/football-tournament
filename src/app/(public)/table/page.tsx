@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Table", description: "Points, goal d
 export default async function TablePage() {
   const [account, snapshot] = await Promise.all([headerAccount(), getSnapshot()]);
   return (
-    <PageShell title="Table" account={account}>
+    <PageShell account={account}>
       <LiveProvider initial={snapshot}><LiveTable /></LiveProvider>
     </PageShell>
   );

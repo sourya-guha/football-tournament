@@ -28,8 +28,6 @@ import { useServerNow, type ServerTime } from "./use-server-now";
 export interface LiveSlots {
   /** New goals, from useGoals. */
   goals?: GoalFeed;
-  /** Between the score and the rail. */
-  gambleReveal?: ReactNode;
   /** Instead of the finished champion screen, to play the ceremony. */
   championMoment?: ReactNode;
 }
@@ -58,7 +56,7 @@ const mainClass = "headline text-center text-title";
  * matches keep their keys, so they stay mounted when the whistle changes the state: rows can slide to their new
  * places and the matches don't jump. That is why the stadium lies behind as a sibling instead of wrapping them.
  */
-export function LiveView({ snapshot, offsetMs, stale = false, championSquad = [], epoch, goals, gambleReveal, championMoment }: Props) {
+export function LiveView({ snapshot, offsetMs, stale = false, championSquad = [], epoch, goals, championMoment }: Props) {
   const time = { serverNow: snapshot.serverNow, offsetMs };
   // Coarse on purpose: only the clock itself needs to redraw every second.
   const nowMs = useServerNow(time, 5000);
@@ -77,7 +75,7 @@ export function LiveView({ snapshot, offsetMs, stale = false, championSquad = []
           {state.kind !== "live" && <CupTitle as={state.kind === "before" || state.kind === "empty" ? "h1" : "p"} />}
           {state.kind === "empty" && <Empty />}
           {state.kind === "before" && <Before state={state} {...shared} />}
-          {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} gambleReveal={gambleReveal} />}
+          {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} />}
           {state.kind === "between" && <Between state={state} {...shared} />}
           {state.kind === "break" && <Break state={state} {...shared} nowMs={nowMs} />}
           {state.kind === "finished" && <Finished state={state} {...shared} moment={championMoment} />}
@@ -131,7 +129,7 @@ function Announcer({ snapshot, state }: { snapshot: LiveSnapshot; state: HomeSta
   );
 }
 
-function Live({ state, snapshot, time, nowMs, goals, gambleReveal }: StateProps<"live"> & { nowMs: number; goals?: GoalFeed; gambleReveal?: ReactNode }) {
+function Live({ state, snapshot, time, nowMs, goals }: StateProps<"live"> & { nowMs: number; goals?: GoalFeed }) {
   const { match } = state;
   const sides = sidesOf(match, snapshot);
   const events = snapshot.current?.matchId === match.id ? snapshot.current.events : [];
@@ -140,7 +138,6 @@ function Live({ state, snapshot, time, nowMs, goals, gambleReveal }: StateProps<
     <>
       <h1 className="sr-only">{sides.home?.name ?? sides.homePlaceholder} v {sides.away?.name ?? sides.awayPlaceholder}, live</h1>
       <Scoreboard match={match} {...sides} score={snapshot.scores[match.id]} expectedAt={expectedAt(match, snapshot.schedule)} time={time} goals={goals} />
-      {gambleReveal}
       {match.status === "penalties" && <div className="mt-4 md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>}
       <MatchRail
         size="compact" match={match} home={sides.home} away={sides.away} events={events} gambles={snapshot.openedGambles}

@@ -96,7 +96,7 @@ Clear the practice matches but keep accounts and squads: see "Clean start" in `O
 
 - **Scores stop being instant:** phones go back to asking every 5 seconds by themselves. Nothing needs doing.
 - **A new version broke something:** Vercel, Deployments, choose the last good one, Instant Rollback.
-- **Data was damaged:** restore the latest backup. The command shows what it will do and changes nothing until you confirm the address. Picture files are not in a backup, only the list of them. Pictures added after the backup leave the gallery, and the command names any it can't bring back.
+- **Data was damaged:** restore the latest backup. The site makes one after every match: download it from Knockouts and backups, or from the private `backups` bucket in Supabase Storage. The command shows what it will do and changes nothing until you confirm the address. Picture files are not in a backup, only the list of them. Pictures added after the backup leave the gallery, and the command names any it can't bring back.
 
   ```powershell
   node --env-file=.env.production.local scripts/restore-backup.mjs backup.json

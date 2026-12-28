@@ -30,7 +30,7 @@ it("backs up and restores everything, including a sealed gamble", async () => {
   expect(await strip()).not.toBe(before);
   await sql("select public.restore_backup($1)", [JSON.stringify(made.data)]);
   expect(await strip()).toBe(before);
-  expect(await myGamble(captain)).toEqual({ ok: true, data: { matchId: 6, pick: "win" } }); // still opens
+  expect(await myGamble(captain)).toEqual({ ok: true, data: { matchId: 6, pick: "win", canChange: false } }); // still opens
 
   // A bad file changes nothing.
   await expect(sql("select public.restore_backup($1)", [JSON.stringify({ ...made.data, match_events: [{ id: "x" }] })])).rejects.toThrow();

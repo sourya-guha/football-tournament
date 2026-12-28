@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { requireRole, type AppUser } from "@/lib/server/auth";
+import { backUpIfDue } from "@/lib/server/backups";
 import { attempt, type ServerResult } from "@/lib/server/errors";
 import { openGambles } from "@/lib/server/gambles";
 import { setBreak, setDelay, setHalfLength, setLineup, setWalkover, startMatch, undoMatch } from "@/lib/server/matches";
@@ -16,6 +18,7 @@ async function asAdmin<T>(work: (user: AppUser) => Promise<ServerResult<T>>): Pr
 type Input<F extends (user: never, input: never) => unknown> = Parameters<F>[1];
 
 export async function startMatchAction(input: Input<typeof startMatch>): Promise<ServerResult<Match>> {
+  after(backUpIfDue); // catches up if the one after the last match failed
   return asAdmin((user) => startMatch(user, input));
 }
 export async function openGamblesAction(input: Input<typeof openGambles>): Promise<ServerResult> {
@@ -25,6 +28,7 @@ export async function undoMatchAction(input: Input<typeof undoMatch>): Promise<S
   return asAdmin((user) => undoMatch(user, input));
 }
 export async function walkoverAction(input: Input<typeof setWalkover>): Promise<ServerResult<Match>> {
+  after(backUpIfDue);
   return asAdmin((user) => setWalkover(user, input));
 }
 export async function delayAction(input: Input<typeof setDelay>): Promise<ServerResult<Match>> {

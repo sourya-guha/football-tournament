@@ -59,19 +59,25 @@ test("captain, admin and viewer go through a whole match together", async ({ bro
 
   await shot(viewer, "goal");
 
-  // One button opens both, everywhere.
+  // One button opens both, but only for the admins, who announce them on the ground.
   await hold(laptop, "Half time");
   await hold(laptop, "Open gambles");
-  await expect(captain.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
   await expect(laptop.getByTestId("gamble-5")).toContainText("Opened: a win", SOON);
   await expect(laptop.getByTestId("gamble-4")).toContainText("Opened: a win", SOON);
 
-  if (process.env.SHOTS) await viewer.waitForTimeout(9000); // until both cards are on show
+  const known = await (await viewer.request.get("/api/live")).json();
+  expect(known.openedGambles).toEqual([]);
+  expect(known.gambles.filter((g: { pick: string | null }) => g.pick)).toEqual([]);
   await shot(viewer, "gambles");
   await hold(laptop, "Start second half");
   await expect(laptop.getByTestId("phase")).toContainText("Second half", SOON);
   await hold(laptop, "Full time");
   await expect(laptop.getByTestId("outcome")).toHaveText("Inter Mommy win", SOON);
+
+  await expect(captain.getByText("Opened. Everyone can see it now.")).toBeVisible({ timeout: 15_000 });
+
+  // The site keeps a full copy by itself.
+  await expect.poll(async () => (await sql("select name from storage.objects where bucket_id = 'backups'")).length, SOON).toBe(1);
 
   // Won and guessed right: 4 + 1. Lost and guessed wrong: 0 - 1. No reload since kickoff.
   await expect(viewer.getByRole("heading", { level: 1, name: "Full time" })).toBeVisible(SOON);

@@ -97,6 +97,9 @@ A timeline under every scoreboard. Home events sit above the line, away events b
 The table keeps its place directly below in every state.
 
 ### Other viewer screens
+- **Table page:** the table stands on a photo of a floodlit small-sided turf (`Stadium scene="turf"`), with words only on the dark top or in the white card.
+- **Team page formation:** the whole squad on striped turf by position, with C and VC marks. It is not a line-up, and the caption says so.
+- **Trophies:** polished gold (silver for the runner-up) and black lacquer, lit like a photo studio.
 - **Points table:** position on the team's colour, team, P, GD and points on phones; W, D, L, form and gamble as well on laptops. Tapping a row on a phone shows the rest. A blue line marks the top 4, and a note explains any tie-break used.
 - **Matches:** the day's list with lunch and breaks, then **Road to the Final**: a connected bracket on laptops, and the four matches in order on phones.
 - **Match:** scoreboard, Man of the Match, events, line-ups, stats.
@@ -120,7 +123,7 @@ One page answering "what do I need to do now?", with squad progress and the gamb
 1. Choose one of the three matches.
 2. Choose "We win" or "We lose". The screen shows: right +1, wrong −1, draw −1.
 3. Press "Seal my gamble". The envelope closes and a seal stamps it.
-4. Before kickoff: "Change my gamble". After kickoff: "Locked. An admin opens it at half time." After that: "Opened."
+4. Before the team's first kickoff: "Change my gamble". Then "Final", and "Locked" while its match is played. At full time: "Opened."
 
 ### Match console (laptop)
 White panels on pale blue, readable in daylight. The layout does not change: home players, events in the middle, away players, with each team's heading in its colour.
@@ -183,7 +186,7 @@ Plain, warm and short. The same action keeps the same name throughout.
 | Viewer loses connection | "Can't reach the server. Showing the score from 2 minutes ago." |
 | Award not given yet | "To be announced" |
 | Film | "Turn sound on" / "Turn sound off" |
-| Gamble saved | "Sealed. You can change it until kickoff." |
+| Gamble saved | "Sealed. You can change it until your team's first kickoff." |
 | Late change | "This match has started, so your gamble is locked." |
 | Empty squad | "No players yet. Add your first player." |
 
@@ -277,7 +280,7 @@ Gamble points enter the table at full time, not while the match is live.
 
 ## 14. Live snapshot
 
-`GET /api/live` returns everything viewers need for the live, table and schedule screens: server time, a version, current match and events, standings, schedule, and opened gambles.
+`GET /api/live` returns everything viewers need for the live, table and schedule screens: server time, a version, current match and events, standings, schedule, and gambles whose match has finished.
 
 - Cached at Vercel for 2 seconds, with stale data served while refreshing.
 - `GET /api/live/stream` (server-sent events) sends the version number when it changes, and a small keep-alive. The phone then fetches `/api/live?v=<version>`, so the cache can never answer with older data.

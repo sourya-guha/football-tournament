@@ -10,6 +10,7 @@ import { formatKickoff, matchLabel } from "../ui/labels";
 import { LiveBadge } from "../ui/live-badge";
 import { PlayerAvatar } from "../ui/player-avatar";
 import { TeamShirt } from "../ui/team-name";
+import { TeamFormation } from "./team-formation";
 import { expectedAt, inOrder, isLive, knockoutSlots, ordinal, outcomeFor, plural, rolesOf, shootoutOf, sidesOf, type DayData } from "./helpers";
 
 type Props = {
@@ -72,6 +73,12 @@ export function TeamView({ team, players, data, posterControl }: Props) {
       )}
 
       <div className={cx("grid min-w-0 content-start gap-10", poster ? "md:col-start-2" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16")}>
+        {squad.length > 0 && (
+          <section>
+            <h2 className={cx(SECTION, "mb-3")}>Formation</h2>
+            <TeamFormation team={team} squad={squad} />
+          </section>
+        )}
         <section>
           <h2 className={cx(SECTION, "mb-2")}>Squad{squad.length > 0 && <span className="font-sans text-base font-normal text-muted">, {plural(squad.length, "player")}</span>}</h2>
           {squad.length === 0 ? (

@@ -63,21 +63,12 @@ describe("home", () => {
     expect(statuses()).not.toContain("Goal for");
   });
 
-  it("opens a gamble once, at half time only", async () => {
-    expect(snapshot.matches[0]!.status).toBe("half_time");
+  it("never plays a gamble at half time, because the admin announces it on the ground", async () => {
     show({ ...snapshot, openedGambles: [] });
     const page = render(<LiveHome championSquad={[]} />);
     await act(async () => {});
     show(snapshot);
     await act(async () => page.rerender(<LiveHome championSquad={[]} />));
-    await waitFor(() => expect(statuses()).toContain("opened their gamble"));
-    show({ ...snapshot, matches: snapshot.matches.map((m) => (m.id === 1 ? { ...m, status: "second_half" } : m)) });
-    await act(async () => page.rerender(<LiveHome championSquad={[]} />));
-    expect(statuses()).not.toContain("opened their gamble");
-    page.unmount();
-    show(snapshot);
-    render(<LiveHome championSquad={[]} />);
-    await act(async () => {});
     expect(statuses()).not.toContain("opened their gamble");
   });
 

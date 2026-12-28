@@ -103,7 +103,7 @@ export interface OpenedGamble {
 export interface GambleState {
   teamId: number;
   status: "not_gambled" | "sealed" | "opened";
-  /** Once opened. */
+  /** Once opened. Viewers get it only at full time, so an opened one without a pick is still to be announced. */
   pick: Pick | null;
   /** Once its match has finished. `missed` costs a point. */
   result: "correct" | "wrong" | "drawn" | "missed" | null;

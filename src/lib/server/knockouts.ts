@@ -76,25 +76,31 @@ const TABLES = {
 export const makeBackup = (user: User): Promise<ServerResult<Record<string, unknown>>> =>
   attempt(async () => {
     assertRole(user, "admin");
-    const backup: Record<string, unknown> = {
-      format: "bbc-backup-2", madeAt: new Date().toISOString(),
-      about: "Pictures are listed here, but the picture files themselves are not in this backup.",
-    };
-    for (const [table, order] of Object.entries(TABLES)) {
-      const rows: unknown[] = [];
-      for (;;) {
-        const { data, error } = await db().from(table).select("*").order(order).order(table === "lineups" ? "match_id" : order).range(rows.length, rows.length + 999);
-        if (error) throw new Error(`Could not back up ${table}: ${error.message}`);
-        rows.push(...data);
-        if (data.length < 1000) break;
-      }
-      backup[table] = rows;
-    }
+    const backup = await collectBackup();
     // The dashboard shows when the last one was saved. A backup in hand matters more than this note.
     const note = await db().from("audit_log").insert({ actor: user.id, action: "save_backup", target: "tournament" });
     if (note.error) console.error(`Could not note the backup: ${note.error.message}`);
     return backup;
   });
+
+/** For the server itself. Check the role before giving the result to anyone. */
+export async function collectBackup(): Promise<Record<string, unknown>> {
+  const backup: Record<string, unknown> = {
+    format: "bbc-backup-2", madeAt: new Date().toISOString(),
+    about: "Pictures are listed here, but the picture files themselves are not in this backup.",
+  };
+  for (const [table, order] of Object.entries(TABLES)) {
+    const rows: unknown[] = [];
+    for (;;) {
+      const { data, error } = await db().from(table).select("*").order(order).order(table === "lineups" ? "match_id" : order).range(rows.length, rows.length + 999);
+      if (error) throw new Error(`Could not back up ${table}: ${error.message}`);
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    backup[table] = rows;
+  }
+  return backup;
+}
 
 /** Quoted for spreadsheets. A leading = + - @ in text would run as a formula, so it gets an apostrophe. */
 const cell = (v: string | number | null) => {

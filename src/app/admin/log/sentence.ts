@@ -65,6 +65,9 @@ export function logSentence({ action, target, before, after }: Pick<AuditEntry, 
       return `Restored the whole site from a backup${missing ? `. ${pictures(missing)} could not be brought back` : ""}`;
     }
     case "save_backup": return "Saved a full backup";
+    case "auto_backup": return "The site saved a backup by itself";
+    case "create_login": return `Made a login for ${names.people.get(id) ?? "someone"}`;
+    case "set_password": return `Set a new password for ${names.people.get(id) ?? "someone"}`;
 
     case "start_match": return `Started ${match(id)}`;
     case "end_first_half": return `Called half time in ${match(id)}`;

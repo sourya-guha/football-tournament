@@ -8,6 +8,7 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 - [ ] Phone hotspot tested, on a different network from the venue internet
 - [ ] Paper score sheets and a pen, in case everything fails
 - [ ] Every captain has added their squad and placed, or planned, their gamble
+- [ ] Everyone who needs a login has one (People, **Add a login**: email and password, nothing is emailed). Write passwords down: they can't be looked up, only set again
 - [ ] You can save a full backup
 - [ ] The laptop is set never to sleep, and its screen never to turn off, while plugged in
 
@@ -20,9 +21,9 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 3. **Record.** Press the event, then the player. After a goal, choose who assisted or press **No assist**.
 4. **Stoppage.** Press **+1**, **+2** or **+3** when the referee announces it.
 5. **Half time.** Hold **Half time** at the whistle.
-6. **Gambles.** At half time, hold **Open gambles**, beside Start second half. If the button isn't there, there is nothing to open. If you forget, they open once the second half starts.
+6. **Gambles.** At half time, hold **Open gambles**, beside Start second half. If the button isn't there, there is nothing to open. Only admins see the picks: **announce them on the ground.** Everyone else sees them on the site at full time. If you forget, they open once the second half starts.
 7. **Start second half**, then **Full time** at the end. Check the score with the referee.
-8. **Save a copy:** Knockouts and final table, then Save full backup and Save scores for Excel.
+8. **Backup:** the site saves a full copy by itself after every match (Knockouts and backups, "Saved by the site"). Every few matches also press Save full backup, so that a copy is on your laptop.
 9. **Man of the Match.** Press **Choose Man of the Match**. This can wait, and can also be done on the Awards page.
 
 ## Keys

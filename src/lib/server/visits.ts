@@ -75,7 +75,7 @@ export const captainChecks = (user: User, tournament: TournamentData): Promise<S
 
 export interface SiteHealth {
   databaseMs: number;
-  /** When an admin last downloaded a full backup. */
+  /** When the site last made a backup by itself, or an admin downloaded one. */
   lastBackupAt: string | null;
   finishedSinceBackup: number;
   lastEventAt: string | null;
@@ -86,7 +86,7 @@ export const siteHealth = (user: User, { matches }: TournamentData): Promise<Ser
     assertRole(user, "admin");
     const start = performance.now();
     const [backup, event] = await Promise.all([
-      db().from("audit_log").select("at").eq("action", "save_backup").order("id", { ascending: false }).limit(1).maybeSingle(),
+      db().from("audit_log").select("at").in("action", ["save_backup", "auto_backup"]).order("id", { ascending: false }).limit(1).maybeSingle(),
       db().from("match_events").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     const databaseMs = Math.round(performance.now() - start);
