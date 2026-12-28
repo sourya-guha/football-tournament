@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // In development Next.js prints every action's arguments, and one of them is a gamble code.
   logging: { serverFunctions: false },
+  // Sends the title with the page. Streamed after it, the title goes missing for 0.3 s when a page refreshes itself.
+  htmlLimitedBots: /.*/,
   poweredByHeader: false,
   // Photos come by our own address, because Indian phone networks have blocked Supabase's before. Public buckets only.
   rewrites: async () => [

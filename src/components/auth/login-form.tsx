@@ -54,6 +54,7 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
     const email = text("email").trim();
     setBusy("form");
     setError(null);
+    let entered = false;
     try {
       const password = text("password");
       if (mode === "create") {
@@ -65,12 +66,14 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
       }
       const problem = await logIn(email, password);
       if (problem) return setError(explain(problem));
+      entered = true;
       router.replace(next);
       router.refresh();
     } catch {
       setError(explain(undefined));
     } finally {
-      setBusy(null);
+      // Once in, the button stays busy until the next page takes over. Looking ready again would read as a failure.
+      if (!entered) setBusy(null);
     }
   }
 

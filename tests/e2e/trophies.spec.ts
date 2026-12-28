@@ -19,8 +19,8 @@ const in3d = (page: Page) => expect(stage(page)).toHaveAttribute("data-shown", "
 const shot = async (page: Page, name: string) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${test.info().project.name}.png` });
 };
-/** What the trophy looks like now. */
-const look = (page: Page) => canvas(page).screenshot();
+/** What the trophy looks like now, with the mist behind it held still. */
+const look = (page: Page) => canvas(page).screenshot({ animations: "disabled" });
 /** Waits until it has stopped moving, and returns how it looks then. */
 async function still(page: Page) {
   let now = await look(page);

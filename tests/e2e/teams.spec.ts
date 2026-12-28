@@ -46,7 +46,7 @@ test("six cards lead to the whole poster, the squad, results and form", async ({
   await expect(poster).toBeVisible();
   const box = (await poster.boundingBox())!;
   expect(box.width / box.height).toBeCloseTo(768 / 1280, 2); // never cropped
-  await expect(page.getByRole("link", { name: /Player 5-1/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Player 5-1 Goalkeeper" })).toBeVisible();
   await expect(page.getByRole("link", { name: /v Inter Mommy/ })).toContainText("2–1");
   await expect(page.getByTestId("poster-switch")).toHaveCount(0);
   await shot(page, "team");

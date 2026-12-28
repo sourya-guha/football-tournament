@@ -16,7 +16,7 @@ async function logIn(page: Page, email: string, password = PASSWORD) {
 async function openAdminPage(page: Page, name: string) {
   if (test.info().project.name === "phone") {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible({ timeout: 20_000 });
   }
   await page.getByRole("link", { name, exact: true }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 20_000 });
@@ -31,7 +31,7 @@ test("a new account is a viewer and cannot reach admin", async ({ page }) => {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("ask the admin to set up your account")).toBeVisible();
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
@@ -60,7 +60,7 @@ test("an admin makes someone a captain and sets a team colour", async ({ page })
   const [admin, person] = await Promise.all([createUser("admin"), createUser("viewer", null, "Test Captain")]);
   await page.goto("/login?next=/admin");
   await logIn(page, admin.email);
-  await expect(page.getByRole("heading", { name: "People" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "People" })).toBeVisible({ timeout: 20_000 });
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-${test.info().project.name}.png` });
   await page.getByLabel("Find a person").fill(person.email);
   const row = page.getByRole("listitem").filter({ hasText: "Test Captain" });

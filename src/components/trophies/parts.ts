@@ -29,7 +29,7 @@ export const darkStone = (more: MeshPhysicalMaterialParameters = {}) =>
 
 /** Brown clouds where the gold has darkened with age. It multiplies the colour, so white leaves it alone. */
 function tarnish() {
-  return pattern((pen, chance, size) => {
+  return pattern("tarnish", (pen, chance, size) => {
     pen.fillStyle = "#e9dfd0";
     pen.fillRect(0, 0, size, size);
     pen.filter = "blur(12px)";
@@ -44,7 +44,7 @@ function tarnish() {
 
 /** Faint smudges and hairlines, so that no surface is perfectly clean. Only the green part counts: 1 leaves the roughness as it is. */
 function wear() {
-  return pattern((pen, chance, size) => {
+  return pattern("wear", (pen, chance, size) => {
     pen.fillStyle = "#c4c4c4";
     pen.fillRect(0, 0, size, size);
     pen.filter = "blur(9px)";
@@ -67,8 +67,22 @@ function wear() {
   });
 }
 
+type Draw = (pen: CanvasRenderingContext2D, chance: () => number, size: number) => void;
+/** Every part of a trophy uses the same two pictures, so each is drawn once. */
+const drawn = new Map<string, HTMLCanvasElement>();
+
 /** A repeating picture to lay over a surface. */
-function pattern(draw: (pen: CanvasRenderingContext2D, chance: () => number, size: number) => void, colour = false) {
+function pattern(name: string, draw: Draw, colour = false) {
+  const canvas = drawn.get(name) ?? paint(draw);
+  drawn.set(name, canvas);
+  const texture = new CanvasTexture(canvas);
+  if (colour) texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(3, 2);
+  return texture;
+}
+
+function paint(draw: Draw) {
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -79,11 +93,7 @@ function pattern(draw: (pen: CanvasRenderingContext2D, chance: () => number, siz
     const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     draw(pen, chance, size);
   }
-  const texture = new CanvasTexture(canvas);
-  if (colour) texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.repeat.set(3, 2);
-  return texture;
+  return canvas;
 }
 
 const turned = (points: readonly P2[], segments: number) => new LatheGeometry(points.map(([r, y]) => new Vector2(r, y)), segments);

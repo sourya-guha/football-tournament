@@ -105,7 +105,7 @@ test("a full match, with a refresh and a gamble opened at half time", async ({ c
   await expect(page.getByRole("group", { name: "Gooners FC on the pitch" })).toContainText("Player 5-7");
   await page.keyboard.press("8");
   await page.keyboard.press("r");
-  await expect(page.getByText("Sent off: #2 Player 5-2")).toBeVisible();
+  await expect(page.getByTestId("suspended")).toContainText(/Player 5-2.*Off for (10:00|9:5\d)/);
   await expect(page.getByRole("group", { name: "Gooners FC on the pitch" }).getByRole("button")).toHaveCount(5);
 
   // Team-only corner, a foul and Ctrl+Z.
@@ -332,6 +332,23 @@ test("a missing gamble is explained before kickoff", async ({ context, baseURL }
   await expect(page.getByTestId("phase")).toContainText("First half");
 });
 
+test("ten minutes after a red card the team may have six again", async ({ context, baseURL }) => {
+  await playMatch(1, "first_half", admin);
+  const [red] = await sql<{ id: string }>("select id from public.players where team_id = 5 and jersey_no = 2");
+  await sql("select public.record_event(gen_random_uuid(), 1::smallint, 5::smallint, 'red', $1, null, 1::smallint, 5000, now(), $2)", [red!.id, admin.id]);
+  await sql("update public.matches set h1_started_at = now() - interval '10 minutes' where id = 1");
+  const page = await open(context, admin, baseURL!, "/console/1");
+  const pitch = page.getByRole("group", { name: "Gooners FC on the pitch" });
+  await expect(pitch.getByRole("button")).toHaveCount(5);
+  await button(page, "10 minutes over: bring a player on").click({ timeout: 20_000 });
+  await player(page, "Player 5-2").click();
+  await expect(pitch).toContainText("Player 5-2");
+  await expect(pitch.getByRole("button")).toHaveCount(6);
+  await expect(page.getByTestId("suspended")).toHaveCount(0);
+  await expect(log(page).first()).toContainText("Player 5-2");
+  await synced(page);
+});
+
 test("a level knockout has a Golden Period and is settled on penalties", async ({ context, baseURL }) => {
   await playGroupStage(admin);
   await sql("select public.confirm_bracket(array[1,2,3,4]::smallint[], $1)", [admin.id]);
@@ -357,9 +374,8 @@ test("a level knockout has a Golden Period and is settled on penalties", async (
   // 3 kicks each: 2 ahead with 1 left can't be caught.
   await kick("Scored", /Khela Hobe/);
   await kick("Missed", /NP Oh Yeah FC have won/);
-  await hold(button(page, /^End: /));
   // The device that ended the match gets a copy of everything by itself.
-  const download = await page.waitForEvent("download");
+  const [download] = await Promise.all([page.waitForEvent("download"), hold(button(page, /^End: /))]);
   expect(download.suggestedFilename()).toMatch(/^bbc-after-match-10-\d{4}\.json$/);
   const copy = JSON.parse(readFileSync(await download.path(), "utf8"));
   expect(JSON.stringify(copy)).toContain("shootout_scored");

@@ -33,23 +33,23 @@
     radial-gradient(ellipse 22% 13% at 30% 79%, #1a1a3680, transparent),
     radial-gradient(ellipse 50% 50% at 50% 54%, #ffdcaee6, #d39c68cc 20%, #8a6250b3 42%, #4c3b4a8c 66%, #25294d59 85%, transparent);
 }
-/* Mist in front of it: thin over the metal, thick around the foot. Two banks drift apart, by transform only. */
+/* Mist in front of it: thin over the metal, thick around the foot. Two banks drift apart, by transform only. Each bank
+   ends inside its own box, so no edge shows and nothing has to be masked, which would be slow over 3D. */
 .haze {
   background: radial-gradient(ellipse 40% 42% at 50% 56%, #e8c39c1f, #8f74701a 60%, transparent);
-  overflow: clip;
 }
 .haze::before,
 .haze::after {
   content: "";
   position: absolute;
-  inset: 52% -30% -12%;
+  inset: 58% 0 -4%;
   background:
-    radial-gradient(ellipse 26% 30% at 24% 62%, #d9bfa64d, transparent),
-    radial-gradient(ellipse 30% 24% at 58% 74%, #b39c9a59, transparent),
-    radial-gradient(ellipse 22% 26% at 84% 58%, #d9bfa640, transparent);
+    radial-gradient(ellipse 27% 40% at 28% 52%, #d9bfa652, transparent),
+    radial-gradient(ellipse 32% 34% at 60% 62%, #b39c9a5e, transparent),
+    radial-gradient(ellipse 18% 32% at 80% 48%, #d9bfa638, transparent);
 }
 .haze::after {
-  inset: 60% -30% -16%;
+  inset: 66% 0 -6%;
   scale: -1 1;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -61,8 +61,8 @@
   }
 }
 @keyframes mist {
-  from { transform: translateX(-9%); }
-  to { transform: translateX(9%) translateY(-6%); }
+  from { transform: translateX(-5%); }
+  to { transform: translateX(5%) translateY(-5%); }
 }
 .model {
   opacity: 0;

@@ -97,7 +97,7 @@ A timeline under every scoreboard. Home events sit above the line, away events b
 The table keeps its place directly below in every state.
 
 ### Other viewer screens
-- **Table page:** the table stands on a photo of a floodlit small-sided turf (`Stadium scene="turf"`), shown whole and never cropped. On a phone it is above the table; on a laptop it is behind it, and the table is see-through navy.
+- **Table page:** the table stands on a photo of a floodlit small-sided turf (`Stadium scene="turf"`), shown whole and never cropped. The table is the main thing on the page: solid white, large, with a navy top row and points column (`StandingsTable board`). On a phone the photo is above it with plain navy below; on a laptop the photo is behind it.
 - **Team page formation:** the whole squad on striped turf by position, with C and VC marks. It is not a line-up, and the caption says so.
 - **Trophies:** polished gold (silver for the runner-up) and black lacquer, lit like a photo studio.
 - **Points table:** position on the team's colour, team, P, GD and points on phones; W, D, L, form and gamble as well on laptops. Tapping a row on a phone shows the rest. A blue line marks the top 4, and a note explains any tie-break used.

@@ -32,14 +32,14 @@ function formOf({ teams, matches, scores }: TableData): Record<number, FormResul
 }
 
 /** The points table with live data. It explains tie-breaks itself, and rows move when the table changes. */
-export function TableBlock({ data, epoch, heading, glass }: { data: TableData; epoch?: number; /** Shown inside the card. */ heading?: ReactNode; glass?: boolean }) {
+export function TableBlock({ data, epoch, heading, board, children }: { data: TableData; epoch?: number; /** Shown inside the card. */ heading?: ReactNode; board?: boolean; /** Notes under a board. */ children?: ReactNode }) {
   // Every poll brings a new copy, and a new `rows` means a change.
   const rows = useSameContent(data.standings);
   if (data.standings.length === 0) return <EmptyState title="No table yet">It appears once the teams are in.</EmptyState>;
   return (
     // Changes missed while away are shown at once, by starting afresh.
     <AnimatedStandings key={epoch} rows={rows}>
-      <StandingsTable rows={rows} teams={data.teams} form={formOf(data)} heading={heading} glass={glass} />
+      <StandingsTable rows={rows} teams={data.teams} form={formOf(data)} heading={heading} board={board}>{children}</StandingsTable>
     </AnimatedStandings>
   );
 }
@@ -51,22 +51,23 @@ export function TableView({ snapshot, offsetMs, stale = false, epoch }: { snapsh
   const played = snapshot.matches.some((m) => m.stage === "group" && m.status === "finished");
   return (
     <div className="flex flex-col gap-4">
-      <Stadium first scene="turf" className="pt-4 pb-10 md:min-h-[53vw] md:pt-10 md:pb-16">
-        {/* On a phone the whole ground shows above the table. On a laptop it is behind it. */}
-        <h1 className="mb-3 min-h-[calc(53vw-1rem)] font-headline text-title font-extrabold md:min-h-0">Table</h1>
-        <div className="mb-6 flex flex-col gap-2 empty:hidden">
-          {stale && <StaleNotice time={{ serverNow: snapshot.serverNow, offsetMs }} what="table" />}
-          {!played && snapshot.standings.length > 0 && <p className="max-w-prose">Everyone starts level. The table changes after each match.</p>}
+      <Stadium first scene="turf" className="pt-2 pb-8 md:min-h-[56.3vw] md:pt-4 md:pb-10">
+        <div className="mx-auto max-w-[67.5rem]">
+        {/* The whole ground shows above the table on a phone, with plain navy below it. On a laptop it is behind the table. */}
+        <h1 className="min-h-[calc(56.3vw+0.25rem)] font-headline text-[3rem] leading-none font-black text-shadow-[0_2px_14px_#02081a] md:min-h-[16.5vw] md:text-[4.75rem]">Table</h1>
+        {stale && <div className="mb-4 rounded-[8px] bg-navy md:px-4 md:py-2"><StaleNotice time={{ serverNow: snapshot.serverNow, offsetMs }} what="table" /></div>}
+        <TableBlock data={snapshot} epoch={epoch} board>
+          {!played && snapshot.standings.length > 0 && <p>Everyone starts level. The table changes after each match.</p>}
           {live && (
-            <p className="max-w-prose">
+            <p>
               <Link href={`/matches/${live.id}`} className="py-3 font-bold text-accent underline underline-offset-4">
                 {sides?.home?.name} v {sides?.away?.name}
               </Link>{" "}
               is being played now. It counts here at full time.
             </p>
           )}
+        </TableBlock>
         </div>
-        <TableBlock data={snapshot} epoch={epoch} glass />
       </Stadium>
       <p className="max-w-prose text-muted">Each captain&apos;s gamble is worth +1 if right and {"\u2212"}1 if wrong or if the match is drawn.</p>
       {snapshot.gambles.length > 0 && (
