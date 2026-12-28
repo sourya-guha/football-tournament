@@ -210,12 +210,12 @@ Asked for on 28 Dec. **Started 28 Dec.** `GANTT.md` splits it between 3 agents, 
   *Done when:* the score is the first thing seen, the film plays silently in view, and a tap adds sound on a real iPhone and Android phone.
 
 **C. New pages (29 Dec)**
-- [ ] **7.8 Core: Teams and rules.** Full posters, a switch to hide one, rules section. *Done when:* the rules match `SPEC.md` section 1.
+- [x] **7.8 Core: Teams and rules.** Full posters, a switch to hide one, rules section. *Done when:* the rules match `SPEC.md` section 1.
 - [x] **7.9 Core: Awards.** Table, database function, public page, admin choice with numbers beside it, Man of the Match after full time.
   *Done when:* only admins can announce, correct or withdraw; nothing unannounced reaches the public; every change is logged.
 - [ ] **7.10 Core: Gallery.** Table, storage, two sizes, upload from a phone, caption, delete, full-screen view.
   *Done when:* a phone photo uploads on mobile data, and wrong file types and non-admins are refused.
-- [ ] **7.11 Core: Backup and restore** include awards and the gallery list. *Done when:* a restore test brings both back.
+- [x] **7.11 Core: Backup and restore** include awards and the gallery list. *Done when:* a restore test brings both back.
 
 **D. Instant scores (30 Dec)**
 - [x] **7.12 Core: Version number and stream.** Triggers, `/api/live/stream`, reconnecting. *Done when:* a goal reaches another device within 3 seconds.

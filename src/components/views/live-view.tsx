@@ -90,8 +90,8 @@ export function LiveView({ snapshot, offsetMs, stale = false, championSquad = []
         <div key="more" className="night page-bleed">{more}</div>
         <Parade key="matches" day={snapshot} />
         {state.kind !== "empty" && knockout && (
-          <section key="bracket" className="py-10 md:py-16">
-            <h2 className="headline mb-6 text-section">Knockouts</h2>
+          <section key="bracket" className="night page-bleed pt-10 pb-4 md:pt-16 md:pb-10">
+            <h2 className="headline text-section">Road to the Final</h2>
             <BracketView {...snapshot} epoch={epoch} />
           </section>
         )}
