@@ -201,25 +201,25 @@ Asked for on 28 Dec. **Started 28 Dec.** `GANTT.md` splits it between 3 agents, 
   *Done when:* tests cover the four new times, a late day, and a clock passing 20:00.
 - [x] **7.3 Core: Remove the organizer role.** Types, server checks, database functions, menus, words, tests. Existing organizers become viewers, and the change log says so.
   *Done when:* no organizer can be created, admins can do everything organizers could, and two admins can record one match.
-- [ ] **7.4 Core: Shirt colours.** Set all six; outline every shirt.
+- [x] **7.4 Core: Shirt colours.** Set all six; outline every shirt.
 
 **B. Look (29 Dec)**
-- [ ] **7.5 Core: Colours, type and frame.** New tokens in `src/app/globals.css`, Saira Condensed, header, phone bar with More, footer, credit line, icons and shared-link picture.
-- [ ] **7.6 Core: Scoreboard and points table.** *Done when:* both show on a 390x844 phone without scrolling, and goals and table changes animate once.
+- [x] **7.5 Core: Colours, type and frame.** New tokens in `src/app/globals.css`, Saira Condensed, header, phone bar with More, footer, credit line, icons and shared-link picture.
+- [x] **7.6 Core: Scoreboard and points table.** *Done when:* both show on a 390x844 phone without scrolling, and goals and table changes animate once.
 - [ ] **7.7 Core: Home and film.** Remove the intro, its cover and its skip button.
   *Done when:* the score is the first thing seen, the film plays silently in view, and a tap adds sound on a real iPhone and Android phone.
 
 **C. New pages (29 Dec)**
 - [ ] **7.8 Core: Teams and rules.** Full posters, a switch to hide one, rules section. *Done when:* the rules match `SPEC.md` section 1.
-- [ ] **7.9 Core: Awards.** Table, database function, public page, admin choice with numbers beside it, Man of the Match after full time.
+- [x] **7.9 Core: Awards.** Table, database function, public page, admin choice with numbers beside it, Man of the Match after full time.
   *Done when:* only admins can announce, correct or withdraw; nothing unannounced reaches the public; every change is logged.
 - [ ] **7.10 Core: Gallery.** Table, storage, two sizes, upload from a phone, caption, delete, full-screen view.
   *Done when:* a phone photo uploads on mobile data, and wrong file types and non-admins are refused.
 - [ ] **7.11 Core: Backup and restore** include awards and the gallery list. *Done when:* a restore test brings both back.
 
 **D. Instant scores (30 Dec)**
-- [ ] **7.12 Core: Version number and stream.** Triggers, `/api/live/stream`, reconnecting. *Done when:* a goal reaches another device within 3 seconds.
-- [ ] **7.13 Core: Fallback.** *Done when:* blocking the stream still updates scores every 5 seconds, and nobody sees an error.
+- [x] **7.12 Core: Version number and stream.** Triggers, `/api/live/stream`, reconnecting. *Done when:* a goal reaches another device within 3 seconds.
+- [x] **7.13 Core: Fallback.** *Done when:* blocking the stream still updates scores every 5 seconds, and nobody sees an error.
 
 **E. Finish (30 Dec)**
 - [ ] **7.14 Core: Remaining pages.** Matches, bracket, match, player, captain, login, dashboard, people, console.
