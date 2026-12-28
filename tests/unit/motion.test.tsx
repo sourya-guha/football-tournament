@@ -2,8 +2,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { event, standings, teams } from "@/app/preview/sample";
-import { AnimatedStandings, ChampionMoment, GambleReveal, GoalMoment, Intro, SealGamble, toGoal, useGoals, useOncePerEvent } from "@/components/motion";
-import { decideIntro, forgetIntro, introSeen, markIntroSeen } from "@/components/motion/intro-gate";
+import { AnimatedStandings, ChampionMoment, GambleReveal, GoalMoment, SealGamble, toGoal, useGoals, useOncePerEvent } from "@/components/motion";
 import { forgetSeenEvents } from "@/components/motion/use-once-per-event";
 import { ScoreDigits, StandingsTable } from "@/components/ui";
 
@@ -29,7 +28,6 @@ beforeEach(() => {
   vi.stubGlobal("sessionStorage", fakeStorage());
   vi.stubGlobal("localStorage", fakeStorage());
   forgetSeenEvents();
-  forgetIntro();
   setMotion(false);
 });
 afterEach(() => {
@@ -197,60 +195,5 @@ describe("AnimatedStandings", () => {
     expect(cell()).toBe("4");
     rerender(table(-2));
     await waitFor(() => expect(cell()).toBe("\u22122"), { timeout: 2000 });
-  });
-});
-
-describe("intro", () => {
-  const usual = { seen: false, reducedMotion: false, saveData: false, effectiveType: "4g" };
-
-  it("chooses video, still or nothing", () => {
-    expect(decideIntro(usual)).toBe("video");
-    expect(decideIntro({ ...usual, effectiveType: undefined })).toBe("video");
-    expect(decideIntro({ ...usual, saveData: true })).toBe("still");
-    for (const effectiveType of ["slow-2g", "2g", "3g"]) expect(decideIntro({ ...usual, effectiveType })).toBe("still");
-    expect(decideIntro({ ...usual, reducedMotion: true })).toBe("still");
-    expect(decideIntro({ ...usual, seen: true, reducedMotion: true })).toBe("none");
-  });
-
-  it("remembers a visit, even without storage", () => {
-    expect(introSeen()).toBe(false);
-    markIntroSeen();
-    expect(localStorage.getItem("bbc-intro-seen")).toBe("1");
-    vi.stubGlobal("localStorage", broken);
-    expect(introSeen()).toBe(true);
-  });
-
-  it("leaves by itself when the browser blocks autoplay, and does not come back", async () => {
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new DOMException("No", "NotAllowedError"));
-    const onDone = vi.fn();
-    const { unmount } = render(<Intro onDone={onDone} />);
-    await waitFor(() => expect(onDone).toHaveBeenCalledOnce(), { timeout: 4000 });
-    expect(document.querySelector("dialog")).toBeNull();
-    unmount();
-    render(<Intro />);
-    expect(document.querySelector("dialog")).toBeNull();
-  });
-
-  it("gives up when nothing plays for four seconds", async () => {
-    vi.useFakeTimers();
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockReturnValue(new Promise(() => {}));
-    render(<Intro />);
-    act(() => void vi.advanceTimersByTime(3900));
-    expect(introSeen()).toBe(false);
-    act(() => void vi.advanceTimersByTime(200));
-    expect(introSeen()).toBe(true);
-    vi.useRealTimers();
-  });
-
-  it("stays still with reduced motion until the film is asked for", () => {
-    setMotion(true);
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-    render(<Intro />);
-    expect(document.querySelector("video")).toBeNull();
-    expect(play).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Play the film", hidden: true }));
-    expect(play).toHaveBeenCalledOnce();
   });
 });

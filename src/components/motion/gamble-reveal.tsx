@@ -101,7 +101,7 @@ function EnvelopeScene({ gamble, index, clock, layout }: { gamble: RevealedGambl
       </m.div>
       <m.div className="absolute" style={{ ...place, zIndex, left: CARD.left, top: CARD.top, width: CARD.width, height: CARD.height }}>
         <m.div className={group} style={card}>
-          <m.div className={`${group} translate-y-2 rounded-control bg-ground`} style={{ opacity: useTransform(cardShadow, (o) => o * 0.45) }} />
+          <m.div className={`${group} translate-y-2 rounded-control bg-navy`} style={{ opacity: useTransform(cardShadow, (o) => o * 0.45) }} />
           <TurningCard angle={turn} back={<CardBack />} front={<CardFront team={gamble.team} pick={gamble.pick} />} />
         </m.div>
       </m.div>
@@ -243,7 +243,7 @@ export function GambleReveal({
         <button
           type="button"
           onClick={skip}
-          className="absolute inset-0 z-10 flex items-end justify-center text-sm text-dust"
+          className="absolute inset-0 z-10 flex items-end justify-center text-sm font-semibold text-ink"
         >
           Tap to skip
         </button>

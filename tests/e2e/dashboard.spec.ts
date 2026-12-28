@@ -10,7 +10,6 @@ test("a visit is counted, and gambles show how they stand", async ({ browser, ba
   await placeGamble(3, 4, "win");
   const open = async (user?: typeof admin) => {
     const context = await browser.newContext({ ...info.project.use, baseURL });
-    await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
     if (user) await addSession(context, user, baseURL!);
     return context.newPage();
   };
@@ -70,7 +69,6 @@ test("the menu leads each role to its own page", async ({ browser, baseURL }, in
   const own = [[], ["Gamble"], ["Dashboard", "Match console", "People", "Team colours", "Change log"]];
   for (const [i, user] of roles.entries()) {
     const context = await browser.newContext({ ...info.project.use, ...(phone && { viewport: { width: 360, height: 740 } }), baseURL });
-    await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
     await addSession(context, user, baseURL!);
     const page = await context.newPage();
     await page.goto("/teams");

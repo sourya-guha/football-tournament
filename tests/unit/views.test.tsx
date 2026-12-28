@@ -132,9 +132,9 @@ describe("LiveView", () => {
   });
 
   it("puts the animation slots in place", () => {
-    render(<LiveView snapshot={tournamentAt("09:45").snapshot} intro={<i>intro</i>} goals={{ goal: { id: "g", side: "home", headline: "Goal!", detail: "Dipto, 3'", spoken: "Goal for Inter Mommy." }, onDone() {} }} gambleReveal={<i>reveal</i>} />);
+    render(<LiveView snapshot={tournamentAt("09:45").snapshot} goals={{ goal: { id: "g", side: "home", headline: "Goal!", detail: "Dipto, 3'", spoken: "Goal for Inter Mommy." }, onDone() {} }} gambleReveal={<i>reveal</i>} />);
     expect(screen.getByText("Goal!").closest("[data-scoreboard='1']")).toBeTruthy();
-    expect(screen.getByText("intro") && screen.getByText("reveal")).toBeTruthy();
+    expect(screen.getByText("reveal")).toBeTruthy();
   });
 
   it("puts the table straight after the live score, and everything else below it", () => {
@@ -153,6 +153,19 @@ describe("LiveView", () => {
     rerender(<LiveView snapshot={tournamentAt("10:03").snapshot} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Full time");
     expect(screen.getByRole("table", { name: "Points table" })).toBe(table);
+  });
+
+  it("keeps the table under the headline, and the same moving row, in every state", () => {
+    const { rerender, container } = render(<LiveView snapshot={tournamentAt("", eve).snapshot} />);
+    const track = () => screen.getByTestId("parade").firstElementChild;
+    const [table, row] = [screen.getByRole("table", { name: "Points table" }), track()];
+    for (const now of ["09:39", "10:03", "13:40", "17:25", "19:30"]) {
+      rerender(<LiveView snapshot={tournamentAt(now).snapshot} />);
+      expect(screen.getByRole("table", { name: "Points table" }), now).toBe(table);
+      expect(track(), now).toBe(row);
+      const parts = [container.querySelector("h1")!, table, screen.getByTestId("parade")];
+      for (let i = 1; i < parts.length; i++) expect(parts[i - 1]!.compareDocumentPosition(parts[i]!) & Node.DOCUMENT_POSITION_FOLLOWING, now).toBeTruthy();
+    }
   });
 
   it("names the champion", () => {

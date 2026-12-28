@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ComponentProps } from "react";
 import { ChampionMoment } from "./champion-moment";
-import styles from "./cover.module.css";
+import styles from "./champion.module.css";
 import { useHydrated } from "./use-hydrated";
 
 /** Holds the champion's team id, so a corrected result gets its own ceremony. */
@@ -27,10 +27,7 @@ function markChampionSeen(teamId: number) {
   }
 }
 
-type Props = Omit<ComponentProps<typeof ChampionMoment>, "play"> & {
-  /** False while something covers the page. The ceremony waits for it. */
-  ready: boolean;
-};
+type Props = Omit<ComponentProps<typeof ChampionMoment>, "play">;
 
 /** ChampionMoment, played once on each device. After that the finished screen is simply there. Give it the team's id as key. */
 export function ChampionOnce(props: Props) {
@@ -48,18 +45,11 @@ export function ChampionOnce(props: Props) {
   );
 }
 
-function Gate({ ready, ...props }: Props) {
+function Gate(props: Props) {
   const teamId = props.team.id;
   const [play] = useState(() => !championSeen(teamId));
   useEffect(() => {
-    if (play && ready) markChampionSeen(teamId);
-  }, [play, ready, teamId]);
-  if (play && !ready) {
-    return (
-      <div className="invisible">
-        <ChampionMoment {...props} play={false} />
-      </div>
-    );
-  }
+    if (play) markChampionSeen(teamId);
+  }, [play, teamId]);
   return <ChampionMoment {...props} play={play} />;
 }

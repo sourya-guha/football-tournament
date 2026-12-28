@@ -77,35 +77,35 @@ export function SealDefs({ id }: { id: string }) {
     <svg width="0" height="0" className="absolute" aria-hidden>
       <defs>
         <radialGradient id={`${id}-wax`} cx="0.34" cy="0.26" r="0.85">
-          <stop offset="0" stopColor="#dc4353" />
-          <stop offset="0.42" stopColor="#b51f34" />
-          <stop offset="1" stopColor="#7a0f20" />
+          <stop offset="0" stopColor="#e6ff9c" />
+          <stop offset="0.42" stopColor="#c6ff3d" />
+          <stop offset="1" stopColor="#7fae12" />
         </radialGradient>
         <linearGradient id={`${id}-well`} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
-          <stop offset="0" stopColor="#8f1528" />
-          <stop offset="1" stopColor="#b92339" />
+          <stop offset="0" stopColor="#a5dc22" />
+          <stop offset="1" stopColor="#c9f955" />
         </linearGradient>
         <linearGradient id={`${id}-rim`} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
-          <stop offset="0" stopColor="#4d0713" />
-          <stop offset="0.5" stopColor="#8f1528" />
-          <stop offset="1" stopColor="#ef7a80" />
+          <stop offset="0" stopColor="#5a7d0a" />
+          <stop offset="0.5" stopColor="#a5dc22" />
+          <stop offset="1" stopColor="#f2ffc9" />
         </linearGradient>
         <clipPath id={`${id}-outline`}>
           <path d={OUTLINE} />
         </clipPath>
         <g id={`${id}-blob`}>
           <path d={OUTLINE} fill={`url(#${id}-wax)`} />
-          <path d={OUTLINE} fill="none" stroke="#5c0a18" strokeWidth="1.500" />
-          <path d="M17 36C20 24 29 15.500 41 13" fill="none" stroke="#f7a9a6" strokeWidth="2.400" strokeLinecap="round" opacity="0.75" />
+          <path d={OUTLINE} fill="none" stroke="#5a7d0a" strokeWidth="1.500" />
+          <path d="M17 36C20 24 29 15.500 41 13" fill="none" stroke="#ffffff" strokeWidth="2.400" strokeLinecap="round" opacity="0.75" />
         </g>
         <g id={`${id}-seal`}>
           <use href={`#${id}-blob`} />
           <circle cx={C} cy={C} r="30" fill={`url(#${id}-well)`} stroke={`url(#${id}-rim)`} strokeWidth="2.200" />
-          <circle cx={C} cy={C} r="27" fill="none" stroke="#7a0f20" strokeWidth="0.800" strokeDasharray="1.200 2.200" />
+          <circle cx={C} cy={C} r="27" fill="none" stroke="#5a7d0a" strokeWidth="0.800" strokeDasharray="1.200 2.200" />
           <g transform={`translate(${C - 23} ${C - 22.5}) scale(0.96)`}>
-            <Emblem colour="#5a0815" x={0.9} y={1.1} />
-            <Emblem colour="#f28b8c" x={-0.6} y={-0.7} />
-            <Emblem colour="#c93147" />
+            <Emblem colour="#e9ffa8" x={0.9} y={1.1} />
+            <Emblem colour="#4f7008" x={-0.6} y={-0.7} />
+            <Emblem colour="#0d2659" />
           </g>
         </g>
       </defs>
@@ -126,8 +126,8 @@ export function SealShadow({ opacity }: { opacity: MotionValue<number> }) {
   return (
     <m.div className="absolute inset-0" style={{ opacity }}>
       <SealSvg>
-        <path d={OUTLINE} transform="translate(1.500 4)" fill="#1e0305" opacity="0.300" />
-        <path d={OUTLINE} transform="translate(0.800 2)" fill="#1e0305" opacity="0.350" />
+        <path d={OUTLINE} transform="translate(1.500 4)" fill="#06163a" opacity="0.300" />
+        <path d={OUTLINE} transform="translate(0.800 2)" fill="#06163a" opacity="0.350" />
       </SealSvg>
     </m.div>
   );
@@ -168,8 +168,8 @@ function ShardPiece({ id, index, t, crack, burst }: { id: string; index: number;
           <use href={`#${id}-seal`} />
           <g clipPath={`url(#${id}-outline)`}>
             <m.g style={{ opacity: edge }}>
-            <path d={shard.edge} fill="none" stroke="#4d0713" strokeWidth="2.600" strokeLinejoin="round" />
-            <path d={shard.edge} fill="none" stroke="#e2777c" strokeWidth="0.900" strokeLinejoin="round" />
+            <path d={shard.edge} fill="none" stroke="#4f7008" strokeWidth="2.600" strokeLinejoin="round" />
+            <path d={shard.edge} fill="none" stroke="#f2ffc9" strokeWidth="0.900" strokeLinejoin="round" />
             </m.g>
           </g>
         </g>
@@ -185,7 +185,7 @@ function DustGrain({ grain, t, burst }: { grain: (typeof DUST)[number]; t: Motio
   const opacity = useTransform(t, (v) => (v <= burst ? 0 : 1 - ramp(since(v), 0.3, 0.6)));
   return (
     <m.span
-      className="absolute rounded-full bg-[#c93147]"
+      className="absolute rounded-full bg-lime"
       style={{ x, y, opacity, width: grain.size, height: grain.size, left: C, top: C }}
     />
   );

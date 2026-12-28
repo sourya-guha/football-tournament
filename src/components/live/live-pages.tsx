@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import type { MatchDetail } from "@/lib/match-detail";
 import { FINAL } from "@/lib/tournament/bracket";
 import type { LiveSnapshot, Match, Player } from "@/lib/types";
-import { ChampionOnce, GambleReveal, gambleId, Intro, useGoals, useOncePerEvent } from "../motion";
+import { ChampionOnce, GambleReveal, gambleId, useGoals, useOncePerEvent } from "../motion";
 import { LiveView, MatchView, MatchesView, TableView, expectedAt, sidesOf, type MatchTab } from "../views";
 import { isLive, teamOf, winnerOf } from "../views/helpers";
 import { useLive } from "./live-provider";
@@ -45,12 +44,10 @@ export function LiveHome({ championSquad }: { championSquad: Player[] }) {
   const players = squad.filter((p) => p.teamId === championId);
   const champion = teamOf(live.snapshot.teams, championId);
   const moments = useMatchMoments(live.snapshot.matches.find(isLive), live.snapshot, live.epoch);
-  const [introOver, setIntroOver] = useState(false);
   return (
     <LiveView
       {...live} {...moments} championSquad={players}
-      intro={<Intro onDone={() => setIntroOver(true)} />}
-      championMoment={champion && <ChampionOnce key={champion.id} team={champion} players={players} ready={introOver} headingLevel="h1" />}
+      championMoment={champion && <ChampionOnce key={champion.id} team={champion} headingLevel="h1" />}
     />
   );
 }

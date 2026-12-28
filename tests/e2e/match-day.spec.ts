@@ -1,4 +1,4 @@
-import { devices, expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import type { AppUser } from "@/lib/server/roles";
 import { addSession } from "../helpers/browser-session";
 import { resetDb, sql } from "../helpers/db";
@@ -10,7 +10,6 @@ test.skip(() => test.info().project.name !== "laptop", "Opens its own phones and
 const FIRST_VISIT = { timeout: 20_000 }; // the first visit compiles the page
 const SOON = { timeout: 10_000 };
 /** Skips the opening film, which live.spec.ts covers. */
-const seenIntro = (context: BrowserContext) => context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
 const shot = async (page: Page, name: string) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/day-${name}.png` });
 };
@@ -24,7 +23,6 @@ test("captain, admin and viewer go through a whole match together", async ({ bro
   const errors: string[] = [];
   const open = async (path: string, user: AppUser | null, device: "phone" | "laptop") => {
     const context = await browser.newContext(device === "phone" ? devices["Pixel 7"] : { viewport: { width: 1366, height: 768 } });
-    await seenIntro(context);
     if (user) await addSession(context, user, baseURL!);
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(`${path}: ${e.message}`));
@@ -94,7 +92,6 @@ test("the last whistle of the final crowns the champion everywhere", async ({ br
   await playMatch(13, "second_half", admin, { home: 2 });
 
   const context = await browser.newContext(devices["Pixel 7"]);
-  await seenIntro(context);
   const viewer = await context.newPage();
   await viewer.goto(new URL("/", baseURL).href, FIRST_VISIT);
   await expect(viewer.getByText("Inter Mommy 2").first()).toBeAttached(FIRST_VISIT);

@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tournamentAt } from "@/app/preview/views/sample";
 import { LiveHome, LiveMatches, LiveTable } from "@/components/live/live-pages";
 import { AnimatedStandings } from "@/components/motion";
-import { forgetIntro } from "@/components/motion/intro-gate";
 import { forgetSeenEvents } from "@/components/motion/use-once-per-event";
 import type { LiveSnapshot } from "@/lib/types";
 
@@ -23,10 +22,9 @@ function store(entries: Record<string, string>) {
 
 beforeEach(() => {
   forgetSeenEvents();
-  forgetIntro();
   vi.stubGlobal("matchMedia", (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("sessionStorage", store({}));
-  vi.stubGlobal("localStorage", store({ "bbc-intro-seen": "1" }));
+  vi.stubGlobal("localStorage", store({}));
   vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
 });
 afterEach(() => {
@@ -87,7 +85,6 @@ describe("home", () => {
     show(tournamentAt("19:30").snapshot);
     const html = renderToString(<LiveHome championSquad={[]} />);
     expect(html).toContain("bbc-champion-seen");
-    expect(html).toContain("bbc-intro-seen");
     render(<LiveHome championSquad={[]} />);
     await act(async () => {});
     expect(localStorage.getItem("bbc-champion-seen")).toBe("4");

@@ -1,0 +1,15 @@
+/* Until the script arrives. Lifts by itself, so a page whose script never does still shows the champions. */
+.wait {
+  visibility: hidden;
+  animation: lift 1ms 2.5s forwards;
+}
+@keyframes lift {
+  to {
+    visibility: visible;
+  }
+}
+
+/* The picture's own navy fades into the stadium. */
+.cup {
+  mask: radial-gradient(closest-side, #000 62%, transparent);
+}

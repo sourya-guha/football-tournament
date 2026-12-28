@@ -4,9 +4,6 @@ import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, placeGamble, playGroupStage, playMatch } from "../helpers/factories";
 
 test.describe.configure({ timeout: 180_000 });
-// These visitors have already seen the intro.
-const origin = `http://127.0.0.1:${process.env.PORT ?? 3101}`;
-test.use({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "bbc-intro-seen", value: "1" }] }] } });
 
 const FIRST_VISIT = { timeout: 20_000 }; // the first visit compiles the page
 /** How soon viewers must see a change (SPEC.md section 10). */
@@ -165,44 +162,6 @@ test("the champions are crowned once on each device", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Inter Mommy" })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.getByTestId("confetti")).toHaveCount(0);
-});
-
-test.describe("on a first visit", () => {
-  test.use({ storageState: { cookies: [], origins: [] }, contextOptions: { reducedMotion: "reduce" } });
-  const intro = (page: Page) => page.getByRole("dialog", { name: "Intro film" });
-
-  test("the intro shows, can be skipped and does not return", async ({ page }) => {
-    await resetDb();
-    await page.goto("/table", FIRST_VISIT);
-    await expect(page.getByRole("heading", { level: 1, name: "Table" })).toBeVisible();
-    await expect(intro(page)).toHaveCount(0);
-    await page.goto("/", FIRST_VISIT);
-    await expect(intro(page)).toBeVisible(FIRST_VISIT);
-    await shot(page, "intro");
-    await page.getByRole("button", { name: "Skip" }).click();
-    await expect(intro(page)).toHaveCount(0);
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.waitForTimeout(1500);
-    await expect(intro(page)).toHaveCount(0);
-  });
-
-  test("the page is covered until the intro, but never for long", async ({ page }) => {
-    await resetDb();
-    await page.goto("/", FIRST_VISIT);
-    await page.evaluate(() => localStorage.clear());
-    // Scripts that never arrive: the cover has to lift by itself.
-    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
-    await page.goto("/", { waitUntil: "commit" });
-    const cover = page.locator("[class*=cover]");
-    await expect(cover).toBeVisible();
-    await expect(cover).toBeHidden({ timeout: 4000 });
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.evaluate(() => localStorage.setItem("bbc-intro-seen", "1"));
-    await page.goto("/", { waitUntil: "commit" });
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(cover).toBeHidden();
-  });
 });
 
 test("unknown pages say so, with status 404", async ({ page }) => {

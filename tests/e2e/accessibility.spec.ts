@@ -42,7 +42,6 @@ test("every page meets WCAG AA for every role", async ({ browser, baseURL }, inf
   const found: string[] = [];
   for (const [user, paths] of visits) {
     const context = await browser.newContext({ ...info.project.use, baseURL, ...(info.project.name === "phone" && { viewport: { width: 360, height: 740 } }) });
-    await context.addInitScript(() => localStorage.setItem("bbc-intro-seen", "1"));
     if (user) await addSession(context, user, baseURL!);
     const page = await context.newPage();
     for (const path of paths) found.push(...(await problems(page, path)));
