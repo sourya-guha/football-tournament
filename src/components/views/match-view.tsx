@@ -8,13 +8,15 @@ import { playerStats, teamStats, type PlayerStats, type TeamStats } from "@/lib/
 import type { LineupEntry, Match, MatchEvent, OpenedGamble, Player, Team } from "@/lib/types";
 import { EventList } from "../rail/event-list";
 import { MatchRail } from "../rail/match-rail";
+import { Stadium } from "../shell/stadium";
 import { EmptyState } from "../ui/empty-state";
 import { Icon } from "../ui/icons";
-import { StatBar } from "../ui/stat-bar";
 import { Tabs, type Tab } from "../ui/tabs";
+import { teamPaint } from "../ui/team-colours";
 import { TeamName } from "../ui/team-name";
 import { isLive, plural, withNames, type MatchTab } from "./helpers";
 import { LineupPitch } from "./lineup-pitch";
+import { ManOfTheMatch } from "./man-of-the-match";
 import { Scoreboard, Scorers, ShootoutKicks, type GoalFeed, type Sides } from "./scoreboard";
 import { StaleNotice } from "./time";
 import { useServerNow } from "./use-server-now";
@@ -52,36 +54,46 @@ export function MatchView({ match, expectedAt, events: rawEvents, lineups: allLi
 
   const pitch = <LineupPitch match={match} home={home} away={away} homePlaceholder={sides.homePlaceholder} awayPlaceholder={sides.awayPlaceholder} lineups={lineups} players={players} events={events} />;
   const tabs: Tab[] = [
+    { id: "events", label: "Events", content: <div className="mx-auto max-w-[45rem]"><EventList match={match} home={home} away={away} events={events} gambles={gambles} newestFirst={isLive(match)} /></div> },
     { id: "lineups", label: "Line-ups", content: pitch },
     { id: "stats", label: "Stats", content: <TeamStatsPanel match={match} events={events} home={home} away={away} nowMs={isLive(match) ? nowMs : undefined} /> },
     { id: "players", label: "Players", content: <PlayerStatsPanel match={match} events={events} lineups={lineups} players={players} home={home} away={away} nowMs={nowMs} /> },
-    { id: "events", label: "Events", content: <EventList match={match} home={home} away={away} events={events} gambles={gambles} newestFirst={isLive(match)} /> },
   ];
 
   return (
     <>
       {stale && <StaleNotice time={time} className="mb-4" />}
       <h1 className="sr-only">{home?.name ?? sides.homePlaceholder ?? "To be decided"} v {away?.name ?? sides.awayPlaceholder ?? "To be decided"}</h1>
-      <Scoreboard match={match} {...sides} score={matchScore(match, events)} expectedAt={expectedAt} time={time} goals={goals} linkTeams />
-      {gambleReveal}
+      <Stadium first={!stale} className="pt-4 pb-6 md:pt-6 md:pb-10">
+        <Scoreboard match={match} {...sides} score={matchScore(match, events)} expectedAt={expectedAt} time={time} goals={goals} linkTeams />
+        {gambleReveal}
+        {!walkover && (
+          <>
+            <div className="mt-4 empty:hidden md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>
+            {!scheduled && (
+              <MatchRail
+                match={match} home={home} away={away} events={events} gambles={gambles}
+                elapsed={clock.isRunning ? { half: clock.half, ms: clock.elapsedMs } : null} className="mx-auto mt-4 max-w-[62.5rem]"
+              />
+            )}
+          </>
+        )}
+      </Stadium>
+      <ManOfTheMatch match={match} className="mt-6 md:mt-10" />
       {walkover ? (
-        <p className="mt-6 max-w-prose md:mx-auto md:text-center">{winner?.name ?? "One team"} were awarded this match 3{"\u2013"}0. Walkovers don&apos;t count towards player stats.</p>
+        <p className="mt-6 max-w-prose md:mx-auto md:mt-10 md:text-center">{winner?.name ?? "One team"} were awarded this match 3{"\u2013"}0. Walkovers don&apos;t count towards player stats.</p>
       ) : (
         <>
-          <Scorers match={match} {...sides} events={events} className="mt-4" />
-          <div className="mt-4 empty:hidden md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>
-          {!scheduled && (
-            <MatchRail match={match} home={home} away={away} events={events} gambles={gambles} elapsed={clock.isRunning ? { half: clock.half, ms: clock.elapsedMs } : null} className="mt-6 md:mt-10" />
-          )}
-          {scheduled && match.stage !== "group" && <p className="mt-6 text-dust md:text-center">If it is level at full time, it goes straight to penalties.</p>}
-          <div className="mt-10">
+          <Scorers match={match} {...sides} events={events} className="mt-6 md:mt-10" />
+          {scheduled && match.stage !== "group" && <p className="mt-6 text-muted md:text-center">If it is level at full time, it goes straight to penalties.</p>}
+          <div className="mt-6 md:mt-10">
             {scheduled ? (
               <section>
-                <h2 className="mb-3 font-display text-xl font-semibold">Line-ups</h2>
+                <h2 className="headline mb-4 text-section">Line-ups</h2>
                 {pitch}
               </section>
             ) : (
-              <div className="[&_[role=tablist]]:-mx-4 md:[&_[role=tablist]]:mx-0"><Tabs label="Match details" tabs={tabs} initial={tab} /></div>
+              <div className="[&_[role=tablist]]:-mx-4 [&_[role=tablist]]:[justify-content:safe_center] md:[&_[role=tablist]]:mx-auto"><Tabs label="Match details" tabs={tabs} initial={tab} /></div>
             )}
           </div>
         </>
@@ -101,13 +113,32 @@ function TeamStatsPanel({ match, events, home, away, nowMs }: PanelProps & { now
   if (countedEvents(match, events).length === 0) return <EmptyState title="No stats yet">They build up as the match is played.</EmptyState>;
   const stats = teamStats(match, events, nowMs);
   return (
-    <div className="flex max-w-2xl flex-col gap-4 md:mx-auto">
-      <div className="flex justify-between gap-6 font-semibold">
-        <TeamName team={home} short />
-        <TeamName team={away} short reverse />
+    <div className="mx-auto flex max-w-[45rem] flex-col gap-4">
+      <div className="flex justify-between gap-6 font-bold">
+        <TeamName team={home} />
+        <TeamName team={away} reverse />
       </div>
-      {stats.home.possessionPct !== null && <StatBar label="Possession" home={stats.home.possessionPct} away={stats.away.possessionPct ?? 0} unit="%" />}
-      {BARS.map(([key, label]) => <StatBar key={key} label={label} home={stats.home[key] ?? 0} away={stats.away[key] ?? 0} />)}
+      {stats.home.possessionPct !== null && <Bar label="Possession" home={home} away={away} values={[stats.home.possessionPct, stats.away.possessionPct ?? 0]} unit="%" />}
+      {BARS.map(([key, label]) => <Bar key={key} label={label} home={home} away={away} values={[stats.home[key] ?? 0, stats.away[key] ?? 0]} />)}
+    </div>
+  );
+}
+
+/** One line of the comparison: a bar shared between the two teams, each part in its team's colour. */
+function Bar({ label, home, away, values: [h, a], unit = "" }: { label: string; home: Team | null; away: Team | null; values: [number, number]; unit?: string }) {
+  const number = (team: Team | null, value: number, column: string) => (
+    <dd className={`figures row-start-2 text-xl ${column}`}><span className="sr-only">{team?.name ?? "To be decided"} </span>{value}{unit}</dd>
+  );
+  const part = (team: Team | null, value: number) =>
+    value > 0 && <span className="bg-team inset-ring-1 inset-ring-navy/35" style={{ ...teamPaint(team).style, flexGrow: value, flexBasis: 0 }} />;
+  return (
+    <div className="grid grid-cols-[3.5rem_1fr_3.5rem] items-center gap-x-2.5 text-center">
+      <dl className="contents">
+        <dt className="col-span-full font-bold">{label}</dt>
+        {number(home, h, "col-start-1")}
+        {number(away, a, "col-start-3")}
+      </dl>
+      <div aria-hidden className={`col-start-2 row-start-2 flex h-3.5 gap-1 ${h + a === 0 ? "bg-raised" : ""}`}>{part(home, h)}{part(away, a)}</div>
     </div>
   );
 }
@@ -135,31 +166,31 @@ function PlayerStatsPanel({ match, events, lineups, players, home, away, nowMs }
           .sort((a, b) => b.s.appearances - a.s.appearances || b.s.goals - a.s.goals || b.s.minutesPlayed - a.s.minutesPlayed || (a.player?.jerseyNo ?? 99) - (b.player?.jerseyNo ?? 99));
         return (
           <section key={team.id}>
-            <h3 className="mb-2 font-semibold"><TeamName team={team} /></h3>
+            <h3 className="mb-2 font-bold"><TeamName team={team} /></h3>
             {rows.length === 0 ? (
-              <p className="text-dust">No line-up was recorded.</p>
+              <p className="text-muted">No line-up was recorded.</p>
             ) : (
               <table className="w-full table-fixed border-collapse">
                 <caption className="sr-only">{team.name} player stats</caption>
                 <thead>
-                  <tr className="text-sm text-dust">
+                  <tr className="text-sm text-muted">
                     <th scope="col" className="py-1 text-left font-normal">Player</th>
                     {COLUMNS.map((c) => <th key={c.short} scope="col" className="w-8 py-1 text-right font-normal md:w-12"><abbr title={c.full} className="no-underline">{c.short}</abbr></th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ s, player }) => (
-                    <tr key={s.playerId} className="border-t border-dust/25">
+                    <tr key={s.playerId} className="border-t border-line">
                       <th scope="row" className="py-2 pr-1 text-left font-normal">
                         <span className="flex items-center gap-2">
-                          <span className="figures w-5 shrink-0 text-right text-dust">{player?.jerseyNo}</span>
+                          <span className="figures w-5 shrink-0 text-right text-muted">{player?.jerseyNo}</span>
                           <span className="min-w-0 break-words">{player ? <Link href={`/players/${player.id}`} className="underline-offset-4 hover:underline">{player.name}</Link> : "Unknown player"}</span>
                           <Cards yellows={s.yellows} reds={s.reds} />
                         </span>
                       </th>
                       {COLUMNS.map((c) => {
                         const value = c.value(s);
-                        return <td key={c.short} className={`figures text-right text-lg ${value === 0 ? "text-dust" : ""}`}>{value}</td>;
+                        return <td key={c.short} className={`figures text-right text-lg ${value === 0 ? "text-muted" : ""}`}>{value}</td>;
                       })}
                     </tr>
                   ))}

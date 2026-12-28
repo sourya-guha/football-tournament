@@ -7,7 +7,7 @@ import { Icon } from "../ui/icons";
 import { EVENT_LABELS, eventMinute, matchLabel } from "../ui/labels";
 import { PlayerAvatar } from "../ui/player-avatar";
 import { TeamName } from "../ui/team-name";
-import { POSITIONS, inOrder, plural, teamOf } from "./helpers";
+import { POSITIONS, inOrder, teamOf } from "./helpers";
 
 type Props = {
   player: Player;
@@ -39,72 +39,76 @@ export function PlayerView({ player, teams, matches, events, lineups, serverNow 
       ]
     : [];
 
+  const played = stats && stats.appearances + stats.assists + others.reduce((n, [, v]) => n + v, 0) > 0;
+  const headline: [string, number][] = stats
+    ? [["Goals", stats.goals], ["Assists", stats.assists], ["Matches", stats.appearances], ["Minutes", stats.minutesPlayed]]
+    : [];
+
   return (
-    <div className="md:grid md:grid-cols-[18rem_1fr] md:gap-16">
-      <div className="flex items-end gap-4 md:block">
-        <PlayerAvatar player={player} size={144} className="md:h-90! md:w-72!" />
-        <div className="min-w-0 md:mt-4">
-          {/* Without a photo the portrait already shows the number. */}
-          <p className={cx("figures text-3xl", !player.photoUrl && "sr-only")}><span className="sr-only">Number </span>{player.jerseyNo}</p>
-          <p>{POSITIONS[player.position]}</p>
-          {player.batchYear !== null && <p className="text-dust">Batch of {player.batchYear}</p>}
+    <>
+      <header className="night page-bleed page-top py-6 md:py-10">
+        <div className="flex items-end gap-4 md:gap-10">
+          <PlayerAvatar player={player} size={128} className="rounded-card! md:h-75! md:w-60!" />
+          <div className="min-w-0">
+            {/* Without a photo the portrait already shows the number. */}
+            <p className={cx("figures text-3xl", !player.photoUrl && "sr-only")}><span className="sr-only">Number </span>{player.jerseyNo}</p>
+            <h1 className="headline text-[clamp(1.9375rem,7vw,4.5rem)] break-words">{player.name}</h1>
+            <p className="mt-1 text-muted">{POSITIONS[player.position]}{player.batchYear !== null && `, batch of ${player.batchYear}`}</p>
+            {team && <Link href={`/teams/${team.id}`} className="inline-flex min-h-tap items-center font-bold underline-offset-4 hover:underline"><TeamName team={team} /></Link>}
+          </div>
         </div>
-      </div>
-      <div className="mt-4 md:mt-0">
-        <h1 className="font-display text-3xl leading-none font-bold break-words">{player.name}</h1>
-        {team && <Link href={`/teams/${team.id}`} className="mt-1 inline-flex min-h-tap items-center underline-offset-4 hover:underline"><TeamName team={team} /></Link>}
+      </header>
 
-        {!stats || stats.appearances + others.reduce((n, [, v]) => n + v, 0) + stats.assists === 0 ? (
-          <p className="mt-4 text-dust">Hasn&apos;t played yet. Stats appear after the first match.</p>
-        ) : (
-          <section className="mt-4">
+      {!played ? (
+        <p className="mt-6 text-muted">Hasn&apos;t played yet. Stats appear after the first match.</p>
+      ) : (
+        <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-2 md:gap-16">
+          <section>
             <h2 className="sr-only">Tournament stats</h2>
-            <dl className="flex gap-10">
-              {([["Goals", stats.goals], ["Assists", stats.assists]] as const).map(([label, value]) => (
-                <div key={label} className="flex flex-col-reverse">
-                  <dt className="text-dust">{label}</dt>
-                  <dd className="figures text-3xl">{value}</dd>
+            <dl className="grid grid-cols-4 gap-3">
+              {headline.map(([label, value]) => (
+                <div key={label} className="flex min-w-0 flex-col-reverse justify-end">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="figures text-3xl font-black">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3">{plural(stats.appearances, "match", "matches")}, {plural(stats.minutesPlayed, "minute")} on the pitch</p>
-            <dl className="mt-4 max-w-md">
+            <dl className="mt-6">
               {others.filter(([label, value]) => value > 0 || label === "Shots").map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between border-t border-dust/25 py-2">
+                <div key={label} className="flex min-h-tap items-center justify-between border-t border-line">
                   <dt>{label}</dt>
-                  <dd className="figures text-lg">{value}</dd>
+                  <dd className="figures text-xl">{value}</dd>
                 </div>
               ))}
             </dl>
           </section>
-        )}
-
-        {moments.length > 0 && (
-          <section className="mt-10">
-            <h2 className="mb-3 font-display text-xl font-semibold">Moments</h2>
-            <ul className="flex flex-col gap-4">
-              {moments.map(({ match, own, opponent }) => (
-                <li key={match.id}>
-                  <Link href={`/matches/${match.id}`} className="inline-flex min-h-tap items-center text-dust underline-offset-4 hover:underline">{matchLabel(match)}, v {opponent?.name ?? "to be decided"}</Link>
-                  <ul className="flex flex-col gap-2">
-                    {own.map((e) => {
-                      const assist = e.playerId !== player.id;
-                      const kick = e.type === "shootout_scored" || e.type === "shootout_missed";
-                      return (
-                        <li key={e.id} className="flex items-center gap-3">
-                          <Icon name={e.type} size={22} className={assist ? "text-dust" : e.type === "goal" || e.type === "penalty_goal" ? "text-gold" : "text-dust"} />
-                          <span>{assist ? "Assist" : EVENT_LABELS[e.type]}</span>
-                          {!kick && <span className="figures text-dust">{eventMinute(e, match.halfLengthS)}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    </div>
+          {moments.length > 0 && (
+            <section>
+              <h2 className="headline mb-3 text-section">Moments</h2>
+              <ul className="flex flex-col gap-4">
+                {moments.map(({ match, own, opponent }) => (
+                  <li key={match.id}>
+                    <Link href={`/matches/${match.id}`} className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">{matchLabel(match)}, v {opponent?.name ?? "to be decided"}</Link>
+                    <ul className="flex flex-col gap-2">
+                      {own.map((e) => {
+                        const assist = e.playerId !== player.id;
+                        const kick = e.type === "shootout_scored" || e.type === "shootout_missed";
+                        return (
+                          <li key={e.id} className="flex items-center gap-3">
+                            <Icon name={e.type} size={22} className={!assist && (e.type === "goal" || e.type === "penalty_goal") ? "text-accent" : "text-muted"} />
+                            <span>{assist ? "Assist" : EVENT_LABELS[e.type]}</span>
+                            {!kick && <span className="figures text-lg">{eventMinute(e, match.halfLengthS)}</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </>
   );
 }

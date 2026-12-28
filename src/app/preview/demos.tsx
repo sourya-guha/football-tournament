@@ -26,7 +26,7 @@ export function ButtonDemos() {
           Hold for second half
         </HoldButton>
       </div>
-      <p className="text-dust">Confirmed {started} times</p>
+      <p className="text-muted">Confirmed {started} times</p>
     </div>
   );
 }
