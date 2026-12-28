@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DOOR_PAGE } from "@/components/auth/door-styles";
 import { LoginForm } from "@/components/auth/login-form";
 import { ADMIN_PAGES, PageShell } from "@/components/shell";
 import { Button, buttonClass } from "@/components/ui";
@@ -20,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   if (!user) {
     return (
-      <PageShell>
+      <PageShell className={DOOR_PAGE}>
         <LoginForm next={next} google={process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on"} linkProblem={query.problem === "link"} />
       </PageShell>
     );
@@ -29,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <PageShell title="Your account" account={{ name: user.displayName || user.email, role: user.role }}>
       <p>You&apos;re logged in as {user.email}.</p>
-      {user.role === "viewer" && <p className="mt-2 max-w-prose text-dust">If you&apos;re a captain, ask the admin to set up your account.</p>}
+      {user.role === "viewer" && <p className="mt-2 max-w-prose text-muted">If you&apos;re a captain, ask the admin to set up your account.</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         {work && <Link href={work.href} className={buttonClass("primary")}>{work.label}</Link>}
         {user.role === "admin" && ADMIN_PAGES.map((p) => <Link key={p.href} href={p.href} className={buttonClass("quiet", undefined, "lg:hidden")}>{p.label}</Link>)}

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { browserAuth } from "@/lib/supabase-browser";
+import { DOOR_BUTTON, DOOR_INPUT } from "./door-styles";
+import { LoginDoor } from "./login-door";
 
 export function NewPasswordForm() {
   const router = useRouter();
@@ -26,11 +28,13 @@ export function NewPasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex max-w-md flex-col gap-4">
-      <Field label="New password" hint="At least 8 characters" error={error}>
-        {(p) => <Input {...p} name="password" type="password" autoComplete="new-password" minLength={8} required />}
-      </Field>
-      <Button type="submit" loading={busy}>{busy ? "Saving" : "Save new password"}</Button>
-    </form>
+    <LoginDoor title="Choose a new password">
+      <form onSubmit={submit} className="flex flex-col gap-4 pb-3">
+        <Field label="New password" hint="At least 8 characters" error={error}>
+          {(p) => <Input {...p} className={DOOR_INPUT} name="password" type="password" autoComplete="new-password" minLength={8} required />}
+        </Field>
+        <Button type="submit" className={DOOR_BUTTON} loading={busy}>{busy ? "Saving" : "Save new password"}</Button>
+      </form>
+    </LoginDoor>
   );
 }
