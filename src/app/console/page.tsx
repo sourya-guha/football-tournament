@@ -12,7 +12,7 @@ export default async function ConsolePage() {
   // Without a user the server can't be reached, and the list still has to open.
   if (!user) return <MatchList initial={null} />;
   return (
-    <div className="pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] lg:pb-0">
       <SiteHeader account={{ name: user.displayName || user.email, role: user.role }} />
       <MatchList initial={initial} underMenu />
       <BottomNav role={user.role} />
