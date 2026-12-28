@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Matches", description: "Every match 
 export default async function MatchesPage() {
   const [account, snapshot] = await Promise.all([headerAccount(), getSnapshot()]);
   return (
-    <PageShell title="Matches" account={account}>
+    <PageShell account={account} className="pb-0!">
       <LiveProvider initial={snapshot}><LiveMatches /></LiveProvider>
     </PageShell>
   );
