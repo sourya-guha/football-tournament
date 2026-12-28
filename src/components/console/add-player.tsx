@@ -35,7 +35,7 @@ export function AddPlayer({ matchId, team, onAdded }: { matchId: number; team: T
 
   return (
     <>
-      <Button size="console" variant="quiet" className="text-ivory" onClick={() => setOpen(true)}>Add player</Button>
+      <Button size="console" variant="quiet" className="text-ink" onClick={() => setOpen(true)}>Add player</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title={`Add a player to ${team.name}`}>
         {open && (
           <form onSubmit={submit} className="flex flex-col gap-4">

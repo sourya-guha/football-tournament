@@ -20,7 +20,7 @@ export function GambleList({ teams, gambles, narrow = false }: {
       {teams.map((team) => {
         const gamble = gambles.find((g) => g.teamId === team.id);
         return (
-          <li key={team.id} data-testid={`gambled-${team.id}`} className="flex min-h-tap items-center justify-between gap-3 border-t border-dust/20 py-2">
+          <li key={team.id} data-testid={`gambled-${team.id}`} className="flex min-h-tap items-center justify-between gap-3 border-t border-line py-2">
             <TeamName team={team} />
             {gamble && <GambleStatus gamble={gamble} className="text-right" />}
           </li>
@@ -34,11 +34,11 @@ export function GambleStatus({ gamble: { status, pick, result }, className }: { 
   const detail = result ? RESULTS[result] : status === "opened" ? "Match not finished" : null;
   return (
     <span className={cx("shrink-0", className)}>
-      {status === "not_gambled" && <span className="text-dust">Not gambled</span>}
-      {status === "sealed" && <span className="font-semibold text-gold">Gambled, not opened</span>}
-      {status === "opened" && <span className="font-semibold text-ivory">Opened: {pick === "win" ? "a win" : "a loss"}</span>}
+      {status === "not_gambled" && <span className="text-muted">Not gambled</span>}
+      {status === "sealed" && <span className="font-semibold text-accent">Gambled, not opened</span>}
+      {status === "opened" && <span className="font-semibold text-ink">Opened: {pick === "win" ? "a win" : "a loss"}</span>}
       {detail && (
-        <span className={cx("block text-sm", result === "correct" ? "text-win" : result ? "text-loss" : "text-dust")}>{detail}</span>
+        <span className={cx("block text-sm", result === "correct" ? "text-good" : result ? "text-bad" : "text-muted")}>{detail}</span>
       )}
     </span>
   );

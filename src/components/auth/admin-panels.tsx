@@ -23,10 +23,10 @@ function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
     });
 
   return (
-    <li className="grid items-end gap-3 border-t border-dust/20 py-4 md:grid-cols-[1fr_11rem_15rem_7rem]">
+    <li className="grid items-end gap-3 border-t border-line py-4 md:grid-cols-[1fr_11rem_15rem_7rem]">
       <div className="min-w-0 self-center">
         <p className="truncate font-semibold">{name}</p>
-        {person.displayName && <p className="truncate text-sm text-dust">{person.email}</p>}
+        {person.displayName && <p className="truncate text-sm text-muted">{person.email}</p>}
       </div>
       <Field label="Role">
         {(p) => (
@@ -64,7 +64,7 @@ export function PeoplePanel({ people, teams }: { people: Person[]; teams: Team[]
         {(p) => <Input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />}
       </Field>
       {shown.length === 0
-        ? <p className="text-dust">Nobody matches. People appear here after they log in once.</p>
+        ? <p className="text-muted">Nobody matches. People appear here after they log in once.</p>
         : <ul>{shown.map((p) => <PersonRow key={`${p.id}-${p.role}-${p.teamId}`} person={p} teams={teams} />)}</ul>}
     </>
   );
@@ -73,17 +73,17 @@ export function PeoplePanel({ people, teams }: { people: Person[]; teams: Team[]
 function ColourRow({ team }: { team: Team }) {
   const toast = useToast();
   const [pending, start] = useTransition();
-  const [colour, setColour] = useState(team.colour ?? "#C4A99A");
+  const [colour, setColour] = useState(team.colour ?? "#1657E0");
   const save = () =>
     start(async () => {
       const result = await setTeamColourAction({ teamId: team.id, colour });
       toast(result.ok ? `${team.name}'s colour saved` : result.error, result.ok ? "success" : "error");
     });
   return (
-    <li className="flex flex-wrap items-center gap-3 border-t border-dust/20 py-3">
-      <TeamShirt team={{ ...team, colour }} />
-      <label htmlFor={`colour-${team.id}`} className="min-w-0 flex-1">{team.name}</label>
-      <input id={`colour-${team.id}`} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="h-11 w-16 bg-transparent" />
+    <li className="flex flex-wrap items-center gap-3 border-t border-line py-3">
+      <TeamShirt team={{ ...team, colour }} size={36} />
+      <label htmlFor={`colour-${team.id}`} className="min-w-0 flex-1 font-semibold">{team.name}</label>
+      <input id={`colour-${team.id}`} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="h-11 w-16 rounded-control border border-muted bg-page p-1" />
       <Button variant="quiet" disabled={colour.toLowerCase() === team.colour?.toLowerCase()} loading={pending} onClick={save}>Save</Button>
     </li>
   );
@@ -91,16 +91,16 @@ function ColourRow({ team }: { team: Team }) {
 
 export const ColoursPanel = ({ teams }: { teams: Team[] }) => <ul className="max-w-2xl">{teams.map((t) => <ColourRow key={`${t.id}-${t.colour}`} team={t} />)}</ul>;
 
-export interface LogLine { id: number; at: string; who: string; action: string; target: string }
+export interface LogLine { id: number; at: string; who: string; text: string }
 export function LogPanel({ lines }: { lines: LogLine[] }) {
   if (lines.length === 0) return <EmptyState title="Nothing yet">Changes to matches, squads and accounts will be listed here.</EmptyState>;
   return (
     <ul>
       {lines.map((l) => (
-        <li key={l.id} className="grid gap-x-4 border-t border-dust/20 py-3 md:grid-cols-[11rem_1fr_1fr]">
-          <span className="text-dust tabular-nums">{l.at}</span>
-          <span>{l.action}{l.target && <span className="text-dust"> on {l.target}</span>}</span>
-          <span className="truncate text-dust">{l.who}</span>
+        <li key={l.id} className="grid gap-x-4 border-t border-line py-3 md:grid-cols-[12rem_minmax(0,1fr)_12rem]">
+          <span className="text-muted tabular-nums">{l.at}</span>
+          <span className="min-w-0 font-semibold break-words">{l.text}</span>
+          <span className="truncate text-muted">{l.who}</span>
         </li>
       ))}
     </ul>

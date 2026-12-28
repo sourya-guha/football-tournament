@@ -76,14 +76,14 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
 
   return (
     <ConsoleFrame title="Match console" userName={null} underMenu={underMenu}>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 pb-10">
         {error && <StatusMessage tone="error">{error}</StatusMessage>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {next && (
             <section aria-label="Delay" className="flex flex-wrap items-center gap-2">
               <h2 className="mr-2">
                 <span className="font-semibold">Delay {matchLabel(next)}</span>{" "}
-                <span className="text-dust" data-testid="delay">{next.delayMin === 0 ? "No delay added" : `${next.delayMin > 0 ? "+" : "−"}${Math.abs(next.delayMin)} min`}. Later matches follow.</span>
+                <span className="text-muted" data-testid="delay">{next.delayMin === 0 ? "No delay added" : `${next.delayMin > 0 ? "+" : "−"}${Math.abs(next.delayMin)} min`}. Later matches follow.</span>
               </h2>
               {[-5, 5].map((step) => (
                 <Button key={step} size="console" variant="quiet" disabled={off} className="figures w-20 text-lg" aria-label={`${step > 0 ? "Add" : "Take off"} 5 minutes`}
@@ -95,7 +95,7 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
           )}
           <Link href="/console/knockouts" className={buttonClass("quiet", "console", "ml-auto")}>Knockouts and final table</Link>
         </div>
-        <ol className="flex flex-col">
+        <ol className="flex flex-col rounded-card bg-surface">
           {list.matches.map((m) => {
             const isNext = m.id === next?.id;
             const isLive = m.id === live?.id;
@@ -103,12 +103,12 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
             const score = list.scores[m.id];
             const slots = m.stage === "group" ? undefined : SLOTS[m.stage];
             return (
-              <li key={m.id}>
+              <li key={m.id} className="border-b border-line last:border-b-0">
                 {m.breakBeforeMin > 0 && (
-                  <div className="flex min-h-14 items-center gap-2 pl-32 text-dust">
+                  <div className="flex min-h-14 items-center gap-2 border-b border-line bg-page px-4 py-1 text-muted sm:pr-0 sm:pl-32">
                     <span className="flex-1">{m.breakLabel ?? "Break"}, {m.breakBeforeMin} min</span>
                     {m.status === "scheduled" && [-5, 5].map((step) => (
-                      <Button key={step} size="console" variant="quiet" className="figures w-20 text-lg text-ivory" disabled={off || m.breakBeforeMin + step < 0}
+                      <Button key={step} size="console" variant="quiet" className="figures w-20 text-lg text-ink" disabled={off || m.breakBeforeMin + step < 0}
                         aria-label={`${step > 0 ? "Lengthen" : "Shorten"} ${m.breakLabel ?? "break"} before ${matchLabel(m)} by 5 minutes`}
                         onClick={() => void change(() => store.act(null, () => breakAction({ matchId: m.id, minutes: m.breakBeforeMin + step, label: m.breakLabel })))}>
                         {step > 0 ? "+5" : "−5"}
@@ -120,28 +120,29 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
                   href={`/console/${m.id}`}
                   aria-current={isLive || (isNext && !live) ? "true" : undefined}
                   className={cx(
-                    "grid min-h-16 grid-cols-[7rem_1fr_auto] items-center gap-4 border-l-4 px-4 py-2 hover:bg-cloth-raised",
-                    isLive ? "border-live bg-cloth-raised" : isNext ? "border-gold bg-cloth" : "border-transparent",
+                    // On a phone the two teams stand one above the other, so each name keeps to one line.
+                    "grid min-h-16 grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 px-3 py-2 hover:bg-raised sm:grid-cols-[7rem_1fr_auto] sm:gap-4 sm:px-4",
+                    isLive ? "border-lime bg-raised" : isNext ? "border-action" : "border-transparent",
                   )}
                 >
                   <span className="leading-5">
                     <span className="figures block text-lg">{formatKickoff(at)}</span>
-                    <span className="text-sm text-dust">{matchLabel(m)}</span>
+                    <span className="text-sm text-muted">{matchLabel(m)}</span>
                   </span>
-                  <span className="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold">
-                    <TeamName team={team(m.homeTeamId)} placeholder={slots?.[0]} />
-                    {m.status === "scheduled" || !score ? <span className="text-dust">v</span> : (
-                      <span className="figures text-xl text-gold-light">
+                  <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 font-semibold sm:flex sm:flex-wrap sm:gap-x-4">
+                    <TeamName team={team(m.homeTeamId)} placeholder={slots?.[0]} className="col-start-1 row-start-1" />
+                    {m.status === "scheduled" || !score ? <span className="text-muted max-sm:sr-only">v</span> : (
+                      <span className="figures col-start-2 row-span-2 row-start-1 text-right text-xl text-ink">
                         {score.home}–{score.away}
-                        {score.shootoutHome + score.shootoutAway > 0 && <span className="text-sm text-dust"> ({score.shootoutHome}–{score.shootoutAway} pens)</span>}
+                        {score.shootoutHome + score.shootoutAway > 0 && <span className="text-sm text-muted max-sm:block"> ({score.shootoutHome}–{score.shootoutAway} pens)</span>}
                       </span>
                     )}
-                    <TeamName team={team(m.awayTeamId)} placeholder={slots?.[1]} />
+                    <TeamName team={team(m.awayTeamId)} placeholder={slots?.[1]} className="col-start-1 row-start-2" />
                   </span>
-                  <span className="text-right">
+                  <span className={cx("max-sm:col-start-2 sm:text-right", m.status === "scheduled" && !isNext && "max-sm:sr-only")}>
                     {isLive ? <LiveBadge phase={PHASES[m.status].toLowerCase()} />
-                      : isNext ? <span className="font-semibold text-gold">Next, set line-ups</span>
-                      : <span className="text-dust">{m.walkoverWinnerId !== null ? "Walkover" : PHASES[m.status]}</span>}
+                      : isNext ? <span className="font-semibold text-accent">Next, set line-ups</span>
+                      : <span className="text-muted">{m.walkoverWinnerId !== null ? "Walkover" : PHASES[m.status]}</span>}
                   </span>
                 </Link>
               </li>
@@ -149,8 +150,8 @@ export function MatchList({ initial, underMenu = false }: { initial: ListState |
           })}
         </ol>
         <section aria-labelledby="gambles-title">
-          <h2 id="gambles-title" className="mb-2 font-semibold">Gambles</h2>
-          <GambleList teams={list.teams} gambles={list.gambles} />
+          <h2 id="gambles-title" className="mb-2 headline text-xl">Gambles</h2>
+          <div className="rounded-card bg-surface px-4 py-2"><GambleList teams={list.teams} gambles={list.gambles} /></div>
         </section>
       </div>
     </ConsoleFrame>

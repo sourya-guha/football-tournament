@@ -36,8 +36,7 @@ test("every page meets WCAG AA for every role", async ({ browser, baseURL }, inf
       "/teams", "/teams/4", `/players/${squads[4].playerIds[3]}`, "/leaders", "/awards", "/gallery", "/login", "/nothing-here"]],
     [captain, ["/captain"]],
     [admin, ["/admin", "/admin/colours", "/admin/log", "/login", "/dashboard", "/console/knockouts"]],
-    // The console is for laptops.
-    [admin, info.project.name === "laptop" ? ["/console", "/console/1", "/console/3"] : []],
+    [admin, ["/console", "/console/1", "/console/3"]],
   ];
   const found: string[] = [];
   for (const [user, paths] of visits) {

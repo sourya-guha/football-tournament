@@ -80,18 +80,18 @@ function BeforeKickoff({ view }: { view: MatchView }) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 bg-ground pb-2">
+      <div className="night sticky top-0 z-10 pb-2">
         <MatchBar view={view}>
           <HoldButton onConfirm={() => void start(false)} confirmText="Start the match? This locks both gambles." confirmLabel="Start match"
             disabled={reasons.length > 0} loading={busy}>{busy ? "Starting" : "Hold to start match"}</HoldButton>
           <MatchMenu view={view} />
         </MatchBar>
-        <div aria-live="polite" data-testid="start-reasons" className="px-4">
-          {error && <p className="text-loss">{error}</p>}
+        <div aria-live="polite" data-testid="start-reasons" className="px-4 lg:px-5">
+          {error && <p className="text-bad">{error}</p>}
           {reasons.length > 0 && <ul className="flex flex-wrap gap-x-6">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
         </div>
       </div>
-      <div className="grid gap-6 px-4 pb-10 lg:grid-cols-2">
+      <div className="grid gap-6 px-4 pt-4 pb-10 lg:grid-cols-2 lg:px-5">
         {teams.map((t) => <LineupEditor key={t.id} view={view} team={t} />)}
       </div>
       <Sheet open={gambleMissing !== null} onClose={() => setGambleMissing(null)} title="No gamble placed">
@@ -124,7 +124,7 @@ function LiveMatch({ view }: { view: MatchView }) {
       {match.status === "finished" ? (
         <Finished view={view} recorder={recorder} />
       ) : match.status === "penalties" ? (
-        <div className="grid min-h-0 flex-1 gap-6 px-4 pb-3 lg:grid-cols-2">
+        <div className="grid min-h-0 flex-1 gap-6 px-4 pt-3 pb-3 lg:grid-cols-2 lg:px-5">
           <Penalties view={view} recorder={recorder} />
           {log}
         </div>
@@ -135,7 +135,7 @@ function LiveMatch({ view }: { view: MatchView }) {
             <div role="group" aria-label="Show" className="grid shrink-0 grid-cols-2 gap-2">
               {[true, false].map((gambles) => (
                 <Button key={String(gambles)} size="console" variant="quiet" aria-pressed={showGambles === gambles}
-                  className={cx(showGambles === gambles && "bg-cloth-raised")} onClick={() => setShowGambles(gambles)}>
+                  className={cx(showGambles === gambles && "border-action! bg-action! text-on-action!")} onClick={() => setShowGambles(gambles)}>
                   {gambles ? "Gambles" : "Substitutions and events"}
                 </Button>
               ))}
@@ -159,7 +159,7 @@ function Controls({ view, recorder }: { view: MatchView; recorder: Recorder }) {
         <div role="group" aria-label="Announced stoppage in minutes" className="flex gap-1">
           {[1, 2, 3].map((min) => (
             <Button key={min} size="console" variant="quiet" aria-pressed={announced === min} aria-label={`${min} min stoppage`}
-              className={cx("figures min-w-14 px-0 text-lg", announced === min && "bg-ivory! text-ground!")}
+              className={cx("figures min-w-14 px-0 text-lg", announced === min && "bg-ink! text-page!")}
               onClick={() => void recorder.stoppage(half, announced === min ? 0 : min * 60)}>+{min}</Button>
           ))}
         </div>
@@ -200,16 +200,16 @@ function Finished({ view, recorder }: { view: MatchView; recorder: Recorder }) {
   const winnerId = matchOutcome(match, events);
   const winner = winnerId === null ? null : winnerId === home?.id ? home : away;
   return (
-    <div className="grid min-h-0 flex-1 gap-6 px-4 pb-3 lg:grid-cols-[1fr_2fr]">
+    <div className="grid min-h-0 flex-1 gap-6 px-4 pt-4 pb-3 lg:grid-cols-[1fr_2fr] lg:px-5">
       <section className="flex flex-col items-start gap-4">
-        <p className="font-display text-2xl font-bold" data-testid="outcome">{winner ? `${winner.name} win` : "A draw"}</p>
+        <p className="headline text-section" data-testid="outcome">{winner ? `${winner.name} win` : "A draw"}</p>
         {match.walkoverWinnerId !== null && <p>Awarded as a walkover. Events recorded in this match do not count.</p>}
-        <p className="text-dust">You can still correct, add or undo events. The table updates by itself. To restart the clock, use More.</p>
+        <p className="text-muted">You can still correct, add or undo events. The table updates by itself. To restart the clock, use More.</p>
         {state.nextMatchId && <Link href={`/console/${state.nextMatchId}`} className={buttonClass("primary", "console")}>Go to the next match</Link>}
         <AwardButton kind="motm" matchId={match.id} about={matchLabel(match)} disabled={!connected} className={buttonClass("quiet", "console")}>
           Choose Man of the Match
         </AwardButton>
-        <p className="text-sm text-dust">This can wait. You can also choose on the Awards page.</p>
+        <p className="text-sm text-muted">This can wait. You can also choose on the Awards page.</p>
       </section>
       <EventLog view={view} recorder={recorder} />
     </div>

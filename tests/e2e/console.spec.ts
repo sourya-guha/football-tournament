@@ -51,6 +51,13 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
   await button(page, /Shorten .* before Match 8/).click();
   await expect(page.getByText(/40 min/)).toBeVisible();
   await shot(page, "list");
+  // Every team name keeps to one line on a narrow phone.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 740 });
+  const names = page.locator("ol a").getByText(/^(NP Oh Yeah FC|Khela Hobe Syndicate|Revengers FC|Inter Mommy|Gooners FC|Comeback 11|Qualifier 1 winner)$/);
+  await expect(names).toHaveCount(19);
+  for (const box of await names.evaluateAll((all) => all.map((n) => n.getBoundingClientRect().height))) expect(box).toBeLessThan(30);
+  await page.setViewportSize(size);
 
   await page.getByRole("link", { name: /Match 1\b/ }).first().click();
   await expect(page.getByTestId("start-reasons")).toContainText("Choose 6 more starters");

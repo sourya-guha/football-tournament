@@ -18,19 +18,19 @@ export default async function KnockoutsPage() {
   const { standings, ...state } = knockoutState(data);
   return (
     <PageShell title="Knockouts and backups" account={{ name: user.displayName || user.email, role: user.role }}>
-      <p className="mb-8"><Link href="/console" className="text-dust underline underline-offset-4 hover:text-ivory">Back to matches</Link></p>
+      <p className="mb-6"><Link href="/console" className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Back to matches</Link></p>
       <div className="flex flex-col gap-12">
         <section aria-labelledby="teams">
-          <h2 id="teams" className="mb-4 font-display text-xl font-semibold">Who plays the knockouts</h2>
+          <h2 id="teams" className="mb-4 headline text-2xl">Who plays the knockouts</h2>
           <KnockoutPanel state={state} teams={data.teams} />
         </section>
         <section aria-labelledby="table">
-          <h2 id="table" className="mb-4 font-display text-xl font-semibold">Table</h2>
+          <h2 id="table" className="mb-4 headline text-2xl">Table</h2>
           <StandingsTable rows={standings} teams={data.teams} />
         </section>
         <section aria-labelledby="files">
-          <h2 id="files" className="mb-2 font-display text-xl font-semibold">Save a copy</h2>
-          <p className="mb-4 max-w-prose text-dust">
+          <h2 id="files" className="mb-2 headline text-2xl">Save a copy</h2>
+          <p className="mb-4 max-w-prose text-muted">
             Do this after every match. {user.role === "admin" ? "Keep the full backup on two devices. It holds everything except the picture files themselves." : "The admin can also save a full backup."}
           </p>
           <div className="flex flex-wrap gap-3">
