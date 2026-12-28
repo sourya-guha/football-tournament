@@ -1,6 +1,7 @@
 export { BracketView } from "./bracket-view";
 export { LeadersView } from "./leaders-view";
 export { LiveView, type LiveSlots } from "./live-view";
+export { MatchAwards } from "./man-of-the-match";
 export { MatchView } from "./match-view";
 export { MatchesView } from "./matches-view";
 export { PlayerView } from "./player-view";

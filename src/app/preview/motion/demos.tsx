@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatedStandings, BracketAdvance, ChampionMoment, GambleReveal, GoalMoment, SealGamble, toGoal } from "@/components/motion";
+import { Stadium } from "@/components/shell";
 import { Button, ScoreDigits, StandingsTable, TeamName } from "@/components/ui";
 import type { StandingRow } from "@/lib/types";
 import { event, standings, teams } from "../sample";
@@ -31,7 +32,7 @@ function TableDemo() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <AnimatedStandings rows={rows} className="-mx-4 md:mx-0 [&>div>div]:px-4 md:[&>div>div]:px-0">
+    <AnimatedStandings rows={rows}>
       <StandingsTable rows={rows} teams={[...teams]} />
     </AnimatedStandings>
   );
@@ -43,7 +44,7 @@ function BracketDemo() {
     const timer = setTimeout(() => setThrough(true), 400);
     return () => clearTimeout(timer);
   }, []);
-  const slot = "flex min-h-12 items-center bg-cloth px-3";
+  const slot = "flex min-h-12 items-center bg-surface px-3";
   return (
     <BracketAdvance
       className="grid max-w-3xl gap-10 md:grid-cols-2"
@@ -57,14 +58,14 @@ function BracketDemo() {
       }
     >
       <div>
-        <h3 className="mb-2 text-dust">Qualifier 1</h3>
+        <h3 className="mb-2 text-muted">Qualifier 1</h3>
         <div className={slot}><span data-bracket-place="q1-home"><TeamName team={inter} /></span></div>
         <div className={slot}><span data-bracket-place="q1-away"><TeamName team={gooners} /></span></div>
       </div>
       <div>
-        <h3 className="mb-2 text-dust">Final</h3>
+        <h3 className="mb-2 text-muted">Final</h3>
         <div className={slot}><span data-bracket-place="final-home"><TeamName team={through ? inter : null} placeholder="Qualifier 1 winner" /></span></div>
-        <h3 className="mt-4 mb-2 text-dust">Qualifier 2</h3>
+        <h3 className="mt-4 mb-2 text-muted">Qualifier 2</h3>
         <div className={slot}><span data-bracket-place="q2-home"><TeamName team={through ? gooners : null} placeholder="Qualifier 1 loser" /></span></div>
       </div>
     </BracketAdvance>
@@ -76,7 +77,7 @@ function Demo({ id, title, buttons, children }: { id: string; title: string; but
   const [state, setState] = useState<{ choice: string; run: number } | null>(null);
   return (
     <section data-demo={id} className="mt-16 first:mt-0">
-      <h2 className="mb-4 font-display text-xl font-semibold">{title}</h2>
+      <h2 className="mb-4 headline text-section">{title}</h2>
       <div className="mb-6 flex flex-wrap gap-3">
         {Object.entries(buttons).map(([choice, label]) => (
           <Button key={choice} variant="quiet" data-play={`${id}-${choice}`} onClick={() => setState((s) => ({ choice, run: (s?.run ?? 0) + 1 }))}>
@@ -116,7 +117,7 @@ export function MotionDemos() {
       <Demo id="table" title="Table change" buttons={{ go: "Change the table" }}>{() => <TableDemo />}</Demo>
       <Demo id="bracket" title="Qualification" buttons={{ go: "Send them through" }}>{() => <BracketDemo />}</Demo>
       <Demo id="champion" title="Champions" buttons={{ now: "At the whistle", long: "Long name", later: "Opened later" }}>
-        {(choice) => <ChampionMoment team={choice === "now" ? comeback : khela} play={choice !== "later"} />}
+        {(choice) => <Stadium><ChampionMoment team={choice === "now" ? comeback : khela} play={choice !== "later"} /></Stadium>}
       </Demo>
     </>
   );

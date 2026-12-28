@@ -1,103 +1,83 @@
-/* Phones: one path down the page, with a mark for each match. */
+/* Phones: the four matches in order. */
 .bracket {
-  --line: color-mix(in srgb, var(--color-dust) 45%, transparent);
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-.tie {
-  position: relative;
-  min-width: 0;
-  padding-left: 1.25rem;
-}
-.tie::before {
-  content: "";
-  position: absolute;
-  top: 1.5rem;
-  bottom: -2.25rem;
-  left: 0.25rem;
-  width: 2px;
-  background: var(--line);
-}
-.final::before {
-  display: none;
-}
-.tie::after {
-  content: "";
-  position: absolute;
-  top: 1.375rem;
-  left: 0;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--color-dust);
-}
-.final::after {
-  background: var(--color-gold);
+  gap: 1.75rem;
 }
 
-/* Laptops: Qualifier 1 runs straight to the Final; the lower road goes through Qualifier 2. */
+/* One place. The slant is the competition's own shape. */
+.place {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+  padding: 0.375rem 1.5rem 0.375rem 1rem;
+  background: var(--team);
+  color: var(--team-ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.wires {
+  display: none;
+}
+
+/* Laptops: left to right, joined by lines. */
 @media (min-width: 60rem) {
   .bracket {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto auto;
-    column-gap: 4rem;
-    row-gap: 2.5rem;
-    align-items: center;
-  }
-  .tie {
-    padding-left: 0;
+    gap: 2.75rem 5.625rem;
   }
   .q1 {
     grid-area: 1 / 1;
-  }
-  .final {
-    grid-area: 1 / 3;
   }
   .eliminator {
     grid-area: 2 / 1;
   }
   .q2 {
-    grid-area: 2 / 2;
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
   }
-  .tie::after {
-    display: none;
+  .final {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: center;
   }
-  .tie::before {
+
+  /* Behind the places. No positioned element may come between a place and the bracket: the lines are measured from it. */
+  .wires {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     display: block;
-    bottom: auto;
-    top: 50%;
-    height: 2px;
   }
-  .q1::before {
-    left: 100%;
-    width: calc(100% + 8rem);
+  .wires svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-sky);
+    stroke-width: 3;
   }
-  .eliminator::before {
-    left: 100%;
-    width: 4rem;
+  /* A slanted sheet of the ground's own colour, which slides off to the right: the lines seem to draw themselves.
+     PageShell hides what leaves the page. */
+  .cover {
+    position: absolute;
+    inset: 0 -20%;
+    background: var(--color-navy);
+    transform: skewX(-14deg);
   }
-  /* From Qualifier 2 across, then up into the Final. */
-  .q2::before {
-    left: 100%;
-    width: calc(50% + 4rem);
+  .cover[data-seen] {
+    transform: translateX(120%) skewX(-14deg);
+    transition: transform 1.2s 0.2s ease-in-out;
   }
-  .final::before {
-    left: 50%;
-    top: 100%;
-    width: 2px;
-    height: calc(50% + 2.5rem);
-  }
-  /* The loser of Qualifier 1 drops down. */
-  .q2::after {
-    display: block;
-    top: auto;
-    bottom: 100%;
-    left: 50%;
-    width: 2px;
-    height: calc(50% + 2.5rem);
-    border-radius: 0;
-    background: repeating-linear-gradient(var(--line) 0 5px, transparent 5px 10px);
+  @media (prefers-reduced-motion: reduce) {
+    .cover {
+      display: none;
+    }
   }
 }

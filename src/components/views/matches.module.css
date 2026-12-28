@@ -1,0 +1,33 @@
+/* In each row the two teams come in from opposite sides and meet at the time, following the scroll. It is all here in
+   CSS, so without scroll-driven animation, or with reduced motion, the teams simply stand in their places. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .row {
+      view-timeline: --row block;
+    }
+    /* Holds the teams that are still outside. */
+    .row > a {
+      overflow: clip;
+    }
+    .row [data-fixture-side] {
+      animation: meet-home cubic-bezier(0.5, 1, 0.89, 1) both;
+      animation-timeline: --row;
+      animation-range: cover 2% cover 34%;
+    }
+    .row [data-fixture-side="away"] {
+      animation-name: meet-away;
+    }
+    /* The keyboard can put a row at the very bottom of the screen, where the teams would still be on their way. */
+    .row > a:focus-visible [data-fixture-side] {
+      animation: none;
+    }
+  }
+}
+@keyframes meet-home {
+  from { transform: translateX(-130%); }
+  to { transform: none; }
+}
+@keyframes meet-away {
+  from { transform: translateX(130%); }
+  to { transform: none; }
+}

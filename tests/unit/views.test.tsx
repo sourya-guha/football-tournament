@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { players, tournamentAt } from "@/app/preview/views/sample";
-import { BracketView, LeadersView, LiveView, MatchView, MatchesView, PlayerView, TableView, TeamView, TeamsView, chooseHomeState, expectedAt, sidesOf } from "@/components/views";
+import { BracketView, LeadersView, LiveView, MatchAwards, MatchView, MatchesView, PlayerView, TableView, TeamView, TeamsView, chooseHomeState, expectedAt, sidesOf } from "@/components/views";
 import { ageText, countdownParts, dayItems, knockoutSlots, ordinal, outcomeFor, winnerOf } from "@/components/views/helpers";
 import { pitchLines } from "@/components/views/pitch-lines";
 import { playerStats } from "@/lib/tournament/stats";
@@ -215,6 +215,50 @@ describe("the other views", () => {
     const { container } = render(<BracketView {...tournamentAt("17:31").snapshot} />);
     expect(container.querySelector("[data-bracket-place='13-home']")?.textContent).toBe("Inter Mommy");
     expect(container.querySelector("[data-bracket-place='13-away']")?.textContent).toBe("Winner of Qualifier 2");
+  });
+
+  it("paints a decided place in the team's colour, and only the Final's empty places gold", () => {
+    const { container } = render(<BracketView {...tournamentAt("17:31").snapshot} />);
+    const colour = (place: string) => container.querySelector<HTMLElement>(`[data-bracket-place='${place}']`)!.style.getPropertyValue("--team").toLowerCase();
+    expect(colour("13-away")).toBe("#f5b82e");
+    expect(colour("13-home")).toBe("#ffffff");
+    cleanup();
+    const before = render(<BracketView {...tournamentAt("", eve).snapshot} />).container;
+    expect(before.querySelector<HTMLElement>("[data-bracket-place='12-home']")!.style.getPropertyValue("--team")).toBe("#0d2659");
+    expect(before.querySelectorAll("[data-empty]")).toHaveLength(8);
+  });
+
+  it("names the winner of the cup under the Final", () => {
+    render(<BracketView {...tournamentAt("19:30").snapshot} />);
+    expect(screen.getByText("Inter Mommy won the cup.")).toBeTruthy();
+  });
+
+  it("shows Man of the Match only after full time, and only this match's", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    const award = (matchId: number, winner: string) => ({ id: `award/${matchId}`, kind: "motm" as const, matchId, winner, detail: "Inter Mommy" });
+    const page = (now: string, id: number, awards = [award(1, "Dipto"), award(2, "Akash")]) => (
+      <MatchAwards initial={{ madeAt: "2027-01-01T04:00:00.000Z", awards, matches: [] }}>{matchView(now, id)}</MatchAwards>
+    );
+    render(page("09:55", 1));
+    expect(screen.queryByText("Man of the Match")).toBeNull();
+    cleanup();
+    render(page("10:03", 1));
+    const medal = screen.getByRole("region", { name: "Man of the Match" });
+    expect(medal.textContent).toContain("Dipto");
+    expect(medal.textContent).not.toContain("Akash");
+    cleanup();
+    render(page("10:03", 1, []));
+    expect(screen.getByText("To be announced")).toBeTruthy();
+    cleanup();
+    render(page("12:58", 4, [])); // a walkover
+    expect(screen.queryByText("Man of the Match")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("puts events first, then line-ups and stats", () => {
+    render(matchView("10:03", 1));
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Events", "Line-ups", "Stats", "Players"]);
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Events");
   });
 
   it("explains a walkover instead of showing empty stats", () => {

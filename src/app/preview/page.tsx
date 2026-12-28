@@ -17,7 +17,7 @@ const [np, khela, revengers, inter, gooners, comeback] = teams;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-16">
-      <h2 className="mb-4 font-display text-xl font-semibold">{title}</h2>
+      <h2 className="headline mb-4 text-section">{title}</h2>
       {children}
     </section>
   );
@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Case({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div data-case={label}>
-      <h3 className="mb-3 text-dust">{label}</h3>
+      <h3 className="mb-3 text-muted">{label}</h3>
       {children}
     </div>
   );
@@ -47,7 +47,7 @@ export default function Preview() {
           <LiveBadge phase="second half" />
           <span className="figures text-xl">21:34</span>
         </div>
-        <div className="mt-2 mb-6 grid grid-cols-2 items-center gap-x-3 gap-y-4 font-display text-xl font-semibold md:grid-cols-[1fr_auto_1fr] md:gap-x-10 md:text-3xl">
+        <div className="mt-2 mb-6 grid grid-cols-2 items-center gap-x-3 gap-y-4 headline text-xl md:grid-cols-[1fr_auto_1fr] md:gap-x-10 md:text-3xl">
           <TeamName team={inter} className="justify-self-start md:justify-self-end" />
           <TeamName team={gooners} reverse className="justify-self-end md:order-last md:flex-row md:justify-self-start md:text-left" />
           <ScoreDigits size="hero" home={2} away={1} homeName={inter.name} awayName={gooners.name} className="col-span-2 md:col-span-1" />
@@ -79,13 +79,11 @@ export default function Preview() {
       </Section>
 
       <Section title="Table">
-        <div className="-mx-4 md:mx-0 [&>div>div]:px-4 md:[&>div>div]:px-0">
-          <StandingsTable rows={standings} teams={[...teams]} />
-        </div>
+        <StandingsTable rows={standings} teams={[...teams]} />
       </Section>
 
       <Section title="Fixtures">
-        <div className="-mx-4 md:-mx-6">
+        <div className="page-bleed flex flex-col gap-2.5 bg-pale py-6">
           <FixtureRow match={finished} {...sides} expectedAt={at(0)} score={{ home: 3, away: 2, shootoutHome: 0, shootoutAway: 0 }} />
           <FixtureRow
             match={{ ...secondHalf, id: 2, homeTeamId: 2, awayTeamId: 3 }} home={khela} away={revengers} expectedAt={at(37)}
@@ -141,7 +139,7 @@ export default function Preview() {
       <Section title="Players and teams">
         <div className="flex flex-wrap items-end gap-4">
           <PlayerAvatar size={120} player={{ name: "Dipto", jerseyNo: 10, photoUrl: null }} />
-          <PlayerAvatar size={72} player={{ name: "Arjun", jerseyNo: 7, photoUrl: "/media/intro-poster.jpg" }} />
+          <PlayerAvatar size={72} player={{ name: "Arjun", jerseyNo: 7, photoUrl: "/posters/gooners.webp" }} />
           <PlayerAvatar player={{ name: "Rick", jerseyNo: 23, photoUrl: null }} />
         </div>
         <ul className="mt-6 flex flex-col gap-3">
