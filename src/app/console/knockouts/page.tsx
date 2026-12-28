@@ -31,7 +31,7 @@ export default async function KnockoutsPage() {
         <section aria-labelledby="files">
           <h2 id="files" className="mb-2 font-display text-xl font-semibold">Save a copy</h2>
           <p className="mb-4 max-w-prose text-dust">
-            Do this after every match. {user.role === "admin" ? "Keep the full backup on two devices: it can restore everything." : "The admin can also save a full backup."}
+            Do this after every match. {user.role === "admin" ? "Keep the full backup on two devices. It holds everything except the picture files themselves." : "The admin can also save a full backup."}
           </p>
           <div className="flex flex-wrap gap-3">
             {user.role === "admin" && <a href="/console/knockouts/export?kind=backup" download className={buttonClass("primary")}>Save full backup</a>}

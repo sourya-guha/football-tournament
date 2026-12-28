@@ -5,6 +5,7 @@ import type { Player } from "@/lib/types";
 import { toPlayer } from "./data";
 import { db, rpc } from "./db";
 import { AppError, attempt, type ServerResult } from "./errors";
+import { imageType } from "./image-type";
 import { teamId, uuid } from "./inputs";
 import { assertRole, type AppUser } from "./roles";
 
@@ -42,15 +43,6 @@ export const removePlayer = (user: User, input: z.input<typeof idInput>): Promis
   });
 
 const MAX_BYTES = 2 * 1024 * 1024;
-
-/** Reads the first bytes, because a file name or declared type can lie. */
-function imageType(b: Uint8Array): { ext: string; mime: string } | null {
-  const starts = (offset: number, ...bytes: number[]) => bytes.every((x, i) => b[offset + i] === x);
-  if (starts(0, 0xff, 0xd8, 0xff)) return { ext: "jpg", mime: "image/jpeg" };
-  if (starts(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return { ext: "png", mime: "image/png" };
-  if (starts(0, 0x52, 0x49, 0x46, 0x46) && starts(8, 0x57, 0x45, 0x42, 0x50)) return { ext: "webp", mime: "image/webp" };
-  return null;
-}
 
 async function findPlayer(user: AppUser, id: string): Promise<PlayerRow> {
   const { data, error } = await db().from("players").select("id, team_id, photo_path").eq("id", id).is("removed_at", null).maybeSingle();
