@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/shell";
+import { PosterSwitch } from "@/components/teams/poster-switch";
 import { TeamView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
 import { parseSmallId } from "@/lib/server/match-detail";
+import { posterHiddenNow } from "@/lib/server/posters";
 import { getSnapshot, loadPublicTournament } from "@/lib/server/snapshot";
 
 type Props = { params: Promise<{ id: string }> };
@@ -19,8 +21,19 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function TeamPage(props: Props) {
-  const [account, team] = await Promise.all([headerAccount(), findTeam(props)]);
-  if (!team) notFound();
-  const [snapshot, { players }] = await Promise.all([getSnapshot(), loadPublicTournament()]);
-  return <PageShell account={account}><TeamView team={team} players={players} data={snapshot} /></PageShell>;
+  const [account, found] = await Promise.all([headerAccount(), findTeam(props)]);
+  if (!found) notFound();
+  const admin = account?.role === "admin";
+  const [snapshot, { players }, posterHidden] = await Promise.all([
+    getSnapshot(), loadPublicTournament(), admin ? posterHiddenNow(found.id) : found.posterHidden,
+  ]);
+  const team = { ...found, posterHidden };
+  return (
+    <PageShell account={account}>
+      <TeamView
+        team={team} players={players} data={snapshot}
+        posterControl={admin && <PosterSwitch teamId={team.id} teamName={team.name} hidden={posterHidden} />}
+      />
+    </PageShell>
+  );
 }
