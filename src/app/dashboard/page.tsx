@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { PageShell } from "@/components/shell";
+import { findTrophy } from "@/components/trophies/order";
 import { getUser } from "@/lib/server/auth";
 import { loadTournament, type TournamentData } from "@/lib/server/data";
 import { captainChecks, siteHealth, visitSummary } from "@/lib/server/visits";
@@ -24,6 +25,7 @@ function pageName(path: string, { teams, matches, players, removedPlayers }: Tou
     const [home, away] = [team(match?.homeTeamId), team(match?.awayTeamId)];
     return home && away ? `Match ${id}: ${home} v ${away}` : `Match ${id}`;
   }
+  if (kind === "awards" && id) return findTrophy(id)?.info.name ?? path;
   return PAGES[path] ?? path;
 }
 

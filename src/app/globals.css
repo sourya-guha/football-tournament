@@ -95,30 +95,6 @@
   --color-team-ink: var(--team-ink);
 }
 
-/* OLD NAMES, from the maroon look. They now point at the new colours, so pages not yet redesigned stay readable.
-   Use none of them in new work. When the last page has changed, delete this block and the `:root` one after it. */
-@theme inline {
-  --color-ground: var(--color-page);
-  --color-cloth: var(--color-surface);
-  --color-cloth-raised: var(--color-raised);
-  --color-ribbon: var(--color-line);
-  --color-gold: var(--color-action);
-  --color-gold-light: var(--color-ink);
-  --color-ivory: var(--color-ink);
-  --color-dust: var(--color-muted);
-  --color-live: var(--color-bad);
-  --color-win: var(--color-good);
-  --color-loss: var(--color-bad);
-  --color-draw: var(--color-muted);
-  --font-display: var(--font-headline);
-  --font-condensed: var(--font-headline);
-}
-/* For styles written by hand: bracket.module.css. */
-:root {
-  --color-dust: var(--color-muted);
-  --color-gold: var(--color-action);
-}
-
 /* Navy ground: the stadium, header, footer and phone bar. Sets the background, text and every colour that follows the ground. */
 @utility night {
   --color-page: #06163a;

@@ -43,7 +43,7 @@ Use `npm run` rather than `npx`: worktrees in `.claude/worktrees/<name>` have no
 
 ## What this is
 
-Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-side reunion football tournament on **1 January 2027**, with at most about 120 users. Organizers use laptops; everyone else uses phones. The user wants production quality and a memorable, animated UI in floodlit navy, with the teams' shirt colours (the look before 28 Dec 2026 was maroon and gold).
+Website for the **Boots & Brotherhood Cup** (BBC Season 1, MB22), a one-day 6-a-side reunion football tournament on **1 January 2027**, with at most about 120 users. Admins run matches on laptops; everyone else uses phones. The user wants production quality and a memorable, animated UI in floodlit navy, with the teams' shirt colours (the look before 28 Dec 2026 was maroon and gold).
 
 ## Teams
 

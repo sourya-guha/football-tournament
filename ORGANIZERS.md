@@ -11,7 +11,7 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 - [ ] You can save a full backup
 - [ ] The laptop is set never to sleep, and its screen never to turn off, while plugged in
 
-**Who does what:** laptop 1 runs the clock and one team, laptop 2 records the other team. Only laptop 1 presses the gold buttons.
+**Who does what:** laptop 1 runs the clock and one team, laptop 2 records the other team. Only laptop 1 presses the lime buttons.
 
 ## Every match
 
