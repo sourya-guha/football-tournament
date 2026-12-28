@@ -7,6 +7,8 @@ import type { LiveSnapshot, Match, Player, Team } from "@/lib/types";
 import { ChampionMoment } from "../motion";
 import { MatchRail } from "../rail/match-rail";
 import { Crest } from "../shell/crest";
+import { CREDIT } from "../shell/credit";
+import { StadiumBackdrop } from "../shell/stadium";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
 import { formatKickoff, matchLabel } from "../ui/labels";
@@ -47,7 +49,7 @@ type Props = LiveSlots & {
 
 type StateProps<K extends HomeState["kind"]> = { state: Extract<HomeState, { kind: K }>; snapshot: LiveSnapshot; time: ServerTime; epoch?: number };
 
-const linkClass = "inline-flex min-h-tap items-center underline underline-offset-4";
+const linkClass = "inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4";
 
 /** The home page. Goes in a PageShell without a title: each state draws its own h1. */
 export function LiveView({ snapshot, offsetMs, stale = false, championSquad = [], epoch, intro, goals, gambleReveal, championMoment, afterFinal }: Props) {
@@ -70,17 +72,17 @@ export function LiveView({ snapshot, offsetMs, stale = false, championSquad = []
         </div>
       )}
       {state.kind === "before" && <Before state={state} {...shared} />}
-      {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} gambleReveal={gambleReveal} />}
-      {state.kind === "between" && <Between state={state} {...shared} />}
       {state.kind === "break" && <Break state={state} {...shared} nowMs={nowMs} />}
-      {state.kind === "finished" && <Finished state={state} {...shared} squad={championSquad} moment={championMoment} after={afterFinal} />}
-      {/* One place for all three, so the table and bracket are still there to move when the whistle changes the state. */}
       {(state.kind === "live" || state.kind === "between" || state.kind === "finished") && (
-        <Below
-          snapshot={snapshot} epoch={epoch}
+        <Stage
+          snapshot={snapshot} epoch={epoch} lit={state.kind === "live"} underHeader={!stale}
           knockout={state.kind === "finished" || (state.kind === "live" ? state.match : state.next).stage !== "group"}
-          aside={state.kind === "live" && state.next && <NextMatch match={state.next} snapshot={snapshot} />}
-        />
+          more={state.kind === "live" && <LiveMore state={state} snapshot={snapshot} />}
+        >
+          {state.kind === "live" && <Live state={state} {...shared} nowMs={nowMs} goals={goals} gambleReveal={gambleReveal} />}
+          {state.kind === "between" && <Between state={state} {...shared} />}
+          {state.kind === "finished" && <Finished state={state} {...shared} squad={championSquad} moment={championMoment} after={afterFinal} />}
+        </Stage>
       )}
     </>
   );
@@ -150,47 +152,78 @@ function Live({ state, snapshot, time, nowMs, goals, gambleReveal }: StateProps<
   const sides = sidesOf(match, snapshot);
   const events = snapshot.current?.matchId === match.id ? snapshot.current.events : [];
   const clock = matchClock(match, nowMs);
-  const details = [["lineups", "Line-ups"], ["stats", "Stats"], ["events", "Events"]] as const;
   return (
-      <section>
-        <h1 className="sr-only">{sides.home?.name ?? sides.homePlaceholder} v {sides.away?.name ?? sides.awayPlaceholder}, live</h1>
-        <Scoreboard match={match} {...sides} score={snapshot.scores[match.id]} expectedAt={expectedAt(match, snapshot.schedule)} time={time} goals={goals} />
-        {gambleReveal}
-        {match.status === "penalties" && <div className="mt-4 md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>}
-        <div className="mt-4 flex flex-col gap-3 md:mt-6 md:gap-6">
-          <MatchRail
-            size="compact" match={match} home={sides.home} away={sides.away} events={events} gambles={snapshot.openedGambles}
-            elapsed={clock.isRunning ? { half: clock.half, ms: clock.elapsedMs } : null}
-          />
-          <nav aria-label="Match details" className="flex gap-6">
-            {details.map(([tab, label]) => (
-              <Link key={tab} href={`/matches/${match.id}?tab=${tab}`} className={linkClass}>{label}</Link>
-            ))}
-          </nav>
-          {/* Phones keep the rail above the fold; laptops have room for the names first. */}
-          <Scorers match={match} {...sides} events={events} className="md:order-first" />
-        </div>
-      </section>
+    <>
+      <h1 className="sr-only">{sides.home?.name ?? sides.homePlaceholder} v {sides.away?.name ?? sides.awayPlaceholder}, live</h1>
+      <Scoreboard match={match} {...sides} score={snapshot.scores[match.id]} expectedAt={expectedAt(match, snapshot.schedule)} time={time} goals={goals} />
+      {gambleReveal}
+      {match.status === "penalties" && <div className="mt-4 md:mx-auto md:max-w-xl"><ShootoutKicks {...sides} events={events} /></div>}
+      <MatchRail
+        size="compact" match={match} home={sides.home} away={sides.away} events={events} gambles={snapshot.openedGambles}
+        elapsed={clock.isRunning ? { half: clock.half, ms: clock.elapsedMs } : null} className="mx-auto mt-2 max-w-[62.5rem] px-4"
+      />
+      <p className="text-center font-semibold">{CREDIT}</p>
+    </>
   );
 }
 
-/** Table and bracket under the headline. During the knockouts the bracket comes first. */
-function Below({ snapshot, epoch, knockout, aside }: { snapshot: LiveSnapshot; epoch?: number; knockout: boolean; aside?: ReactNode }) {
-  const bracket = (
-    <section key="bracket">
-      <h2 className="mb-3 font-display text-xl font-semibold">Knockouts</h2>
+/** Who scored, the way to the match page, and what comes next: under the table, so the table stays in sight. */
+function LiveMore({ state, snapshot }: Pick<StateProps<"live">, "state" | "snapshot">) {
+  const { match, next } = state;
+  const events = snapshot.current?.matchId === match.id ? snapshot.current.events : [];
+  const details = [["lineups", "Line-ups"], ["stats", "Stats"], ["events", "Events"]] as const;
+  return (
+    <div className="flex flex-col gap-6">
+      <Scorers match={match} {...sidesOf(match, snapshot)} events={events} />
+      <div className="flex flex-wrap gap-x-6">
+        <nav aria-label="Match details" className="flex gap-6">
+          {details.map(([tab, label]) => (
+            <Link key={tab} href={`/matches/${match.id}?tab=${tab}`} className={linkClass}>{label}</Link>
+          ))}
+        </nav>
+        <Link href="/leaders" className={linkClass}>Top scorers, assists and saves</Link>
+      </div>
+      {next && <NextMatch match={next} snapshot={snapshot} />}
+    </div>
+  );
+}
+
+/**
+ * The headline with the table and bracket. While a match is live the table comes straight after it, both on the stadium.
+ * The table and bracket keep their keys in every state, so they are still there to move when the whistle changes it.
+ * That is why the stadium lies behind them as a sibling instead of wrapping them.
+ */
+function Stage({ snapshot, epoch, lit, underHeader, knockout, more, children }: {
+  snapshot: LiveSnapshot;
+  epoch?: number;
+  lit: boolean;
+  underHeader: boolean;
+  knockout: boolean;
+  more: ReactNode;
+  children: ReactNode;
+}) {
+  const heading = <h2>{knockout ? "Final table" : "Points table"}</h2>;
+  const top = <div key="top" className={lit ? "night z-1 col-start-1 row-start-1 bg-transparent pt-3 pb-2" : undefined}>{children}</div>;
+  const table = (
+    <section key="table" className={lit ? "z-1 col-start-1 row-start-2 pb-10" : "mt-10 md:mt-16"}>
+      <TableBlock data={snapshot} epoch={epoch} heading={heading} />
+      {!lit && <LeadersLink />}
+    </section>
+  );
+  const bracket = knockout && (
+    <section key="bracket" className="mt-10 md:mt-16">
+      <h2 className="mb-3 font-headline text-section font-extrabold">Knockouts</h2>
       <BracketView {...snapshot} epoch={epoch} />
     </section>
   );
   return (
-    <div className="mt-10 flex flex-col gap-10 md:mt-16 md:gap-16">
-      {aside}
-      {knockout && bracket}
-      <section>
-        <h2 className="mb-3 font-display text-xl font-semibold">{knockout ? "Final table" : "Table"}</h2>
-        <TableBlock data={snapshot} epoch={epoch} />
-        <LeadersLink />
-      </section>
+    <div className={lit ? cx("grid grid-cols-[minmax(0,1fr)]", underHeader && "page-top") : undefined}>
+      {lit
+        ? [
+            <StadiumBackdrop key="lights" className="page-bleed-x relative col-start-1 row-start-1 row-end-3" />,
+            top, table, <div key="more" className="mt-8">{more}</div>, bracket,
+          ]
+        : [top, bracket, table]}
     </div>
   );
 }

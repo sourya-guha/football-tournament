@@ -26,7 +26,7 @@ export function Tabs({ tabs, label, initial }: { tabs: Tab[]; label: string; ini
 
   return (
     <div>
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex overflow-x-auto bg-cloth">
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex overflow-x-auto md:max-w-full bg-surface p-1 md:w-fit md:rounded-[0.5rem]">
         {tabs.map((t) => {
           const selected = t.id === active.id;
           return (
@@ -44,8 +44,8 @@ export function Tabs({ tabs, label, initial }: { tabs: Tab[]; label: string; ini
               tabIndex={selected ? 0 : -1}
               onClick={() => setChosen(t.id)}
               className={cx(
-                "min-h-tap shrink-0 border-b-2 px-4 -outline-offset-2",
-                selected ? "border-ivory bg-cloth-raised font-semibold" : "border-transparent text-dust hover:text-ivory",
+                "press min-h-tap shrink-0 rounded-control px-4 font-bold -outline-offset-3",
+                selected ? "bg-action text-on-action outline-current" : "text-ink hover:bg-raised",
               )}
             >
               {t.label}

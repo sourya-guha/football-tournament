@@ -43,21 +43,21 @@ export function EventList({
   }
   const seals = gambleSeals(match, events, gambles);
 
-  if (sections.length === 0 && seals.length === 0) return <p className="text-dust">No events yet.</p>;
+  if (sections.length === 0 && seals.length === 0) return <p className="text-muted">No events yet.</p>;
   return (
     <div className="flex flex-col gap-4">
       {sections.map((s) => (
         <section key={s.title}>
-          <h2 className="mb-1 text-sm text-dust">{s.title}</h2>
+          <h2 className="mb-1 text-sm font-semibold text-muted">{s.title}</h2>
           <ol>
             {s.items.map((e) => (
-              <li key={e.id} className="grid grid-cols-[3rem_1.5rem_1fr] items-start gap-x-2 py-1.5">
-                <span className="figures text-base">{isKick(e) ? "" : eventMinute(e, match.halfLengthS)}</span>
-                <Icon name={e.type} size={22} className={cx("mt-px", isGoal(e) || e.type === "shootout_scored" ? "text-gold" : "text-dust")} />
+              <li key={e.id} className="grid grid-cols-[3.5rem_1.5rem_1fr] items-start gap-x-2 border-b border-line py-2.5">
+                <span className="figures text-lg leading-6">{isKick(e) ? "" : eventMinute(e, match.halfLengthS)}</span>
+                <Icon name={e.type} size={22} className={cx("mt-px", isGoal(e) || e.type === "shootout_scored" ? "text-accent" : "text-muted")} />
                 <span>
                   <span className={cx(isGoal(e) && "font-semibold")}>{EVENT_LABELS[e.type]}</span>
                   {detail(e) && <span>: {detail(e)}</span>}
-                  <span className="block text-sm text-dust">{teamName(e.teamId)}</span>
+                  <span className="block text-sm text-muted">{teamName(e.teamId)}</span>
                 </span>
               </li>
             ))}
@@ -66,7 +66,7 @@ export function EventList({
       ))}
       {seals.length > 0 && (
         <section>
-          <h2 className="mb-1 text-sm text-dust">Gambles opened at half time</h2>
+          <h2 className="mb-1 text-sm font-semibold text-muted">Gambles opened at half time</h2>
           <ul>
             {seals.map((g) => (
               <li key={g.side}>

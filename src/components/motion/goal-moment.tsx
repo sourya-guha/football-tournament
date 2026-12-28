@@ -65,8 +65,9 @@ const drum = (el: HTMLElement, height: number, angle: number) => {
 };
 
 /**
- * Wrap the live `ScoreDigits` in this. When `goal` changes, that side's digit rolls over behind a gold band and the
- * scorer appears underneath for the rest of the 1.8 s. The score inside must already include the goal.
+ * Wrap a score in this. When `goal` changes, the number marked `data-side` for that team flips in, light crosses the
+ * element marked `data-sweep` if there is one, and the scorer appears just below, over the rail, for the rest of the
+ * 1.8 s. The score inside must already include the goal.
  */
 export function GoalMoment({ goal, onDone, children, className }: { goal: Goal | null; onDone?: () => void; children: ReactNode; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -80,6 +81,7 @@ export function GoalMoment({ goal, onDone, children, className }: { goal: Goal |
   useEffect(() => {
     if (!id) return;
     const digit = reduced ? null : box.current?.querySelector<HTMLElement>(`[data-side="${side}"]`);
+    const sweep = reduced ? null : box.current?.querySelector<HTMLElement>(`[data-sweep="${side}"]`);
     const gone = old.current;
     let height = 0;
     if (digit && gone && box.current) {
@@ -90,10 +92,14 @@ export function GoalMoment({ goal, onDone, children, className }: { goal: Goal |
       gone.textContent = String(Math.max(0, Number(digit.textContent) - 1));
       Object.assign(gone.style, {
         left: `${at.left - frame.left}px`, top: `${at.top - frame.top}px`, minWidth: `${at.width}px`,
-        fontSize: font.fontSize, lineHeight: font.lineHeight, color: font.color,
+        fontSize: font.fontSize, fontWeight: font.fontWeight, lineHeight: font.lineHeight, color: font.color,
       });
     }
     const draw = (v: number) => {
+      if (sweep) {
+        sweep.style.transform = `translateX(${-110 + 220 * ramp(v, 0.05, 0.95, easeInOut)}%)`;
+        sweep.style.opacity = v > 0 && v < 0.95 ? "0.85" : "0";
+      }
       if (!digit || !gone) return;
       drum(digit, height, -100 * (1 - ramp(v, 0.28, 0.82, backOut)));
       drum(gone, height, 100 * ramp(v, 0.2, 0.6, easeInOut));
@@ -101,6 +107,8 @@ export function GoalMoment({ goal, onDone, children, className }: { goal: Goal |
     const tidy = () => {
       digit?.style.removeProperty("transform");
       digit?.style.removeProperty("opacity");
+      sweep?.style.removeProperty("transform");
+      sweep?.style.removeProperty("opacity");
       if (gone) gone.style.opacity = "0";
     };
     t.jump(0);
@@ -120,30 +128,22 @@ export function GoalMoment({ goal, onDone, children, className }: { goal: Goal |
     };
   }, [id, side, reduced, t, done]);
 
-  const bandX = useTransform(t, (v) => `${-130 + 400 * ramp(v, 0.02, 0.78, easeInOut)}%`);
   const nameY = useTransform(t, (v) => (reduced ? 0 : -14 * (1 - ramp(v, 0.42, 0.72, backOut))));
   const nameOpacity = useTransform(t, (v) => (reduced ? ramp(v, 0, 0.15) : ramp(v, 0.42, 0.56, easeOut)) - ramp(v, 1.6, LENGTH, easeIn));
 
   return (
     <div ref={box} className={cx("relative", className)}>
       {children}
-      <span ref={old} aria-hidden className="figures pointer-events-none absolute text-center opacity-0" />
-      {goal && !reduced && (
-        <div aria-hidden className="pointer-events-none absolute -inset-y-2 inset-x-0 overflow-clip">
-          <m.div className="absolute inset-y-0 left-0 w-1/2" style={{ x: bandX }}>
-            <div className="absolute inset-0 -skew-x-16 border-x-6 border-gold-light bg-gold" />
-          </m.div>
-        </div>
-      )}
+      <span ref={old} aria-hidden className="figures pointer-events-none absolute z-1 text-center opacity-0" />
       {goal && (
         <m.div
           aria-hidden
           className="pointer-events-none absolute top-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-2"
           style={{ y: nameY, opacity: nameOpacity }}
         >
-          <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 rounded-control bg-gold px-4 py-1.5 text-center text-ground">
-            <span className="font-display text-xl font-bold">{goal.headline}</span>
-            <span className="text-lg font-semibold">{goal.detail}</span>
+          <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 rounded-control bg-lime px-4 py-1.5 text-center text-navy">
+            <span className="headline text-xl">{goal.headline}</span>
+            <span className="text-lg font-bold">{goal.detail}</span>
           </span>
         </m.div>
       )}

@@ -142,7 +142,7 @@ export function HoldButton({
           aria-hidden
           data-motion="essential"
           data-testid="hold-progress"
-          className={cx("absolute inset-0 origin-left", variant === "primary" ? "bg-ivory" : "bg-gold/50")}
+          className={cx("absolute inset-0 origin-left", variant === "primary" ? "bg-hold" : variant === "danger" ? "bg-navy/60" : "bg-accent/25")}
           style={{
             transform: `scaleX(${holding ? 1 : 0})`,
             transition: `transform ${holding ? holdMs : 150}ms linear`,
@@ -150,7 +150,7 @@ export function HoldButton({
         />
         <span className="relative">{children}</span>
       </button>
-      <span aria-live="polite" className="min-h-5 text-sm text-dust">
+      <span aria-live="polite" className="min-h-5 text-sm text-muted">
         {mode === "hint" && !blocked ? "Keep holding until the bar fills" : ""}
       </span>
     </span>

@@ -9,27 +9,30 @@ export type Account = { name: string; role: Role };
 
 const ROLES: Record<Role, string> = { viewer: "Viewer", captain: "Captain", admin: "Admin" };
 
+/** Stays on top while the page scrolls. On phones the menu and account are in the bar at the bottom. */
 export function SiteHeader({ account }: { account?: Account | null }) {
+  // An admin's menu needs the room the name would take.
+  const admin = account?.role === "admin";
   return (
-    <header className="gutter flex h-16 items-center gap-6 bg-ground md:h-20 md:px-6">
-      <Link href="/" className="flex shrink-0 items-center gap-3">
-        <Crest size={60} priority alt="Boots & Brotherhood Cup, home" className="md:size-18" />
-        <span aria-hidden className={cx("hidden font-display text-lg leading-none font-semibold whitespace-nowrap", account?.role === "admin" ? "xl:inline" : "lg:inline")}>
-          Boots &amp; Brotherhood Cup
-        </span>
-      </Link>
-      <TopNav role={account?.role} />
-      <div className="ml-auto min-w-0">
+    <header className="night sticky top-0 z-40">
+      <div className={cx("gutter mx-auto flex h-header items-center gap-3 md:px-6 lg:h-header-wide", admin ? "max-w-[96rem]" : "max-w-page")}>
+        <Link href="/" className="mr-auto flex min-h-tap shrink-0 items-center gap-2.5">
+          <Crest size={56} priority alt="Boots & Brotherhood Cup, home" className="size-11 lg:size-14" />
+          <span aria-hidden className={cx("font-headline text-[1.3125rem] leading-none font-extrabold whitespace-nowrap", admin && "lg:hidden 2xl:inline")}>
+            Boots &amp; Brotherhood Cup
+          </span>
+        </Link>
+        <TopNav role={account?.role} />
         {account ? (
-          <Link href="/login" className="flex min-h-tap items-center gap-2 text-dust hover:text-ivory">
-            <Icon name="user" className="hidden sm:block" />
-            <span className="min-w-0 text-right leading-5 sm:text-left">
-              <span className="block truncate text-ivory">{account.name}</span>
+          <Link href="/login" className="hidden min-h-tap min-w-0 items-center gap-2 pl-1 text-muted hover:text-ink lg:flex">
+            <Icon name="user" className={admin ? "hidden xl:block" : ""} />
+            <span className="max-w-32 min-w-0 leading-5">
+              <span className="block truncate text-ink">{account.name}</span>
               <span className="block text-sm">{ROLES[account.role]}</span>
             </span>
           </Link>
         ) : (
-          <Link href="/login" className="flex min-h-tap items-center text-dust underline-offset-4 hover:text-ivory hover:underline">
+          <Link href="/login" className="hidden min-h-tap items-center px-3 font-semibold text-muted hover:text-ink lg:flex">
             Log in
           </Link>
         )}

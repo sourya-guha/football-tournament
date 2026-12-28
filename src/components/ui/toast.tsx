@@ -48,9 +48,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <StatusMessage
           key={t.id}
           tone={t.tone}
-          className="pointer-events-auto w-full rounded-r-control outline outline-ground md:max-w-sm"
+          className="pointer-events-auto day w-full rounded-r-control shadow-card outline outline-line md:max-w-sm"
           action={
-            <button type="button" onClick={() => dismiss(t.id)} className="press -my-2 -mr-1 grid size-11 shrink-0 place-items-center text-dust hover:text-ivory">
+            <button type="button" onClick={() => dismiss(t.id)} className="press -my-2 -mr-1 grid size-11 shrink-0 place-items-center text-muted hover:text-ink">
               <Icon name="close" title="Dismiss" />
             </button>
           }
@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom)+0.75rem)] z-50 flex flex-col items-end gap-2 px-4 md:bottom-6 md:px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom)+0.75rem)] z-50 flex flex-col items-end gap-2 px-4 md:px-6 lg:bottom-6">
         {list}
       </div>
     </ToastContext>

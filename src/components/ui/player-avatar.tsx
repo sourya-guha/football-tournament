@@ -16,7 +16,7 @@ export function PlayerAvatar({
   const height = Math.round(size * 1.25);
   return (
     <span
-      className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-control bg-cloth-raised", className)}
+      className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-control bg-raised text-white", className)}
       style={{ width: size, height }}
     >
       {player.photoUrl ? (
@@ -25,7 +25,7 @@ export function PlayerAvatar({
       ) : (
         <>
           <svg viewBox="0 0 40 50" aria-hidden className="absolute inset-0 size-full">
-            <path d="M0 21 12 13c4 5 12 5 16 0l12 8v29H0z" fill="var(--color-ribbon)" />
+            <path d="M0 21 12 13c4 5 12 5 16 0l12 8v29H0z" fill="var(--color-royal)" />
           </svg>
           <span aria-hidden className="figures relative translate-y-[18%] leading-none" style={{ fontSize: Math.max(14, size * 0.46) }}>
             {player.jerseyNo}

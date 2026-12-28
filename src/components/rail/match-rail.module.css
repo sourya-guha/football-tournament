@@ -71,8 +71,12 @@
   width: var(--gap);
 }
 
+/* Names and minutes show only where layout.ts found room for them. */
 .name {
-  display: none;
+  display: var(--name0);
+}
+.minute {
+  display: var(--minute0);
 }
 
 @container (min-width: 480px) {
@@ -87,6 +91,12 @@
   }
   .chip {
     --w: var(--w1);
+  }
+  .name {
+    display: var(--name1);
+  }
+  .minute {
+    display: var(--minute1);
   }
 }
 
@@ -104,6 +114,9 @@
     --w: var(--w2);
   }
   .name {
-    display: inline;
+    display: var(--name2);
+  }
+  .minute {
+    display: var(--minute2);
   }
 }

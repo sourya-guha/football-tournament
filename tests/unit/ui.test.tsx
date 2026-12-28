@@ -3,10 +3,13 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatchRail } from "@/components/rail";
-import { Button, Field, HoldButton, Input, StandingsTable, Tabs, ToastProvider, eventMinute, formatKickoff, teamInitials, tieBreakNotes, useToast } from "@/components/ui";
+import { Button, Field, HoldButton, Input, StandingsTable, Tabs, TeamShirt, ToastProvider, inkOn, teamPaint, eventMinute, formatKickoff, teamInitials, tieBreakNotes, useToast } from "@/components/ui";
+import { contrast } from "@/components/ui/team-colours";
 import { crowdedEvents, event, match, standings, teams } from "@/app/preview/sample";
 
 afterEach(cleanup);
+
+const signedGamble = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
 
 describe("HoldButton", () => {
   const setup = (props = {}) => {
@@ -87,15 +90,15 @@ describe("HoldButton", () => {
 describe("StandingsTable", () => {
   it("opens one row at a time with the remaining columns", async () => {
     const user = userEvent.setup();
-    render(<StandingsTable rows={standings} teams={[...teams]} />);
+    render(<StandingsTable rows={standings} teams={[...teams]} form={{ 4: ["W", "D"] }} />);
     const inter = screen.getByRole("button", { name: "Inter Mommy" });
-    const gooners = screen.getByRole("button", { name: "Gooners" });
+    const gooners = screen.getByRole("button", { name: "Gooners FC" });
     expect(inter.getAttribute("aria-expanded")).toBe("false");
 
     await user.click(inter);
     expect(inter.getAttribute("aria-expanded")).toBe("true");
     const detail = document.getElementById(inter.getAttribute("aria-controls")!)!;
-    expect(within(detail).getAllByRole("definition").map((d) => d.textContent)).toEqual(["2", "1", "0", "7", "3"]);
+    expect(within(detail).getAllByRole("definition").map((d) => d.textContent)).toEqual(["2", "1", "0", "7", "3", signedGamble(standings[0]!.gamblePoints), "won, drewWD"]);
 
     await user.click(gooners);
     expect(inter.getAttribute("aria-expanded")).toBe("false");
@@ -104,9 +107,9 @@ describe("StandingsTable", () => {
     expect(gooners.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("draws the gold line above fifth place only", () => {
+  it("draws the blue line under the top four only", () => {
     render(<StandingsTable rows={standings} teams={[...teams]} />);
-    const lined = [...document.querySelectorAll("tr[data-team-id]")].map((r) => r.className.includes("border-gold"));
+    const lined = [...document.querySelectorAll("tr[data-team-id]")].map((r) => r.className.includes("border-royal"));
     expect(lined).toEqual([false, false, false, false, true, false]);
   });
 
@@ -120,7 +123,56 @@ describe("StandingsTable", () => {
   });
 });
 
+describe("team colours", () => {
+  it("puts readable text on all six shirts, as DESIGN.md section 2 says", () => {
+    const [navy, white] = ["#06163a", "#ffffff"];
+    expect(teams.map((t) => inkOn(t.colour!))).toEqual([white, white, navy, navy, white, navy]);
+  });
+
+  it("stays above 4.5:1 for any colour an admin could pick", () => {
+    const steps = ["00", "33", "66", "80", "99", "cc", "ff"];
+    for (const r of steps) for (const g of steps) for (const b of steps) {
+      const colour = `#${r}${g}${b}`;
+      expect(contrast(colour, inkOn(colour)), colour).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("outlines a shirt to suit what is behind it", () => {
+    const stroke = (ui: React.ReactElement) => {
+      const { container, unmount } = render(ui);
+      const value = container.querySelector("path")!.getAttribute("stroke");
+      unmount();
+      return value;
+    };
+    // By itself it follows the page: navy on white, white inside `night`.
+    expect(stroke(<TeamShirt team={teams[0]} />)).toBe("var(--color-shirt-line)");
+    expect(stroke(<TeamShirt team={teams[0]} ground="dark" />)).toBe("var(--color-white)");
+    expect(stroke(<TeamShirt team={teams[3]} ground="light" />)).toBe("var(--color-navy)");
+    expect([teamPaint(teams[0]).ground, teamPaint(teams[3]).ground]).toEqual(["dark", "light"]);
+    expect(teams.map((t) => teamPaint(t).pale)).toEqual([false, false, false, true, false, false]);
+  });
+});
+
 describe("MatchRail", () => {
+  const wordsShown = (events: typeof crowdedEvents, halfLengthS = 780) => {
+    render(<MatchRail size="compact" match={match({ status: "finished", halfLengthS })} home={teams[3]} away={teams[4]} events={events} elapsed={null} />);
+    const plane = screen.getByTestId("rail").firstElementChild as HTMLElement;
+    return [0, 1, 2].map((band) => (["name", "minute"] as const).map((w) => plane.style.getPropertyValue(`--${w}${band}`)).join(" "));
+  };
+
+  it("names scorers while there is room, and falls back to icons when it is crowded", () => {
+    expect(wordsShown([event("goal", 4, 1, "5:20", "Debu"), event("goal", 5, 1, "9:10", "Tridip")])).toEqual(["inline inline", "inline inline", "inline inline"]);
+    cleanup();
+    expect(wordsShown(crowdedEvents)[0]).toBe("none none");
+  });
+
+  it("stretches to a 20 minute half", () => {
+    render(<MatchRail size="compact" match={match({ id: 13, stage: "final", status: "second_half", halfLengthS: 1200 })} home={teams[3]} away={teams[4]} events={[event("goal", 4, 2, "10:00", "Debu")]} elapsed={{ half: 2, ms: 600_000 }} />);
+    expect(screen.getByTestId("rail-chip").style.getPropertyValue("--at")).toBe("0.5");
+    expect(screen.getByTestId("rail-chip").textContent).toBe("Debu31'");
+    expect(screen.getByTestId("playhead").style.left).toBe("50%");
+  });
+
   it("lists every event in words and hides the drawing from screen readers", () => {
     render(<MatchRail match={match({ status: "finished" })} home={teams[3]} away={teams[4]} events={[...crowdedEvents, event("save", 5, 1, "4:00", "Joy")]} elapsed={null} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(crowdedEvents.length + 1);

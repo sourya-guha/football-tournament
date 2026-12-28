@@ -2,42 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import type { Role } from "@/lib/types";
 import { cx } from "../ui/cx";
 import { Icon, type IconName } from "../ui/icons";
+import { Sheet } from "../ui/sheet";
 import { ADMIN_PAGES } from "./admin-pages";
 
-type Item = { href: string; label: string; /** Where space is short. */ short?: string; icon: IconName };
+type Item = { href: string; label: string };
 
-const ITEMS: Item[] = [
-  { href: "/", label: "Live", icon: "live" },
+const ITEMS: (Item & { icon: IconName })[] = [
+  { href: "/", label: "Home", icon: "home" },
   { href: "/table", label: "Table", icon: "table" },
   { href: "/matches", label: "Matches", icon: "matches" },
   { href: "/teams", label: "Teams", icon: "teams" },
 ];
-const CONSOLE: Item = { href: "/console", label: "Match console", short: "Console", icon: "console" };
+const EXTRA: Item[] = [{ href: "/awards", label: "Awards" }, { href: "/gallery", label: "Gallery" }];
 /** Each role's own pages come after the public ones. The pages check the role themselves. */
 const ROLE_ITEMS: Record<Role, Item[]> = {
   viewer: [],
-  captain: [{ href: "/captain", label: "Gamble", icon: "gamble" }],
-  admin: [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }, CONSOLE],
+  captain: [{ href: "/captain", label: "Gamble" }],
+  admin: [{ href: "/dashboard", label: "Dashboard" }, { href: "/console", label: "Match console" }, ...ADMIN_PAGES],
 };
-const itemsFor = (role?: Role) => [...ITEMS, ...(role ? ROLE_ITEMS[role] : [])];
 
 const isCurrent = (path: string, href: string) => (href === "/" || href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));
-
-/** Phones reach these from the other pages until the More menu exists. */
-const MORE = [{ href: "/awards", label: "Awards" }, { href: "/gallery", label: "Gallery" }];
 
 /** Laptop navigation, along the top. */
 export function TopNav({ role }: { role?: Role }) {
   const path = usePathname();
   const admin = role === "admin";
-  const wide = (i: { href: string; label: string }) => ({ ...i, wide: true });
-  const items = [...itemsFor(role).map((i) => ({ ...i, wide: false })), ...MORE.map(wide), ...(admin ? ADMIN_PAGES.map(wide) : [])];
   return (
-    <nav aria-label="Main" className="hidden self-stretch md:flex">
-      {items.map(({ href, label, wide }) => {
+    <nav aria-label="Main" className="hidden self-stretch lg:flex">
+      {[...ITEMS, ...EXTRA, ...(role ? ROLE_ITEMS[role] : [])].map(({ href, label }) => {
         const current = isCurrent(path, href);
         return (
           <Link
@@ -45,13 +41,20 @@ export function TopNav({ role }: { role?: Role }) {
             href={href}
             aria-current={current ? "page" : undefined}
             className={cx(
-              "items-center border-b-2 whitespace-nowrap -outline-offset-2 transition-colors",
-              wide ? "hidden lg:flex" : "flex",
-              admin ? "px-3 lg:px-2 xl:px-3" : "px-3 lg:px-4",
-              current ? "border-ivory font-semibold" : "border-transparent text-dust hover:text-ivory",
+              "group relative flex items-center font-semibold whitespace-nowrap -outline-offset-3",
+              admin ? "px-1.5 text-sm xl:px-2.5 xl:text-base" : "px-3",
+              current ? "text-ink" : "text-muted hover:text-ink",
             )}
           >
             {label}
+            <span
+              aria-hidden
+              className={cx(
+                "absolute bottom-0 h-1 origin-left bg-lime transition-transform duration-250 ease-out-quick",
+                admin ? "inset-x-1.5 xl:inset-x-2.5" : "inset-x-3",
+                !current && "scale-x-0 group-hover:scale-x-100",
+              )}
+            />
           </Link>
         );
       })}
@@ -59,33 +62,60 @@ export function TopNav({ role }: { role?: Role }) {
   );
 }
 
-/** Phone navigation, within thumb reach. */
-export function BottomNav({ role }: { role?: Role }) {
+/** Phone navigation, within thumb reach. "More" opens a sheet with everything else. */
+export function BottomNav({ role, name }: { role?: Role; name?: string }) {
   const path = usePathname();
-  const items = itemsFor(role);
+  const [open, setOpen] = useState(false);
+  const more: (Item & { note?: string })[] = [
+    ...EXTRA,
+    { href: "/teams#rules", label: "Rules" },
+    ...(role ? ROLE_ITEMS[role] : []),
+    { href: "/login", label: role ? "Your account" : "Log in", note: name },
+  ];
+  const inMore = more.some((i) => isCurrent(path, i.href));
+  const button = "press flex h-bottom-nav w-full flex-col items-center justify-center gap-1 text-sm leading-none font-semibold -outline-offset-3";
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 bg-cloth pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="flex">
-        {items.map(({ href, label, short, icon }) => {
-          const current = isCurrent(path, href);
-          return (
-            <li key={href} className="min-w-0 flex-1">
-              <Link
-                href={href}
-                aria-current={current ? "page" : undefined}
-                className={cx(
-                  "press flex h-bottom-nav flex-col items-center justify-center gap-0.5 border-t-2 -outline-offset-2",
-                  items.length > 5 ? "text-[0.6875rem] leading-4" : "text-sm",
-                  current ? "border-ivory bg-cloth-raised font-semibold" : "border-transparent text-dust",
-                )}
-              >
-                <Icon name={icon} size={24} />
-                {short ?? label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <nav aria-label="Main" className="night fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="grid grid-cols-5">
+          {ITEMS.map(({ href, label, icon }) => {
+            const current = isCurrent(path, href);
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={current ? "page" : undefined} className={cx(button, current ? "text-lime" : "text-muted")}>
+                  <Icon name={icon} size={24} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button type="button" aria-haspopup="dialog" aria-current={inMore || undefined} onClick={() => setOpen(true)} className={cx(button, inMore ? "text-lime" : "text-muted")}>
+              <Icon name="more" size={24} />
+              More
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <Sheet open={open} onClose={() => setOpen(false)} title="More">
+        <nav aria-label="More pages">
+          <ul>
+            {more.map(({ href, label, note }) => (
+              <li key={href} className="border-b border-line last:border-b-0">
+                <Link
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isCurrent(path, href) ? "page" : undefined}
+                  className="flex min-h-13 items-center justify-between gap-4 -outline-offset-3 aria-[current]:text-accent"
+                >
+                  <span className="font-headline text-xl font-extrabold">{label}</span>
+                  {note && <span className="min-w-0 truncate text-muted">{note}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Sheet>
+    </>
   );
 }

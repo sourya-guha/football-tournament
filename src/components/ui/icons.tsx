@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { EventType } from "@/lib/types";
 
-/* One set: 24px grid, 1.75px round strokes, drawn in the text colour. Only the two cards carry their own colour. */
+/* One set: 24px grid, 1.8px round strokes, drawn in the text colour. Only the two cards carry their own colour. */
 
 const ball = (
   <>
@@ -62,7 +62,7 @@ const ICONS = {
     </>
   ),
   yellow: <rect x="6.5" y="4" width="11" height="16" rx="1.5" fill="var(--color-card-yellow)" stroke="none" />,
-  red: <rect x="6.5" y="4" width="11" height="16" rx="1.5" fill="var(--color-card-red)" stroke="var(--color-ivory)" strokeWidth="1" />,
+  red: <rect x="6.5" y="4" width="11" height="16" rx="1.5" fill="var(--color-card-red)" stroke="none" />,
   corner: (
     <>
       <path d="M7 20.5V3.5l9 3.8-9 3.7" />
@@ -95,6 +95,21 @@ const ICONS = {
       <path d="m9 9 6 6m0-6-6 6" />
     </>
   ),
+  home: <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.5" />,
+  trophy: <path d="M7.5 4h9v6a4.5 4.5 0 0 1-9 0zM7.5 6H4c0 3.2 1.2 5 3.8 5.2M16.5 6H20c0 3.2-1.2 5-3.8 5.2M12 14.5V18m-4 2.5h8c0-1.7-1.5-2.5-4-2.5s-4 .8-4 2.5z" />,
+  picture: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="1.5" />
+      <path d="m3.5 16 4.5-4.5 4 4 3-3 5.5 5" />
+      <circle cx="15.5" cy="9" r="1.3" />
+    </>
+  ),
+  arrow: <path d="M4.5 12h15m-6-6 6 6-6 6" />,
+  play: <path d="M7.5 5v14l11-7z" fill="currentColor" />,
+  pause: <path d="M8.5 5.5v13m7-13v13" strokeWidth="3" />,
+  sound: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6m2.5-8.5a7.8 7.8 0 0 1 0 11" />,
+  mute: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5m0-5-5 5" />,
   live: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="1.5" />
@@ -102,7 +117,7 @@ const ICONS = {
       <circle cx="12" cy="12" r="2.3" />
     </>
   ),
-  table: <path d="M4 5h2m3 0h11M4 10h2m3 0h11M4 15h2m3 0h8M4 20h2m3 0h6" />,
+  table: <path d="M4 5h16M4 10h16M4 15h16M4 20h16M9 5v15" />,
   matches: (
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="1.5" />
@@ -162,7 +177,7 @@ export function Icon({ name, size = 20, title, className }: { name: IconName; si
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className ? `shrink-0 ${className}` : "shrink-0"}

@@ -5,9 +5,9 @@ import { Icon, type IconName } from "./icons";
 export type Tone = "info" | "success" | "error";
 
 const TONES: Record<Tone, { icon: IconName | null; className: string }> = {
-  info: { icon: null, className: "border-dust" },
-  success: { icon: "check", className: "border-win" },
-  error: { icon: "alert", className: "border-loss" },
+  info: { icon: null, className: "border-accent" },
+  success: { icon: "check", className: "border-good" },
+  error: { icon: "alert", className: "border-bad" },
 };
 
 /** A message in the page. Errors are read out at once; the rest wait their turn. */
@@ -16,9 +16,9 @@ export function StatusMessage({ tone = "info", children, action, className }: { 
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("flex items-center gap-3 border-l-4 bg-cloth-raised px-3 py-3", toneClass, className)}
+      className={cx("flex items-center gap-3 border-l-4 bg-surface px-3 py-3", toneClass, className)}
     >
-      {icon && <Icon name={icon} className={tone === "error" ? "text-loss" : "text-win"} />}
+      {icon && <Icon name={icon} className={tone === "error" ? "text-bad" : "text-good"} />}
       <div className="min-w-0 flex-1">{children}</div>
       {action}
     </div>
