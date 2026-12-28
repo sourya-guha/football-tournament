@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Button, Field, Input, StatusMessage } from "@/components/ui";
+import { Button, Field, Input, StatusMessage, cx } from "@/components/ui";
 import { browserAuth } from "@/lib/supabase-browser";
+import { DOOR_BUTTON, DOOR_INPUT } from "./door-styles";
+import { LoginDoor } from "./login-door";
 
 type Mode = "login" | "create" | "forgot";
 const COPY: Record<Mode, { title: string; button: string; busy: string }> = {
@@ -86,20 +88,20 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
   }
 
   return (
-    <div className="mx-auto max-w-md md:pt-10">
-      <h1 className="mb-6 font-display text-2xl font-bold md:text-3xl">{copy.title}</h1>
+    <LoginDoor title={copy.title}>
       {error && <StatusMessage tone="error" className="mb-4">{error}</StatusMessage>}
       {notice && <StatusMessage tone="success" className="mb-4">{notice}</StatusMessage>}
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode === "create" && (
-          <Field label="Your name">{(p) => <Input {...p} name="name" autoComplete="name" required maxLength={60} />}</Field>
+          <Field label="Your name">{(p) => <Input {...p} className={DOOR_INPUT} name="name" autoComplete="name" required maxLength={60} />}</Field>
         )}
-        <Field label="Email">{(p) => <Input {...p} name="email" type="email" autoComplete="email" required />}</Field>
+        <Field label="Email">{(p) => <Input {...p} className={DOOR_INPUT} name="email" type="email" autoComplete="email" required />}</Field>
         {mode !== "forgot" && (
           <Field label="Password" hint={mode === "create" ? "At least 8 characters" : undefined}>
             {(p) => (
               <Input
                 {...p}
+                className={DOOR_INPUT}
                 name="password"
                 type="password"
                 autoComplete={mode === "create" ? "new-password" : "current-password"}
@@ -109,22 +111,22 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
             )}
           </Field>
         )}
-        <Button type="submit" loading={busy === "form"}>{busy === "form" ? copy.busy : copy.button}</Button>
+        <Button type="submit" className={DOOR_BUTTON} loading={busy === "form"}>{busy === "form" ? copy.busy : copy.button}</Button>
       </form>
       {google && mode !== "forgot" && (
-        <Button variant="quiet" className="mt-4 w-full" loading={busy === "google"} onClick={withGoogle}>
+        <Button variant="quiet" className={cx(DOOR_BUTTON, "mt-3 border-white! bg-white! text-navy! hover:bg-pale!")} loading={busy === "google"} onClick={withGoogle}>
           {busy !== "google" && <GoogleLogo />}
           Continue with Google
         </Button>
       )}
-      <div className="mt-6 flex flex-wrap gap-x-6">
+      <div className="mt-2 flex flex-wrap justify-between gap-x-5">
         {(["login", "create", "forgot"] as const).filter((m) => m !== mode).map((m) => (
-          <button key={m} type="button" onClick={() => change(m)} className="min-h-tap text-dust underline underline-offset-4 hover:text-ivory">
+          <button key={m} type="button" onClick={() => change(m)} className="min-h-tap font-bold text-accent underline underline-offset-4 hover:text-ink">
             {m === "login" ? "Log in" : m === "create" ? "Create an account" : "Forgot your password?"}
           </button>
         ))}
       </div>
-    </div>
+    </LoginDoor>
   );
 }
 

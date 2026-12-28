@@ -1,0 +1,34 @@
+/* Ported from designs/teams.html. Only transforms move. */
+.card {
+  transition: translate 0.35s var(--ease-out-quick), scale 0.15s var(--ease-out-quick);
+}
+.picture {
+  height: 230px;
+  overflow: hidden;
+}
+/* Taller than its window, so there is more of the poster to slide into view. */
+.picture img {
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.slide {
+  transition: translate 0.7s var(--ease-out-quick);
+}
+@media (hover: hover) {
+  .card:hover { translate: 0 -8px; }
+  .card:hover .slide { translate: 0 -56px; }
+  .card:hover .shirt { translate: 0 -12px; }
+}
+.card:focus-visible { translate: 0 -8px; }
+.card:active { scale: 0.98; }
+
+.rule summary { list-style: none; }
+.rule summary::-webkit-details-marker { display: none; }
+.plus { transition: rotate 0.25s var(--ease-out-quick); }
+.rule[open] .plus { rotate: 45deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card .slide { translate: none !important; scale: none !important; }
+}
