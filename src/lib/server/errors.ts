@@ -47,6 +47,8 @@ const MESSAGES = {
   award_changed: "Another admin changed this award first. Check who is chosen now and try again.",
   match_not_finished: "Man of the Match is chosen after full time.",
   player_not_in_match: "That player isn't in either team of this match.",
+  // Gallery
+  picture_not_found: "That picture isn't in the gallery any more.",
   // Squads and accounts
   squad_locked: "Squads locked when the first match kicked off. Ask an admin to make changes.",
   player_not_found: "That player doesn't exist.",
