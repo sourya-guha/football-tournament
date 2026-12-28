@@ -132,6 +132,6 @@ describe("the picture strip", () => {
   it("never holds a hidden poster", () => {
     expect(posterPictures([...teams])).toHaveLength(6);
     const some = posterPictures(teams.map((t) => ({ ...t, posterHidden: t.id === 2 || t.id === 5 })));
-    expect(some.map((p) => p.smallUrl)).toEqual(["inter-mommy", "revengers", "comeback-11", "np-oh-yeah"].map((f) => `/posters/${f}.webp`));
+    expect(some.map((p) => p.smallUrl)).toEqual(["inter-mommy", "revengers", "comeback-11", "np-oh-yeah"].map((f) => `/gallery/${f}.webp`));
   });
 });

@@ -58,11 +58,8 @@ export async function publicGallery(): Promise<PublicGallery> {
   return { madeAt, photos, starters: fixed };
 }
 
-/** The first few gallery pictures, for the strip on the home page. Use `smallUrl` there. */
-export async function galleryPreview(limit = 6): Promise<GalleryPhoto[]> {
-  const [photos, fixed] = await Promise.all([uploaded(limit), starters()]);
-  return [...photos, ...fixed].slice(0, limit);
-}
+/** The newest uploads, for the strip on the home page, which fills what is left with posters itself. */
+export const galleryPreview = (limit = 4): Promise<GalleryPhoto[]> => uploaded(limit);
 
 async function deleteFiles(paths: string[]) {
   const { error } = await bucket().remove(paths).catch((e: unknown) => ({ error: e as Error }));

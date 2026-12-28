@@ -16,7 +16,7 @@ export type StripPicture = Pick<GalleryPhoto, "id" | "smallUrl" | "caption">;
 export function posterPictures(teams: Team[]): StripPicture[] {
   return POSTERS.flatMap(([teamId, file]) => {
     const team = teams.find((t) => t.id === teamId);
-    return team && !team.posterHidden ? [{ id: `poster-${file}`, smallUrl: `/posters/${file}.webp`, caption: `${team.name} poster` }] : [];
+    return team && !team.posterHidden ? [{ id: `poster-${file}`, smallUrl: `/gallery/${file}.webp`, caption: `${team.name} poster` }] : [];
   });
 }
 
