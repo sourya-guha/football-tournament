@@ -1,0 +1,102 @@
+/* Pictures keep their own shape, so columns of different heights rather than rows. */
+.grid {
+  columns: 2;
+  column-gap: 10px;
+}
+.item {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-pale);
+  text-align: left;
+}
+.tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.5s var(--ease-out-quick);
+}
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem 0.75rem 0.625rem;
+  color: #fff;
+  font-weight: 700;
+  /* Dark enough behind every line of text, even over a white picture. */
+  background: linear-gradient(transparent, #06163ad9 2rem);
+}
+/* Long captions are complete in the full-screen view. */
+.caption > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (hover: hover) {
+  .caption {
+    transform: translateY(100%);
+    transition: transform 0.3s var(--ease-out-quick);
+  }
+  .tile:hover .caption,
+  .tile:focus-visible .caption {
+    transform: none;
+  }
+  .tile:hover img {
+    transform: scale(1.06);
+  }
+}
+@media (min-width: 760px) {
+  .grid {
+    columns: 3;
+    column-gap: 16px;
+  }
+  .item {
+    margin-bottom: 16px;
+  }
+}
+@media (min-width: 1100px) {
+  .grid {
+    columns: 4;
+  }
+}
+
+.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow-x: hidden;
+}
+.viewer[open] {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+.viewer > * {
+  width: min(94vw, 1000px);
+}
+.stage {
+  display: grid;
+  place-items: center;
+  /* A finger moves the picture sideways; up, down and pinching stay with the browser. */
+  touch-action: pan-y pinch-zoom;
+}
+/* The small copy, already loaded, shows until the large one arrives. */
+.picture {
+  width: min(100%, calc(76dvh * var(--shape)), var(--full));
+  aspect-ratio: var(--shape);
+  border-radius: 8px;
+  background: var(--small) center / 100% 100% no-repeat;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.grow {
+  view-transition-name: gallery-picture;
+}
