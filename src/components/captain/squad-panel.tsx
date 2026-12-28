@@ -29,12 +29,12 @@ export function SquadPanel({ teamId, players, onChange, locked }: {
   return (
     <section aria-labelledby="squad-title">
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 id="squad-title" className="font-display text-xl font-semibold">
-          Squad{players.length > 0 && <span className="text-dust"> ({players.length})</span>}
+        <h2 id="squad-title" className="headline text-2xl">
+          Squad{players.length > 0 && <span className="text-muted"> ({players.length})</span>}
         </h2>
         {!locked && players.length > 0 && <Button variant="quiet" onClick={() => setEditing("new")}><Icon name="plus" />Add player</Button>}
       </div>
-      {locked && <p className="mb-3 text-dust">Squads locked when the first match kicked off. Ask an admin to make changes.</p>}
+      {locked && <p className="mb-3 text-muted">Squads locked when the first match kicked off. Ask an admin to make changes.</p>}
       {!locked && missing.length > 0 && players.length > 0 && <p className="mb-3">You need {missing.join(" and ")}.</p>}
       {players.length === 0 ? (
         <EmptyState title="No players yet" action={!locked && <Button onClick={() => setEditing("new")}>Add your first player</Button>}>
@@ -49,18 +49,18 @@ export function SquadPanel({ teamId, players, onChange, locked }: {
                 <span className="figures w-8 text-right text-lg">{p.jerseyNo}</span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block truncate font-semibold">{p.name}</span>
-                  <span className="block text-sm text-dust">{POSITIONS[p.position]}{p.batchYear && `, batch of ${p.batchYear}`}</span>
+                  <span className="block text-sm text-muted">{POSITIONS[p.position]}{p.batchYear && `, batch of ${p.batchYear}`}</span>
                 </span>
               </>
             );
             return (
-              <li key={p.id} className="border-t border-dust/20">
+              <li key={p.id} className="border-t border-line">
                 {locked ? (
                   <div className="flex items-center gap-3 py-2">{details}</div>
                 ) : (
-                  <button type="button" onClick={() => setEditing(p)} className="flex w-full items-center gap-3 py-2 hover:bg-cloth">
+                  <button type="button" onClick={() => setEditing(p)} className="flex w-full items-center gap-3 py-2 hover:bg-surface">
                     {details}
-                    <span className="pr-2 text-sm text-dust">Edit</span>
+                    <span className="pr-2 text-sm text-muted">Edit</span>
                   </button>
                 )}
               </li>
@@ -182,10 +182,10 @@ function PlayerSheet({ teamId, player, onClose, onSaved, onRemoved }: {
           <div className="flex flex-col items-start gap-1">
             <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Photo" tabIndex={-1} onChange={(e) => choose(e.target.files?.[0])} />
             <Button variant="quiet" onClick={() => fileInput.current?.click()}>{photoUrl ? "Change photo" : "Add photo"}</Button>
-            {photoUrl && <button type="button" className="min-h-tap text-dust underline underline-offset-4" onClick={() => remove("photo")}>Remove photo</button>}
+            {photoUrl && <button type="button" className="min-h-tap text-muted underline underline-offset-4" onClick={() => remove("photo")}>Remove photo</button>}
           </div>
         </div>
-        <p className="text-sm text-dust">Photos are public on this site. Ask the player first.</p>
+        <p className="text-sm text-muted">Photos are public on this site. Ask the player first.</p>
         <Field label="Name">
           {(p) => <Input {...p} name="name" required maxLength={60} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
         </Field>
@@ -212,7 +212,7 @@ function PlayerSheet({ teamId, player, onClose, onSaved, onRemoved }: {
             <Button variant="quiet" onClick={() => setConfirming(false)}>Keep</Button>
           </div>
         ) : (
-          <button type="button" className="min-h-tap self-start text-dust underline underline-offset-4 hover:text-ivory" onClick={() => setConfirming(true)}>
+          <button type="button" className="min-h-tap self-start text-muted underline underline-offset-4 hover:text-ink" onClick={() => setConfirming(true)}>
             Remove from squad
           </button>
         ))}

@@ -33,25 +33,25 @@ export function Penalties({ view, recorder }: { view: MatchView; recorder: Recor
   }
 
   const row = (team: Team, kicks: MatchEvent[]) => (
-    <tr className="border-b border-ground last:border-0">
+    <tr className="border-b border-line last:border-0">
       <th scope="row" className="py-2 pr-4 pl-3 text-left font-semibold"><TeamName team={team} /></th>
       {Array.from({ length: Math.max(5, s.home.length, s.away.length) }, (_, i) => {
         const e = kicks[i];
         const scored = e?.type === "shootout_scored";
         return (
-          <td key={i} className="w-12 px-1 py-2 text-center">
-            {e ? <Icon name={e.type} size={28} title={`${scored ? "Scored" : "Missed"}${e.playerId ? ` by ${playerText(player(e.playerId))}` : ""}`} className={cx("mx-auto", scored ? "text-win" : "text-loss")} />
-              : <span className="text-dust" aria-label="Not taken">·</span>}
+          <td key={i} className="w-9 px-0.5 py-2 text-center sm:w-12 sm:px-1">
+            {e ? <Icon name={e.type} size={28} title={`${scored ? "Scored" : "Missed"}${e.playerId ? ` by ${playerText(player(e.playerId))}` : ""}`} className={cx("mx-auto", scored ? "text-good" : "text-bad")} />
+              : <span className="text-muted" aria-label="Not taken">·</span>}
           </td>
         );
       })}
-      <td className="figures px-3 text-right text-2xl text-gold-light">{team === home ? s.homeScore : s.awayScore}</td>
+      <td className="figures px-3 text-right text-2xl text-ink">{team === home ? s.homeScore : s.awayScore}</td>
     </tr>
   );
 
   return (
     <section aria-label="Penalties" className="flex min-h-0 flex-col gap-3">
-      <table className="w-full bg-cloth">
+      <table className="w-full bg-surface">
         <caption className="sr-only">Penalties so far</caption>
         <tbody>{row(home, s.home)}{row(away, s.away)}</tbody>
       </table>
@@ -60,7 +60,7 @@ export function Penalties({ view, recorder }: { view: MatchView; recorder: Recor
         <div role="group" aria-label="Who kicks first" className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Who kicks first?</span>
           {[home, away].map((t) => (
-            <Button key={t.id} size="console" variant="quiet" aria-pressed={next === t} className={cx(next === t && "bg-ivory! text-ground!")}
+            <Button key={t.id} size="console" variant="quiet" aria-pressed={next === t} className={cx(next === t && "border-action! bg-action! text-on-action!")}
               onClick={() => { setFirst(t.id); setKicker(null); }}>{t.name}</Button>
           ))}
         </div>
@@ -73,14 +73,14 @@ export function Penalties({ view, recorder }: { view: MatchView; recorder: Recor
         <Button size="console" className="flex-1 text-lg" onClick={() => kick(true)}><Icon name="shootout_scored" size={24} /> Scored</Button>
         <Button size="console" variant="danger" className="flex-1 text-lg" onClick={() => kick(false)}><Icon name="shootout_missed" size={24} /> Missed</Button>
       </div>
-      <h2 className="text-sm text-dust">Kicker for {next.name}, if you know it</h2>
-      <div role="group" aria-label="Kicker" className="grid min-h-0 auto-rows-max grid-cols-3 gap-2 overflow-y-auto">
+      <h2 className="text-sm text-muted">Kicker for {next.name}, if you know it</h2>
+      <div role="group" aria-label="Kicker" className="grid min-h-0 auto-rows-max grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
         {squad.map((p) => (
           <button key={p.id} type="button" aria-pressed={chosen?.id === p.id} onClick={() => setKicker(chosen?.id === p.id ? null : p.id)}
-            className={cx("press flex min-h-tap-console items-center gap-2 rounded-control px-2 text-left", chosen?.id === p.id ? "bg-ivory text-ground" : "bg-cloth-raised hover:bg-ribbon")}>
+            className={cx("press flex min-h-tap-console items-center gap-2 rounded-control border px-2 text-left", chosen?.id === p.id ? "border-action bg-action text-on-action" : "border-line bg-surface hover:border-action")}>
             <span className="figures w-6 shrink-0 text-right text-lg">{p.jerseyNo}</span>
             <span className="line-clamp-2 min-w-0 flex-1 leading-5">{p.name}</span>
-            {taken.has(p.id) && <span className="text-sm opacity-70">Taken</span>}
+            {taken.has(p.id) && <span className="text-sm">Taken</span>}
           </button>
         ))}
       </div>

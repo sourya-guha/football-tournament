@@ -47,17 +47,17 @@ export function DashboardView({ visits, captains, health }: {
 
       <Panel title="Most viewed pages" className="lg:col-span-2">
         {!visits.ok ? <StatusMessage tone="error">{visits.error}</StatusMessage>
-          : visits.data.pages.length === 0 ? <p className="text-dust">No visits counted yet.</p> : (
+          : visits.data.pages.length === 0 ? <p className="text-muted">No visits counted yet.</p> : (
           <ol>
             {visits.data.pages.map((p) => (
-              <li key={p.path} className="flex min-h-tap items-center justify-between gap-4 border-t border-dust/20 first:border-t-0">
+              <li key={p.path} className="flex min-h-tap items-center justify-between gap-4 border-t border-line first:border-t-0">
                 <span className="min-w-0 break-words">{p.label}</span>
                 <span className="figures text-lg">{p.views}</span>
               </li>
             ))}
           </ol>
         )}
-        <p className="mt-3 text-sm text-dust">Visits are counted by browser, without names. Someone using a phone and a laptop counts twice.</p>
+        <p className="mt-3 text-sm text-muted">Visits are counted by browser, without names. Someone using a phone and a laptop counts twice.</p>
       </Panel>
     </div>
   );
@@ -65,17 +65,17 @@ export function DashboardView({ visits, captains, health }: {
 
 function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
   return (
-    <section className={cx("min-w-0 bg-cloth px-4 py-4 md:px-6", className)}>
-      <h2 className="mb-3 font-display text-xl font-semibold">{title}</h2>
+    <section className={cx("min-w-0 rounded-card bg-surface px-4 py-4 md:px-6", className)}>
+      <h2 className="mb-3 headline text-2xl">{title}</h2>
       {children}
     </section>
   );
 }
 
 const Tile = ({ label, value }: { label: string; value: number | string }) => (
-  <div className="flex flex-col-reverse justify-end gap-1 bg-cloth px-4 py-4">
-    <dt className="leading-5 text-dust">{label}</dt>
-    <dd className="figures text-3xl text-gold-light">{value}</dd>
+  <div className="flex flex-col-reverse justify-end gap-1 rounded-card bg-surface px-4 py-4">
+    <dt className="leading-5 text-muted">{label}</dt>
+    <dd className="figures text-3xl text-ink">{value}</dd>
   </div>
 );
 
@@ -89,7 +89,7 @@ function Health({ health }: { health: HealthRow }) {
         {health.finishedSinceBackup > 0 && (
           <span className="block text-sm">{health.finishedSinceBackup} finished {health.finishedSinceBackup === 1 ? "match isn't" : "matches aren't"} in a backup</span>
         )}
-        <Link href="/console/knockouts" className="flex min-h-tap items-center text-ivory underline underline-offset-4">Save a backup</Link>
+        <Link href="/console/knockouts" className="flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Save a backup</Link>
       </Row>
       <Row label="Last match event saved">{health.lastEvent ?? "None yet"}</Row>
     </dl>
@@ -97,9 +97,9 @@ function Health({ health }: { health: HealthRow }) {
 }
 
 const Row = ({ label, good, children }: { label: string; good?: boolean; children: ReactNode }) => (
-  <div className="border-t border-dust/20 py-3 first:border-t-0">
-    <dt className="text-sm text-dust">{label}</dt>
-    <dd className={cx(good === true && "text-win", good === false && "text-loss")}>{children}</dd>
+  <div className="border-t border-line py-3 first:border-t-0">
+    <dt className="text-sm text-muted">{label}</dt>
+    <dd className={cx(good === true && "text-good", good === false && "text-bad")}>{children}</dd>
   </div>
 );
 
@@ -107,15 +107,15 @@ function Captains({ rows }: { rows: CaptainRow[] }) {
   return (
     <ul>
       {rows.map((c) => (
-        <li key={c.team.id} data-testid={`captain-check-${c.team.id}`} className="grid gap-x-6 gap-y-1 border-t border-dust/20 py-3 first:border-t-0 md:grid-cols-[1.2fr_1.6fr_1.2fr_1.2fr] md:items-center">
+        <li key={c.team.id} data-testid={`captain-check-${c.team.id}`} className="grid gap-x-6 gap-y-1 border-t border-line py-3 first:border-t-0 md:grid-cols-[1.2fr_1.6fr_1.2fr_1.2fr] md:items-center">
           <TeamName team={c.team} className="font-semibold" />
-          <span className={cx("min-w-0 break-words", !c.captain && "text-dust")}>
+          <span className={cx("min-w-0 break-words", !c.captain && "text-muted")}>
             {c.captain ? c.captain.name : `No account for ${c.team.captainName} yet`}
-            {c.captain && <span className="block text-sm text-dust">{c.seen ? `Last opened their team page ${c.seen}` : "Hasn't opened their team page yet"}</span>}
+            {c.captain && <span className="block text-sm text-muted">{c.seen ? `Last opened their team page ${c.seen}` : "Hasn't opened their team page yet"}</span>}
           </span>
           <span>
             {c.players} {c.players === 1 ? "player" : "players"}, {c.photos} with a photo
-            {!isReady(c) && <span className="block text-sm text-loss">{c.players < 6 ? "Needs at least 6 players" : "Needs a goalkeeper"}</span>}
+            {!isReady(c) && <span className="block text-sm text-bad">{c.players < 6 ? "Needs at least 6 players" : "Needs a goalkeeper"}</span>}
           </span>
           <GambleStatus gamble={c.gamble} />
         </li>

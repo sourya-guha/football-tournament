@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, cx, Icon, TeamShirt } from "@/components/ui";
+import { Button, cx, Icon, teamPaint, TeamShirt } from "@/components/ui";
 import type { EventType, Player, Team } from "@/lib/types";
 import { AddPlayer } from "./add-player";
 import { eventClock } from "./merge";
@@ -22,7 +22,7 @@ type Mode =
 const IDLE: Mode = { kind: "idle" };
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd aria-hidden className="figures rounded-control border border-current px-1 text-sm leading-4 opacity-70">{children}</kbd>;
+  return <kbd aria-hidden className="figures rounded-control border border-current px-1 text-sm leading-4">{children}</kbd>;
 }
 
 /** Players on both sides, events in the middle. Two taps for most events, in either order. */
@@ -165,19 +165,19 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
   );
 
   return (
-    <div className="grid min-h-0 flex-1 gap-3 px-4 pb-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 gap-3 px-4 pt-3 pb-3 lg:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
       {column(home, "home")}
       <div className="flex min-h-0 flex-col gap-2">
         {top}
         {centre ?? (
           <>
-            <div className={cx("flex min-h-14 shrink-0 items-center gap-3 pl-3", mode.kind === "idle" ? "bg-cloth" : "bg-cloth-raised")}>
-              <p aria-live="polite" data-testid="prompt" className={cx("min-w-0 flex-1 leading-5", mode.kind !== "idle" && "font-semibold")}>{prompt.text}</p>
+            <div className={cx("flex min-h-14 shrink-0 items-center gap-3 bg-surface pl-3", mode.kind !== "idle" && "outline-2 -outline-offset-2 outline-action")}>
+              <p aria-live="polite" data-testid="prompt" className={cx("min-w-0 flex-1 leading-5", mode.kind === "idle" ? "font-semibold" : "font-bold")}>{prompt.text}</p>
               {prompt.cancel && (
                 <Button variant="quiet" size="console" onClick={() => setMode(IDLE)}>{prompt.cancel} <Kbd>Esc</Kbd></Button>
               )}
             </div>
-            <div role="group" aria-label="Events" className="grid shrink-0 grid-cols-4 gap-2">
+            <div role="group" aria-label="Events" className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
               {PAD_EVENTS.map((e) => {
                 const armed = mode.kind === "event" && mode.type === e.type;
                 return (
@@ -188,8 +188,8 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
                     aria-keyshortcuts={e.key}
                     onClick={() => pressEvent(e.type)}
                     className={cx(
-                      "press flex min-h-tap-console items-center gap-2 rounded-control px-2 text-left leading-5 font-semibold",
-                      armed ? "bg-ivory text-ground" : "bg-cloth-raised hover:bg-ribbon",
+                      "press flex min-h-tap-console items-center gap-1.5 rounded-control border px-2 text-left leading-5 font-semibold",
+                      armed ? "border-action bg-action text-on-action" : "border-line bg-surface hover:border-action",
                       e.type === "sub" && "col-span-2",
                     )}
                   >
@@ -209,7 +209,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
                   onClick={() => setPossession(team.id)}
                   className={cx(
                     "press flex min-h-tap-console items-center gap-2 rounded-control border px-2 text-left leading-5 font-semibold disabled:opacity-50",
-                    holder === team.id ? "border-ivory bg-ivory text-ground" : "border-dust/50 hover:bg-cloth-raised",
+                    holder === team.id ? "border-action bg-action text-on-action" : "border-muted enabled:hover:bg-raised",
                   )}
                 >
                   <Icon name="possession" size={22} />
@@ -255,10 +255,10 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
         aria-pressed={selected.includes(p.id)}
         onClick={() => onPlayer(p)}
         className={cx(
-          "press flex min-h-tap-console min-w-0 items-center gap-2 rounded-control px-2 text-left",
-          selected.includes(p.id) ? "bg-ivory text-ground"
-            : asked ? "bg-ribbon outline-2 -outline-offset-2 outline-ivory"
-            : cx("bg-cloth-raised hover:bg-ribbon", choices && "opacity-60"),
+          "press flex min-h-tap-console min-w-0 items-center gap-2 rounded-control border px-2 text-left",
+          selected.includes(p.id) ? "border-action bg-action text-on-action"
+            : asked ? "border-action bg-surface outline-2 -outline-offset-2 outline-action"
+            : cx("border-line bg-surface hover:border-action", choices && "opacity-60"),
         )}
       >
         <span className="figures w-6 shrink-0 text-right text-lg">{p.jerseyNo}</span>
@@ -269,33 +269,37 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
     );
   };
 
+  const paint = teamPaint(team);
   return (
     <section aria-label={team.name} className="flex min-h-0 flex-col gap-2">
       <button
         type="button"
         aria-pressed={teamSelected}
         onClick={onTeam}
+        style={paint.style}
         className={cx(
-          "press flex min-h-tap-console shrink-0 items-center gap-2 rounded-control border px-3 text-left",
-          teamSelected ? "border-ivory bg-ivory text-ground" : "border-dust/50 hover:bg-cloth-raised",
+          "press flex min-h-tap-console shrink-0 items-center gap-2 rounded-control border-2 bg-team px-3 text-left text-team-ink",
+          paint.pale ? "border-line hover:border-action" : "border-team",
+          // Two rings, because one colour would vanish on some shirts.
+          teamSelected && "shadow-[inset_0_0_0_3px_#1657e0,inset_0_0_0_6px_#ffffff]",
         )}
       >
-        <TeamShirt team={team} />
-        <span className="min-w-0 flex-1 truncate text-lg font-semibold">{team.name}</span>
-        <span className={cx("text-sm", !teamSelected && "text-dust")}>Whole team</span>
+        <TeamShirt team={team} ground={paint.ground} />
+        <span className="min-w-0 flex-1 truncate headline text-xl">{team.name}</span>
+        <span className="text-sm font-semibold">Whole team</span>
         <Kbd>{teamKey}</Kbd>
       </button>
       <div role="group" aria-label={`${team.name} on the pitch`} className="grid shrink-0 grid-cols-2 gap-2">{pitch.map(tile)}</div>
-      <div className="flex shrink-0 items-center justify-between text-sm text-dust">
+      <div className="flex shrink-0 items-center justify-between text-sm text-muted">
         <h2>Bench</h2>
         <AddPlayer matchId={view.match.id} team={team} />
       </div>
       <div role="group" aria-label={`${team.name} bench`} className="grid min-h-0 auto-rows-max grid-cols-2 gap-2 overflow-y-auto">
         {bench.map(tile)}
-        {bench.length === 0 && <p className="col-span-2 text-dust">Nobody on the bench.</p>}
+        {bench.length === 0 && <p className="col-span-2 text-muted">Nobody on the bench.</p>}
       </div>
       {sentOff.length > 0 && (
-        <p className="flex shrink-0 items-center gap-2 text-sm text-dust">
+        <p className="flex shrink-0 items-center gap-2 text-sm text-muted">
           <Icon name="red" size={18} /> Sent off: {sentOff.map(playerText).join(", ")}
         </p>
       )}

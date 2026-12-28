@@ -36,8 +36,8 @@ export function KnockoutPanel({ state, teams }: { state: State; teams: Team[] })
           {state.bracket === "confirmed" && <StatusMessage tone="success">Confirmed. Qualifier 1 and the Eliminator are ready to play.</StatusMessage>}
           <dl className="grid gap-4 sm:grid-cols-2">
             {([["Qualifier 1", 0], ["Eliminator", 2]] as const).map(([label, i]) => (
-              <div key={label} className="bg-cloth px-4 py-3">
-                <dt className="mb-2 text-dust">{label}</dt>
+              <div key={label} className="rounded-card bg-surface px-4 py-3">
+                <dt className="mb-2 headline text-xl">{label}</dt>
                 {state.topFour!.slice(i, i + 2).map((id) => <dd key={id} className="py-1 font-semibold"><TeamName team={teamOf(id)} /></dd>)}
               </div>
             ))}
@@ -71,9 +71,9 @@ function TossForm({ teams }: { teams: Team[] }) {
     });
 
   return (
-    <section className="border-l-4 border-gold bg-cloth px-4 py-4" aria-label={`Coin toss: ${names}`}>
-      <h3 className="mb-1 font-display text-lg font-semibold">Coin toss needed</h3>
-      <p className="mb-4 max-w-prose text-dust">
+    <section className="rounded-card bg-surface px-4 py-4 md:px-6" aria-label={`Coin toss: ${names}`}>
+      <h3 className="mb-1 headline text-xl">Coin toss needed</h3>
+      <p className="mb-4 max-w-prose text-muted">
         {names} are level on everything. Toss the coin with {teams.length === 2 ? "both" : "all"} captains present, then press the
         {teams.length === 2 ? " winner." : " teams in the order they won, best first."}
       </p>

@@ -35,21 +35,21 @@ export function HalfTimeGambles({ view }: { view: MatchView }) {
   const sealed = sealedOn(view);
   return (
     <section aria-label="Gambles" className="flex flex-col gap-2">
-      <h2 className="font-semibold">Gambles</h2>
-      {sealed === null && <p className="bg-cloth-raised px-3 py-2">This laptop hasn&apos;t heard from the server since half time, so it can&apos;t open gambles yet.</p>}
+      <h2 className="headline text-xl">Gambles</h2>
+      {sealed === null && <p className="border-l-4 border-accent bg-surface px-3 py-2">This laptop hasn&apos;t heard from the server since half time, so it can&apos;t open gambles yet.</p>}
       {[view.home, view.away].map((team) => {
         const opened = view.state.openedGambles.find((g) => g.teamId === team?.id);
         return team && (
-          <div key={team.id} data-testid={`gamble-${team.id}`} className="flex flex-wrap items-center justify-between gap-x-4 bg-cloth px-3 py-3">
+          <div key={team.id} data-testid={`gamble-${team.id}`} className="flex flex-wrap items-center justify-between gap-x-4 bg-surface px-3 py-3">
             <TeamName team={team} className="font-semibold" />
             {opened ? (
-              <p className="flex items-center gap-2"><Icon name="check" className="text-win" /> Opened: {opened.pick === "win" ? "a win" : "a loss"}</p>
-            ) : sealed?.includes(team.id) ? <p className="font-semibold text-gold">Not opened yet</p>
-            : <p className="text-dust">{sealed ? "No gamble on this match" : "Not known yet"}</p>}
+              <p className="flex items-center gap-2"><Icon name="check" className="text-good" /> Opened: {opened.pick === "win" ? "a win" : "a loss"}</p>
+            ) : sealed?.includes(team.id) ? <p className="font-semibold text-accent">Not opened yet</p>
+            : <p className="text-muted">{sealed ? "No gamble on this match" : "Not known yet"}</p>}
           </div>
         );
       })}
-      {sealed !== null && sealed.length === 0 ? null : <p className="text-sm text-dust">Any gamble you don&apos;t open now opens by itself once the second half starts.</p>}
+      {sealed !== null && sealed.length === 0 ? null : <p className="text-sm text-muted">Any gamble you don&apos;t open now opens by itself once the second half starts.</p>}
     </section>
   );
 }
