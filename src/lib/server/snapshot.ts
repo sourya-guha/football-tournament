@@ -4,6 +4,7 @@ import { computeSchedule, computeStandings, matchScore } from "@/lib/tournament"
 import { gambleStates } from "@/lib/tournament/gamble-score";
 import type { LiveSnapshot, Match } from "@/lib/types";
 import { loadTournament, type TournamentData } from "./data";
+import { currentVersion, readVersion } from "./live-version";
 
 const LIVE = new Set<Match["status"]>(["first_half", "half_time", "second_half", "penalties"]);
 
@@ -39,23 +40,54 @@ export function buildSnapshot(data: TournamentData, nowMs: number): LiveSnapshot
 }
 
 const FRESH_MS = 1000;
-let shared: { at: number; data: Promise<TournamentData> } | null = null;
+interface Load {
+  at: number;
+  /** Read before the data, so the data is at least this new. Null if unknown: pages must work without it. */
+  version: Promise<number | null>;
+  data: Promise<TournamentData>;
+}
+let shared: Load | null = null;
+
+/** `floor` is a version the database is already known to have reached. */
+function startLoad(floor: number | null = null): Load {
+  const version = readVersion().catch((e) => {
+    console.error(e instanceof Error ? e.message : "Could not read the live version");
+    return floor;
+  });
+  const load: Load = { at: Date.now(), version, data: version.then(() => loadTournament()) };
+  shared = load;
+  // A failure must not be served to the next request.
+  load.data.catch(() => {
+    if (shared === load) shared = null;
+  });
+  return load;
+}
+const recentLoad = (): Load => (shared && Date.now() - shared.at <= FRESH_MS ? shared : startLoad());
+/** One page always works from one load. */
+const pageLoad = cache(recentLoad);
 
 /**
  * Tournament data at most a second old, shared by every request on this server, so a crowd of viewers
  * costs one set of queries. Only for public pages: the console needs its own changes back at once.
  */
-export const loadPublicTournament = cache((): Promise<TournamentData> => {
-  const now = Date.now();
-  if (!shared || now - shared.at > FRESH_MS) {
-    const entry = { at: now, data: loadTournament() };
-    shared = entry;
-    // A failure must not be served to the next request.
-    entry.data.catch(() => {
-      if (shared === entry) shared = null;
-    });
-  }
-  return shared.data;
-});
+export const loadPublicTournament = (): Promise<TournamentData> => pageLoad().data;
 
-export const getSnapshot = async (): Promise<LiveSnapshot> => buildSnapshot(await loadPublicTournament(), Date.now());
+export type PublicSnapshot = LiveSnapshot & { version?: number };
+const snapshotOf = async (load: Load): Promise<PublicSnapshot> =>
+  ({ ...buildSnapshot(await load.data, Date.now()), version: (await load.version) ?? undefined });
+
+export const getSnapshot = (): Promise<PublicSnapshot> => snapshotOf(pageLoad());
+
+/** Never older than `version`. Null if the database has not reached it, so a made-up one costs one small shared read. */
+export async function getSnapshotSince(version: number): Promise<PublicSnapshot | null> {
+  let load = recentLoad();
+  while (((await load.version) ?? 0) < version) {
+    if (load === shared) {
+      const reached = await currentVersion();
+      if (reached < version) return null;
+      // Others may have waited for the same thing: only the first starts a new load.
+      load = shared === load || !shared ? startLoad(reached) : shared;
+    } else load = shared ?? startLoad();
+  }
+  return snapshotOf(load);
+}
