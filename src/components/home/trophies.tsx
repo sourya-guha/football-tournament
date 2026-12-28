@@ -49,8 +49,8 @@ function useAwardsInView(initial: PublicAwards) {
       stale = true;
       if (inView) refresh();
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry?.isIntersecting ?? false;
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries.at(-1)?.isIntersecting ?? false;
       if (inView && (stale || Date.now() - askedAt > OLD_MS)) refresh();
     });
     observer.observe(el);

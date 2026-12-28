@@ -40,6 +40,37 @@ describe("the moving matches", () => {
   });
 });
 
+/** A busy phone can report "out of view" and "in view" together. The last one counts. */
+const bothAtOnce = () => vi.stubGlobal("IntersectionObserver", class {
+  constructor(private report: (entries: object[]) => void) {}
+  observe() { this.report([{ isIntersecting: false, intersectionRatio: 0 }, { isIntersecting: true, intersectionRatio: 1 }]); }
+  disconnect() {}
+});
+
+describe("scrolled into view while the page is busy", () => {
+  it("moves the matches", () => {
+    bothAtOnce();
+    const animation = { currentTime: 0, play: vi.fn(), pause: vi.fn(), cancel: vi.fn() };
+    HTMLElement.prototype.animate = vi.fn(() => animation as unknown as Animation);
+    try {
+      render(<Parade day={tournamentAt("09:39").snapshot} />);
+      expect(animation.play).toHaveBeenCalled();
+      expect(animation.play.mock.invocationCallOrder.at(-1)).toBeGreaterThan(animation.pause.mock.invocationCallOrder.at(-1) ?? 0);
+    } finally {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+    }
+  });
+
+  it("plays the film", async () => {
+    bothAtOnce();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    render(<Film />);
+    await act(async () => {});
+    expect(play).toHaveBeenCalled();
+  });
+});
+
 describe("the film", () => {
   /** Reports the film as fully in view. */
   const inView = () => vi.stubGlobal("IntersectionObserver", class {

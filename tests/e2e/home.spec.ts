@@ -200,7 +200,7 @@ test("the matches wait for a mouse, the keyboard, a finger and the Pause button,
     const total = Number(run.effect!.getComputedTiming().duration);
     const look = (at: number) => {
       run.currentTime = at;
-      return [...el.children].map((c) => ({ name: c.getAttribute("aria-label"), left: Math.round(c.getBoundingClientRect().left) }))
+      return [...el.children].map((c) => ({ name: c.textContent, left: Math.round(c.getBoundingClientRect().left) }))
         .filter((c) => c.left > -500 && c.left < innerWidth);
     };
     return [look(total - 0.01), look(0)];

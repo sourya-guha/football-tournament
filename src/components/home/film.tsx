@@ -35,12 +35,12 @@ export function Film() {
   useEffect(() => {
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const nearly = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
+    const nearly = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
       setNear(true);
       nearly.disconnect();
     }, { rootMargin: "400px 0px" });
-    const seen = new IntersectionObserver(([e]) => setInView((e?.intersectionRatio ?? 0) >= 0.5), { threshold: [0, 0.5] });
+    const seen = new IntersectionObserver((entries) => setInView((entries.at(-1)?.intersectionRatio ?? 0) >= 0.5), { threshold: [0, 0.5] });
     nearly.observe(el);
     seen.observe(el);
     return () => {

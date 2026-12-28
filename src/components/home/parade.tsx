@@ -118,8 +118,9 @@ function useParade({ row, track, moving, paused, count, start }: {
     let seen: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== "undefined") {
       hold.away = true;
-      seen = new IntersectionObserver(([entry]) => {
-        hold.away = !entry?.isIntersecting;
+      seen = new IntersectionObserver((entries) => {
+        // On a busy phone several come at once, and only the last is true now.
+        hold.away = !entries.at(-1)?.isIntersecting;
         update();
       });
       seen.observe(box);
@@ -221,19 +222,20 @@ function Card({ match, day, copy }: { match: Match; day: DayData; /** Looks the 
   const shirt = "h-auto w-[clamp(64px,9vh,92px)]";
   return (
     <Link
-      href={`/matches/${match.id}`} aria-label={name} draggable={false} data-live={live || undefined} className={styles.card}
+      href={`/matches/${match.id}`} draggable={false} data-live={live || undefined} className={styles.card}
       style={{ "--home": paint.home.colour, "--away": paint.away.colour } as React.CSSProperties}
       {...(copy && { "aria-hidden": true, tabIndex: -1, prefetch: false })}
     >
-      <span className={cx(side, "pr-3.5 pl-4.5")} style={{ color: paint.home.ink }}>
+      <span className="sr-only">{name}</span>
+      <span aria-hidden className={cx(side, "pr-3.5 pl-4.5")} style={{ color: paint.home.ink }}>
         {home && <TeamShirt team={home} ground={paint.home.ground} size={92} className={shirt} />}
         {home?.name ?? homePlaceholder}
       </span>
-      <span className={cx(side, "items-end pr-4.5 pl-3.5 text-right")} style={{ color: paint.away.ink }}>
+      <span aria-hidden className={cx(side, "items-end pr-4.5 pl-3.5 text-right")} style={{ color: paint.away.ink }}>
         {away && <TeamShirt team={away} ground={paint.away.ground} size={92} className={shirt} />}
         {away?.name ?? awayPlaceholder}
       </span>
-      <span className="day absolute top-0 left-1/2 flex min-w-28 -translate-x-1/2 flex-col items-center rounded-b-card px-3.5 pt-2 pb-1.5 whitespace-nowrap">
+      <span aria-hidden className="day absolute top-0 left-1/2 flex min-w-28 -translate-x-1/2 flex-col items-center rounded-b-card px-3.5 pt-2 pb-1.5 whitespace-nowrap">
         <span className="figures text-[1.8125rem] leading-none">{played ? result : time}</span>
         <span className="mt-1 flex items-center gap-2 text-sm font-semibold text-muted">
           {live && <LiveBadge className="text-sm" />}
