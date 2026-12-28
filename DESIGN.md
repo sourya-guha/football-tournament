@@ -106,7 +106,7 @@ The table keeps its place directly below in every state.
   - Man of the Match keeps its list, with one link to the medal in 3D.
 - **Trophy in 3D**, one page for each of the eight awards, with links to the previous and next trophy:
   - One mood for all: dark bronze lit from behind through warm fog, slightly soft. The medal is brighter, as in its photo.
-  - The models are shaped by hand after the photos in Three.js, so they are close, not exact. Sources and how to rebuild them: `designs/trophies3d-src/`.
+  - The models are shaped by hand after the photos in Three.js, so they are close, not exact. The site's own models are in `src/components/trophies/`; `designs/trophies3d-src/` is only the mockup's source.
   - A trophy turns slowly until touched. Dragging turns it any way, left, right, up and down; it stops before going upside down, and a double tap puts it back. Arrow keys and Home do the same.
   - A finger on the trophy turns it; a finger beside it scrolls the page.
   - The 3D code for all eight is about 160 KB, loaded once and only on these pages. It draws only while in view. On a slow device it uses fewer pixels, then stops turning by itself. If a device can't show 3D, the picture stays.

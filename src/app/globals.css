@@ -147,6 +147,8 @@
     text-size-adjust: 100%;
     /* The header stays on top, so jump links stop below it. */
     scroll-padding-top: 5.5rem;
+    /* Keeps what has keyboard focus above the phone bar. */
+    scroll-padding-bottom: calc(var(--spacing-bottom-nav) + env(safe-area-inset-bottom) + 0.75rem);
   }
 
   body {

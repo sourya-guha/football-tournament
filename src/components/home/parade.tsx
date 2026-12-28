@@ -141,7 +141,14 @@ function useParade({ row, track, moving, paused, count, start }: {
     update();
   }, [paused]);
 
-  if (!moving) return {};
+  if (!moving) {
+    return {
+      /** Browsers leave a card where it is when only its edge shows. */
+      onFocus(e: React.FocusEvent) {
+        if (e.target.matches(":focus-visible")) e.target.scrollIntoView({ inline: "center", block: "nearest" });
+      },
+    };
+  }
   const release = () => {
     holds.current.finger = false;
     update();

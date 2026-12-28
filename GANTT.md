@@ -1,6 +1,6 @@
 # Boots & Brotherhood Cup: Season 1 redesign, parallel build plan
 
-Splits `TASK.md` Stage 7 between agents that work at the same time. **Status: started on 28 Dec.** `TASK.md` shows what is done.
+Splits `TASK.md` Stage 7 between agents that work at the same time. **Status, 28 Dec: all nine tracks are built and merged.** `TASK.md` shows what is left.
 
 The plan for the first build (27 Dec) is in this file's git history.
 

@@ -222,15 +222,15 @@ Asked for on 28 Dec. **Started 28 Dec.** `GANTT.md` splits it between 3 agents, 
 - [x] **7.13 Core: Fallback.** *Done when:* blocking the stream still updates scores every 5 seconds, and nobody sees an error.
 
 **E. Finish (30 Dec)**
-- [ ] **7.14 Core: Remaining pages.** Matches, bracket, match, player, captain, login, dashboard, people, console.
+- [x] **7.14 Core: Remaining pages.** Matches, bracket, match, player, captain, login, dashboard, people, console.
   *Done when:* no maroon is left, and the console works exactly as before.
 - [ ] **7.14b Extra: Login rings** from `designs/rings.js`. *Done when:* they are smooth on a mid-range Android phone and never delay logging in.
 - [ ] **7.15 Extra: Hover and scroll effects** from `DESIGN.md` section 7, including the matches that keep moving sideways.
   *Done when:* the matches move smoothly on a real Android phone and an iPhone, can be swiped and paused, and a live update doesn't make them jump. If cut, the row stays and is swiped by hand.
 - [ ] **7.15b Extra: 3D trophies.** A page for each of the eight awards, `/awards/<award>`, from `designs/trophies3d-src/`. Needs 7.9.
   *Done when:* all eight turn smoothly on a real mid-range Android phone and an iPhone, the page still scrolls beside them, the picture shows if 3D fails, and no other page downloads the 3D code.
-- [ ] **7.16 Core: Accessibility pass** at 360, 390 and 1366 px, by keyboard and with reduced motion.
-- [ ] **7.17 Core: Update** `CLAUDE.md`, `ORGANIZERS.md` (now for admins), `DEPLOY.md` and `README.md`.
+- [x] **7.16 Core: Accessibility pass** at 360, 390 and 1366 px, by keyboard and with reduced motion.
+- [x] **7.17 Core: Update** `CLAUDE.md`, `ORGANIZERS.md` (now for admins), `DEPLOY.md` and `README.md`.
 
 **F. Prove it (31 Dec)**
 - [ ] **7.18 Core: Load test** with 120 to 150 viewers on the live site. Compare requests, CPU-hours and memory with the free limits.
@@ -267,3 +267,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 27 Dec 2026 | Site built and tested locally. Everything left needs accounts, real phones or people. |
 | 28 Dec 2026 | Added stage 7: the redesign, awards, gallery, 20-minute knockouts, no organizer role, instant scores |
 | 28 Dec 2026 | Planned stage 7 as 9 tracks for 3 agents in `GANTT.md` |
+| 28 Dec 2026 | Stage 7 built, merged and tested on this computer. 7.7, 7.10, 7.14b, 7.15 and 7.15b are built but stay open until checked on real phones. 7.1 and 7.18 need the live site. |
