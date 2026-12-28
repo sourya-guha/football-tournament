@@ -226,7 +226,10 @@ test("the film loads when nearly in view, plays silently, and a tap adds sound",
   await expect.poll(state, SOON).toEqual({ paused: false, muted: true });
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), SOON).toBeGreaterThan(0.2);
   const box = (await film.boundingBox())!;
-  expect(box.width / box.height).toBeCloseTo(772 / 576, 2);
+  // Edge to edge, and no taller than the window.
+  expect(box.x).toBeLessThanOrEqual(0);
+  expect(box.width).toBeGreaterThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+  expect(box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await shot(page, "film");
 
   await film.getByRole("button", { name: "Turn sound on" }).click();

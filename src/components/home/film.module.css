@@ -1,0 +1,44 @@
+/* Edge to edge, with no frame. On a phone the whole picture shows and the words follow it. From 768px it is a wide
+   band with the words on top; 2.1 to 1 at this position keeps all the film's own words in the picture. */
+.film {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+}
+.picture {
+  position: relative;
+  aspect-ratio: 772 / 576;
+}
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 61%;
+}
+/* Melts every side of the picture into the navy around it. */
+.picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--color-page), transparent 14%, transparent 72%, var(--color-page));
+}
+.words {
+  position: relative;
+  background: var(--color-page);
+}
+@media (min-width: 768px) {
+  .picture {
+    aspect-ratio: 2.1;
+  }
+  .picture::after {
+    background:
+      linear-gradient(90deg, var(--color-page), transparent 16%, transparent 84%, var(--color-page)),
+      linear-gradient(var(--color-page), transparent 14%, transparent 62%, var(--color-page) 98%);
+  }
+  .words {
+    position: absolute;
+    inset: auto 0 0;
+    background: none;
+  }
+}

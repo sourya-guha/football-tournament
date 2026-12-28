@@ -11,3 +11,5 @@
 /*.md
 /docs
 client_secret*.json
+/exports
+/designs

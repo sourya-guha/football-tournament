@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "../motion/reduced-motion";
 import { useHydrated } from "../motion/use-hydrated";
 import { Button } from "../ui/button";
+import { cx } from "../ui/cx";
 import { filmWaitsForTap } from "./film-rules";
+import styles from "./film.module.css";
 
 const SIZE = { width: 772, height: 576 };
 const STILL = "/media/intro-poster.jpg";
@@ -19,7 +21,7 @@ const END_S = 26.3;
 export function Film() {
   const hydrated = useHydrated();
   const reduced = usePrefersReducedMotion();
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [inView, setInView] = useState(false);
@@ -87,16 +89,11 @@ export function Film() {
 
   const stopped = !loaded || refused || wanted === "pause" || (waits && wanted === null);
   return (
-    <section aria-labelledby="film-title" className="page-bleed bg-pale py-10 md:py-16">
-      <h2 id="film-title" className="headline text-section">One game. One passion.</h2>
-      <p className="mt-1 mb-6 text-muted">{waits ? "Press Play to watch. Tap for sound." : "Plays silently as you scroll to it. Tap for sound."}</p>
-      <div
-        ref={box} data-testid="film"
-        className="night relative mx-auto aspect-[772/576] w-[min(100%,900px,calc(85svh*772/576))] overflow-hidden rounded-card bg-[#000]!"
-      >
+    <section aria-labelledby="film-title" ref={box} data-testid="film" className={cx("night page-bleed-x", styles.film)}>
+      <div className={styles.picture}>
         {loaded ? (
           <video
-            ref={attach} src="/media/intro.mp4" poster={STILL} {...SIZE} muted loop playsInline preload="auto" className="size-full object-contain"
+            ref={attach} src="/media/film.mp4" poster={STILL} {...SIZE} muted loop playsInline preload="auto" className={styles.media}
             aria-label="Season 1 film: old school photos, then the words Boots and Brotherhood Cup, 1 January 2027"
             onTimeUpdate={(e) => {
               if (e.currentTarget.currentTime >= END_S) e.currentTarget.currentTime = 0;
@@ -104,18 +101,26 @@ export function Film() {
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- already the right size
-          <img src={STILL} {...SIZE} alt="The old school team resting on the pitch" loading="lazy" className="size-full object-contain" />
+          <img src={STILL} {...SIZE} alt="The old school team resting on the pitch" loading="lazy" className={styles.media} />
         )}
-        {hydrated && (
-          <div className="absolute inset-x-3 bottom-3 flex justify-between gap-3">
-            {stopped && (waits || wanted !== null || refused) ? (
-              <Button onClick={play}>Play film</Button>
-            ) : loaded ? (
-              <Button variant="quiet" className="bg-navy!" onClick={() => setWanted("pause")}>Pause film</Button>
-            ) : <span />}
-            {loaded && <Button onClick={toggleSound}>{sound ? "Turn sound off" : "Turn sound on"}</Button>}
+      </div>
+      <div className={styles.words}>
+        <div className="gutter mx-auto flex w-full max-w-page flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-8 md:px-6">
+          <div>
+            <h2 id="film-title" className="headline text-section">One game. One passion.</h2>
+            {waits && <p className="mt-1 text-muted">Press Play to watch.</p>}
           </div>
-        )}
+          {hydrated && (
+            <div className="flex flex-wrap gap-3">
+              {stopped && (waits || wanted !== null || refused) ? (
+                <Button onClick={play}>Play film</Button>
+              ) : loaded ? (
+                <Button variant="quiet" className="bg-page!" onClick={() => setWanted("pause")}>Pause film</Button>
+              ) : null}
+              {loaded && <Button onClick={toggleSound}>{sound ? "Turn sound off" : "Turn sound on"}</Button>}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

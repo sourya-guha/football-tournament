@@ -168,7 +168,7 @@ White panels on pale blue, readable in daylight. The layout does not change: hom
 - **Reduced motion:** nothing moves by itself, the matches become a plain row to swipe (a 3D trophy still turns when dragged), nothing is hidden, and the film waits for a tap.
 - Never play sound without a tap.
 
-**Film:** 772x576, shown at its own shape. It loads only when nearly in view. On slow or data-saving connections it shows a still picture and a play button.
+**Film:** edge to edge with no frame, melting into the navy on every side. The source is 772x576: a phone shows all of it, wider screens crop it to 2.1 to 1 with the words on top. The crop keeps the film's own words in view. It loads only when nearly in view. On slow or data-saving connections it shows a still picture and a play button.
 
 **Pictures:** `designs/prepare-images.py` makes every prepared copy; originals in `media/` are never changed. Trophies: backgrounds turned to navy, the "Meta AI" mark and bedsheet removed, a reflected person blurred out of the gold ball. The winner's cup had a vase in front of its left handle, so that handle is a mirror of the right one. Posters are only made smaller.
 
