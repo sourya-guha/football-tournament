@@ -196,7 +196,7 @@ Asked for on 28 Dec. **Started 28 Dec.** `GANTT.md` splits it between 3 agents, 
 - [ ] **U20** Optional: a clear photo of the winner's cup
 
 **A. Rules and roles (28 Dec)**
-- [ ] **7.1 Core: Release what is waiting.** Draw is -1, Open gambles button, admin menu. *Done when:* live and checked, after a backup.
+- [x] **7.1 Core: Release what is waiting.** Draw is -1, Open gambles button, admin menu. *Done when:* live and checked, after a backup.
 - [x] **7.2 Core: 20-minute knockouts.** Migration for matches 10 to 13 (`half_length_s` 1200, new times). Rail, clock, schedule and wording follow each match's own length.
   *Done when:* tests cover the four new times, a late day, and a clock passing 20:00.
 - [x] **7.3 Core: Remove the organizer role.** Types, server checks, database functions, menus, words, tests. Existing organizers become viewers, and the change log says so.
@@ -268,3 +268,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 28 Dec 2026 | Added stage 7: the redesign, awards, gallery, 20-minute knockouts, no organizer role, instant scores |
 | 28 Dec 2026 | Planned stage 7 as 9 tracks for 3 agents in `GANTT.md` |
 | 28 Dec 2026 | Stage 7 built, merged and tested on this computer. 7.7, 7.10, 7.14b, 7.15 and 7.15b are built but stay open until checked on real phones. 7.1 and 7.18 need the live site. |
+| 28 Dec 2026 | The redesign is live, after a backup of the live data. The film now runs edge to edge. All branches are on GitHub, without the original media or personal email. |

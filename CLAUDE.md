@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `TASK.md`: ordered work list. Tick a task only when its "Done when" is true, and do not pass a failing gate.
 - `GANTT.md`: parallel tracks, branches and who may edit what.
 - `DEPLOY.md`: going live, rollback and restore. `ORGANIZERS.md`: the printed guide for running matches; keep its button names in step with the console.
-- `README.md`: the public front page on GitHub. The GitHub copy is filtered: no original video in `media/` and no personal email. Never push `main` there directly; use `scripts/publish-github.sh`.
+- `README.md`: the public front page on GitHub. The GitHub copy is filtered: no original video in `media/` and no personal email. Never push there directly; use `scripts/publish-github.sh`, which cleans and pushes every branch.
 
 ## Commands
 

@@ -2,7 +2,7 @@
 
 **An initiative of MB22 Batch, RKMV.**
 
-**Status, 28 Dec 2026:** this describes the Season 1 redesign the user asked for on 28 Dec. It is built on this computer, but the live site is still the earlier maroon version. What is left is in `TASK.md` Stage 7. Mockups are in `designs/`; open `designs/index.html`.
+**Status, 28 Dec 2026:** this describes the Season 1 redesign the user asked for on 28 Dec. It went live on 28 Dec. What is left is in `TASK.md` Stage 7. Mockups are in `designs/`; open `designs/index.html`.
 
 ## 1. Rules
 
