@@ -7,7 +7,7 @@ import { TeamView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
 import { parseSmallId } from "@/lib/server/match-detail";
 import { posterHiddenNow } from "@/lib/server/posters";
-import { getSnapshot, loadPublicTournament } from "@/lib/server/snapshot";
+import { getSnapshot, loadPublicTournament, pageVersion } from "@/lib/server/snapshot";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -31,7 +31,7 @@ export default async function TeamPage(props: Props) {
   const team = { ...found, posterHidden };
   return (
     <PageShell account={account}>
-      <RefreshOnChange />
+      <RefreshOnChange version={await pageVersion()} />
       <TeamView
         team={team} players={players} data={snapshot}
         posterControl={admin && <PosterSwitch teamId={team.id} teamName={team.name} hidden={posterHidden} />}

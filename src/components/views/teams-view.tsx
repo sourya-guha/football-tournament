@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { LiveSnapshot, StandingRow, Team } from "@/lib/types";
 import { PhotoStage } from "../shell/photo-stage";
-import { posterOf } from "../teams/posters";
+import { cardPosterOf } from "../teams/posters";
 import styles from "../teams/teams.module.css";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
@@ -10,7 +10,7 @@ import { teamPaint } from "../ui/team-colours";
 import { TeamShirt } from "../ui/team-name";
 import { ordinal, plural } from "./helpers";
 
-/** A card for each team, on the photo. Goes in a PageShell without a title. Draw it on the server: see `posterOf`. */
+/** A card for each team, on the photo. Goes in a PageShell without a title. Draw it on the server: see `cardPosterOf`. */
 export function TeamsView({ teams, standings }: Pick<LiveSnapshot, "teams" | "standings">) {
   if (teams.length === 0) {
     return (
@@ -36,7 +36,7 @@ export function TeamsView({ teams, standings }: Pick<LiveSnapshot, "teams" | "st
 }
 
 function TeamCard({ team, row, first }: { team: Team; row: StandingRow | undefined; first: boolean }) {
-  const poster = posterOf(team);
+  const poster = cardPosterOf(team);
   const paint = teamPaint(team);
   return (
     <Link href={`/teams/${team.id}`} style={paint.style} className={cx(styles.card, "flex h-full flex-col overflow-hidden rounded-card bg-team text-team-ink")}>

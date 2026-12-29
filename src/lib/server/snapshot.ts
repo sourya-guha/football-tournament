@@ -77,6 +77,9 @@ const pageLoad = cache(recentLoad);
  */
 export const loadPublicTournament = (): Promise<TournamentData> => pageLoad().data;
 
+/** The version this page is drawn from, for RefreshOnChange. Null if unknown. */
+export const pageVersion = (): Promise<number | null> => pageLoad().version;
+
 export type PublicSnapshot = LiveSnapshot & { version?: number };
 const snapshotOf = async (load: Load): Promise<PublicSnapshot> =>
   ({ ...buildSnapshot(await load.data, Date.now()), version: (await load.version) ?? undefined });

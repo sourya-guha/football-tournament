@@ -33,7 +33,7 @@ export function listenWhileVisible(listener: Listener): () => void {
  * something may have changed since the page was made. Needs no provider and shares the tab's one connection.
  * Says nothing while the stream is down, so keep a slow timer of your own as well.
  */
-export function useVersionChanged(onChange: () => void) {
+export function useVersionChanged(onChange: (version: number) => void) {
   const callback = useRef(onChange);
   useEffect(() => { callback.current = onChange; });
 
@@ -45,7 +45,7 @@ export function useVersionChanged(onChange: () => void) {
         if (version === last) return;
         last = version;
         clearTimeout(timer);
-        timer = setTimeout(() => callback.current(), Math.random() * SPREAD_MS); // not everyone at once
+        timer = setTimeout(() => callback.current(version), Math.random() * SPREAD_MS); // not everyone at once
       },
     });
     return () => {

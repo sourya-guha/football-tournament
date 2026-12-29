@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
     },
     // A phone must hear at once when this one changes.
     { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    // A picture that is replaced needs a new name, or phones show the old one for up to a day.
+    { source: "/:folder(brand|gallery|posters|scene|trophies)/:file(.*\\.(?:webp|png|svg))", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
   ],
 };

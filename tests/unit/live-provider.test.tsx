@@ -3,7 +3,11 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tournamentAt } from "@/app/preview/views/sample";
 import { LiveProvider, useLive } from "@/components/live/live-provider";
+import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { useVersionChanged } from "@/components/live/use-version-changed";
+
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 class FakeEventSource {
   static all: FakeEventSource[] = [];
@@ -115,4 +119,33 @@ it("useVersionChanged calls once after connecting and once for each change, over
     await wait(1000);
   }
   expect(onChange).toHaveBeenCalledTimes(2);
+});
+
+it("RefreshOnChange redraws the page for a new version, but not for the one it was drawn from", async () => {
+  refresh.mockClear();
+  const { rerender } = render(<RefreshOnChange version={7} />);
+  const hear = async (v: string) => { await act(async () => stream().say("message", v)); await wait(6000); };
+  await wait(10);
+  await hear("7");
+  expect(refresh).not.toHaveBeenCalled();
+  await hear("8");
+  expect(refresh).toHaveBeenCalledTimes(1);
+  rerender(<RefreshOnChange version={8} />);
+  await hear("8");
+  expect(refresh).toHaveBeenCalledTimes(1);
+  await hear("9");
+  expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+it("RefreshOnChange redraws a page that is older than what it hears, or whose version is unknown", async () => {
+  for (const version of [6, null]) {
+    refresh.mockClear();
+    const { unmount } = render(<RefreshOnChange version={version} />);
+    await wait(10);
+    await act(async () => stream().say("message", "7"));
+    await wait(6000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    unmount();
+    await wait(5000); // the connection lingers a moment
+  }
 });

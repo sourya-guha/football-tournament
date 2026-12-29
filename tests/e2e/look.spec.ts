@@ -152,3 +152,27 @@ test("tapping a row on a phone shows the rest, and More leads everywhere else", 
   await expect(more).toBeHidden();
   await expect(page.getByRole("contentinfo")).toContainText("An initiative of MB22 Batch, RKMV");
 });
+
+test("the menu lights the page you tapped at once, before it arrives", async ({ page }) => {
+  await page.goto("/table", { timeout: 30_000 });
+  await page.waitForLoadState("networkidle").catch(() => {}); // the live stream may keep it busy
+  let letGo = () => {};
+  const held = new Promise<void>((done) => { letGo = done; });
+  await page.route(/\/matches(\?|$)/, async (route) => {
+    if (!route.request().headers()["next-router-prefetch"]) await held;
+    await route.continue();
+  });
+  const menu = page.getByRole("navigation", { name: "Main" });
+  const colour = (name: string) => menu.getByRole("link", { name }).locator("span").first().evaluate((e) => getComputedStyle(e).color);
+  const [lit, dark] = [await colour("Table"), await colour("Matches")];
+  expect(lit).not.toBe(dark);
+  await menu.getByRole("link", { name: "Matches" }).click();
+  await page.mouse.move(5, 400); // a laptop's pointer lights a link too
+  await expect.poll(() => colour("Matches")).toBe(lit);
+  await expect.poll(() => colour("Table")).toBe(dark);
+  expect(new URL(page.url()).pathname).toBe("/table");
+  letGo();
+  await expect(page).toHaveURL(/\/matches$/);
+  await expect.poll(() => colour("Matches")).toBe(lit);
+  await expect(menu.locator("[data-tapped]")).toHaveCount(0);
+});

@@ -137,3 +137,38 @@ test("the rules open one by one, and the menu link goes straight to them", async
   await accessible(page);
   await shot(page, "rules");
 });
+
+test("Teams loads once with small posters, and again when something changes", async ({ page }) => {
+  await resetDb();
+  await createSquads();
+  await page.waitForTimeout(1500);
+  const again: string[] = [], posters: string[] = [];
+  page.on("request", (r) => {
+    const { pathname } = new URL(r.url());
+    if (pathname === "/teams" && r.headers()["rsc"] && !r.headers()["next-router-prefetch"]) again.push(pathname);
+    if (pathname.startsWith("/posters/")) posters.push(pathname);
+  });
+  const heard = page.waitForRequest(/\/api\/live\/stream/, FIRST_VISIT);
+  await page.goto("/teams", FIRST_VISIT);
+  await heard;
+  await page.waitForTimeout(6000);
+  expect(again).toEqual([]);
+  await expect.poll(() => posters.length).toBeGreaterThan(0);
+  expect(posters.filter((p) => !p.startsWith("/posters/cards/"))).toEqual([]);
+  await sql("update public.teams set poster_hidden = true where id = 1");
+  try {
+    await expect(page.locator("main img[src*='np-oh-yeah']")).toHaveCount(0, FIRST_VISIT);
+    expect(again.length).toBeGreaterThan(0);
+  } finally {
+    await sql("update public.teams set poster_hidden = false where id = 1");
+  }
+});
+
+test("phones keep the site's pictures for a day, but not its pages", async ({ request }) => {
+  for (const path of ["/posters/cards/gooners.webp", "/posters/gooners.webp", "/gallery/gooners.webp", "/scene/turf.webp", "/trophies/winner.webp", "/brand/crest.webp"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["cache-control"], path).toBe("public, max-age=86400");
+  }
+  for (const path of ["/gallery", "/gallery/latest", "/trophies/none"]) expect((await request.get(path)).headers()["cache-control"] ?? "", path).not.toContain("86400");
+});

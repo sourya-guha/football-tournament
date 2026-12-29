@@ -19,3 +19,9 @@ const POSTERS: Record<number, Poster> = {
  */
 export const posterOf = (team: Pick<Team, "id" | "posterHidden">): Poster | null =>
   team.posterHidden ? null : (POSTERS[team.id] ?? null);
+
+/** The top of it, small, for a card on the Teams page. Null when hidden, as above. */
+export const cardPosterOf = (team: Pick<Team, "id" | "posterHidden">): Poster | null => {
+  const whole = posterOf(team);
+  return whole && { src: whole.src.replace("/posters/", "/posters/cards/"), width: 720, height: 648 };
+};

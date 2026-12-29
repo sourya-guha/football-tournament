@@ -7,14 +7,17 @@ import { useVersionChanged } from "./use-version-changed";
 /** A busy minute has many events, and each refresh draws the page on the server. */
 const LEAST_GAP_MS = 4000;
 
-/** Put it on a page drawn by the server, and the page redraws itself when anything public changes. */
-export function RefreshOnChange() {
+/**
+ * Put it on a page drawn by the server, and the page redraws itself when anything public changes.
+ * `version` is what the page was drawn from (`pageVersion`): hearing that same one means it is already up to date.
+ */
+export function RefreshOnChange({ version }: { version: number | null }) {
   const router = useRouter();
   const last = useRef(-Infinity);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** The first version heard says only where things stand, but the page may be a moment older than that. */
-  useVersionChanged(() => {
+  useVersionChanged((heard) => {
     clearTimeout(timer.current);
+    if (heard === version) return;
     timer.current = setTimeout(() => {
       last.current = Date.now();
       router.refresh();

@@ -4,7 +4,7 @@ import { RefreshOnChange } from "@/components/live/refresh-on-change";
 import { PageShell } from "@/components/shell";
 import { PlayerView } from "@/components/views";
 import { headerAccount } from "@/lib/server/account";
-import { loadPublicTournament } from "@/lib/server/snapshot";
+import { loadPublicTournament, pageVersion } from "@/lib/server/snapshot";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -32,7 +32,7 @@ export default async function PlayerPage(props: Props) {
   const { player, teams, matches, events, lineups } = found;
   return (
     <PageShell account={account}>
-      <RefreshOnChange />
+      <RefreshOnChange version={await pageVersion()} />
       <PlayerView player={player} teams={teams} matches={matches} events={events} lineups={lineups} serverNow={new Date().toISOString()} />
     </PageShell>
   );

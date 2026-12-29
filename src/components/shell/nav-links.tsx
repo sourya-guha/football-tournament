@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Role } from "@/lib/types";
 import { cx } from "../ui/cx";
 import { Icon, type IconName } from "../ui/icons";
@@ -27,12 +27,18 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
 
 const isCurrent = (path: string, href: string) => (href === "/" || href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));
 
+/** Lights the link as soon as it is tapped, and `group-has-data-tapped/nav:` puts the old page's light out: the page itself takes a moment. */
+function Tapped({ className, children }: { className: string; children: ReactNode }) {
+  const { pending } = useLinkStatus();
+  return <span data-tapped={pending || undefined} className={cx("group/tap contents", className)}>{children}</span>;
+}
+
 /** Laptop navigation, along the top. */
 export function TopNav({ role }: { role?: Role }) {
   const path = usePathname();
   const admin = role === "admin";
   return (
-    <nav aria-label="Main" className="hidden self-stretch lg:flex">
+    <nav aria-label="Main" className="group/nav hidden self-stretch lg:flex">
       {[...ITEMS, ...EXTRA, ...(role ? ROLE_ITEMS[role] : [])].map(({ href, label }) => {
         const current = isCurrent(path, href);
         return (
@@ -43,18 +49,19 @@ export function TopNav({ role }: { role?: Role }) {
             className={cx(
               "group relative flex items-center font-semibold whitespace-nowrap -outline-offset-3",
               admin ? "px-1.5 text-sm xl:px-2.5 xl:text-base" : "px-3",
-              current ? "text-ink" : "text-muted hover:text-ink",
             )}
           >
-            {label}
-            <span
-              aria-hidden
-              className={cx(
-                "absolute bottom-0 h-1 origin-left bg-lime transition-transform duration-250 ease-out-quick",
-                admin ? "inset-x-1.5 xl:inset-x-2.5" : "inset-x-3",
-                !current && "scale-x-0 group-hover:scale-x-100",
-              )}
-            />
+            <Tapped className={current ? "text-ink group-has-data-tapped/nav:text-muted" : "text-muted group-hover:text-ink data-tapped:text-ink"}>
+              {label}
+              <span
+                aria-hidden
+                className={cx(
+                  "absolute bottom-0 h-1 origin-left bg-lime transition-transform duration-250 ease-out-quick",
+                  admin ? "inset-x-1.5 xl:inset-x-2.5" : "inset-x-3",
+                  current ? "group-has-data-tapped/nav:scale-x-0" : "scale-x-0 group-hover:scale-x-100 group-data-tapped/tap:scale-x-100",
+                )}
+              />
+            </Tapped>
           </Link>
         );
       })}
@@ -74,23 +81,26 @@ export function BottomNav({ role, name }: { role?: Role; name?: string }) {
   ];
   const inMore = more.some((i) => isCurrent(path, i.href));
   const button = "press flex h-bottom-nav w-full flex-col items-center justify-center gap-1 text-sm leading-none font-semibold -outline-offset-3";
+  const lit = "text-lime group-has-data-tapped/nav:text-muted";
   return (
     <>
       <nav aria-label="Main" className="night fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="grid grid-cols-5">
+        <ul className="group/nav grid grid-cols-5">
           {ITEMS.map(({ href, label, icon }) => {
             const current = isCurrent(path, href);
             return (
               <li key={href}>
-                <Link href={href} aria-current={current ? "page" : undefined} className={cx(button, current ? "text-lime" : "text-muted")}>
-                  <Icon name={icon} size={24} />
-                  {label}
+                <Link href={href} aria-current={current ? "page" : undefined} className={button}>
+                  <Tapped className={current ? lit : "text-muted data-tapped:text-lime"}>
+                    <Icon name={icon} size={24} />
+                    {label}
+                  </Tapped>
                 </Link>
               </li>
             );
           })}
           <li>
-            <button type="button" aria-haspopup="dialog" aria-current={inMore || undefined} onClick={() => setOpen(true)} className={cx(button, inMore ? "text-lime" : "text-muted")}>
+            <button type="button" aria-haspopup="dialog" aria-current={inMore || undefined} onClick={() => setOpen(true)} className={cx(button, inMore ? lit : "text-muted")}>
               <Icon name="more" size={24} />
               More
             </button>
