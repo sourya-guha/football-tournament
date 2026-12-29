@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { listAudit, listUsers, setRole } from "@/lib/server/admin";
-import { loadUser } from "@/lib/server/auth";
 import { recordEvent, voidEvent } from "@/lib/server/events";
 import { myGamble, openGambles, saveGamble } from "@/lib/server/gambles";
 import { confirmBracket, recordToss, setLineup, startMatch } from "@/lib/server/matches";
@@ -111,9 +110,10 @@ describe("accounts", () => {
     const { data, error } = await anonClient().auth.signUp({
       email, password: "test-password-1", options: { data: { full_name: "New Person", role: "admin", team_id: 4 } } });
     expect(error).toBeNull();
-    expect(await loadUser(data.user!.id)).toEqual({ id: data.user!.id, email, displayName: "New Person", role: "viewer", teamId: null });
+    const account = () => sql("select email, display_name, role, team_id, email_unchecked from public.profiles where user_id = $1", [data.user!.id]);
+    expect(await account()).toEqual([{ email, display_name: "New Person", role: "viewer", team_id: null, email_unchecked: true }]);
     await sql("delete from auth.users where id = $1", [data.user!.id]);
-    expect(await loadUser(data.user!.id)).toBeNull();
+    expect(await account()).toEqual([]);
   });
 
   it("lets an admin assign roles and logs it", async () => {

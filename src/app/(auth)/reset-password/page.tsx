@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { DOOR_PAGE } from "@/components/auth/door-styles";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { PageShell } from "@/components/shell";
-import { getUser } from "@/lib/server/auth";
 
-export const metadata: Metadata = { title: "Choose a new password" };
+export const metadata: Metadata = { title: "Choose a new password", robots: { index: false } };
 
-export default async function ResetPasswordPage() {
-  if (!(await getUser())) redirect("/login?problem=link");
+export default function ResetPasswordPage() {
   return (
     <PageShell className={DOOR_PAGE}>
       <NewPasswordForm />

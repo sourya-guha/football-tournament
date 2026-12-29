@@ -22,15 +22,10 @@ async function openAdminPage(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 20_000 });
 }
 
-test("a new account is a viewer and cannot reach admin", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/login\?next=/);
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Your name").fill("New Person");
-  const email = `new-${Date.now()}@example.com`;
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
+test("a viewer cannot reach admin, and gets in on a network that blocks the login service", async ({ page }) => {
+  const { email } = await createUser("viewer");
+  await page.goto("/login?next=/admin");
+  await logIn(page, email);
   await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("ask the admin to set up your account")).toBeVisible();
   await page.goto("/admin");
@@ -38,8 +33,6 @@ test("a new account is a viewer and cannot reach admin", async ({ page }) => {
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/:\d+\/$/);
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
-  // It keeps working, also on a network that blocks the login service.
   await page.route("**/auth/v1/**", (route) => route.abort());
   await logIn(page, email, "wrong-password");
   await expect(page.getByText("don't match an account")).toBeVisible({ timeout: 20_000 });
@@ -113,39 +106,23 @@ test("the live feed is public and holds all 13 matches", async ({ request }) => 
   expect(body.standings).toHaveLength(6);
 });
 
-test("an admin adds a login, and that person gets in with it at once", async ({ page, browser, baseURL }) => {
+test("an admin sets a password, but can't make an account", async ({ page, browser, baseURL }) => {
   await resetDb();
-  const admin = await createUser("admin");
-  await sql("delete from auth.users where email = 'new-captain@test.local'");
+  const [admin, person] = await Promise.all([createUser("admin"), createUser("captain", 6, "Soham Test")]);
   await page.goto("/login?next=/admin");
   await logIn(page, admin.email);
-  const form = page.getByRole("region", { name: "Add a login" });
-  await form.getByLabel("Name").fill("Soham");
-  await form.getByLabel("Email").fill("new-captain@test.local");
-  await form.getByLabel(/^Password/).fill("short");
-  await form.getByLabel("Role for this login").selectOption("captain");
-  await form.getByLabel("Captain of").selectOption({ label: "Comeback 11" });
-  await form.getByRole("button", { name: "Add login" }).click();
-  await expect(form.getByText("Password: use at least 8 characters.")).toBeVisible();
-  await form.getByLabel(/^Password/).fill("comeback-11");
-  await form.getByRole("button", { name: "Add login" }).click();
-  await expect(form.getByText(/^Login ready\./)).toContainText("comeback-11");
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/add-login-${test.info().project.name}.png`, fullPage: true });
+  await expect(page.getByRole("heading", { name: "People" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/add a login/i)).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Set password for Soham Test" }).click();
+  await page.getByLabel("New password for Soham Test").fill("comeback-12");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByText("New password saved. Tell Soham Test what it is")).toBeVisible();
   const context = await browser.newContext();
   const theirs = await context.newPage();
   await theirs.goto(`${baseURL}/login?next=/captain`);
-  await logIn(theirs, "new-captain@test.local", "comeback-11");
-  await expect(theirs.getByRole("heading", { level: 1, name: "Comeback 11" })).toBeVisible({ timeout: 20_000 });
-
-  // Forgotten: the admin sets another.
-  await page.getByRole("button", { name: "Set password for Soham" }).click();
-  await page.getByLabel("New password for Soham").fill("comeback-12");
-  await page.getByRole("button", { name: "Save password" }).click();
-  await expect(page.getByText("New password saved. Tell Soham what it is")).toBeVisible();
-  await context.clearCookies();
-  await theirs.goto(`${baseURL}/login?next=/captain`);
-  await logIn(theirs, "new-captain@test.local", "comeback-12");
+  await logIn(theirs, person.email, "comeback-12");
   await expect(theirs.getByRole("heading", { level: 1, name: "Comeback 11" })).toBeVisible({ timeout: 20_000 });
   await context.close();
+  await sql("delete from auth.users where id = $1", [person.id]); // other tests expect the usual password
 });

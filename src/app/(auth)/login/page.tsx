@@ -15,14 +15,14 @@ const WORK = {
   admin: { href: "/console", label: "Open the match console" },
 } as const;
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; problem?: string | string[] }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; problem?: string | string[]; ask?: string | string[] }> }) {
   const [user, query] = await Promise.all([getUser(), searchParams]);
   const next = safePath(typeof query.next === "string" ? query.next : null, "/login");
 
   if (!user) {
     return (
       <PageShell className={DOOR_PAGE}>
-        <LoginForm next={next} google={process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on"} linkProblem={query.problem === "link"} />
+        <LoginForm next={next} google={process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on"} linkProblem={query.problem === "link"} start={query.ask === "create" || query.ask === "forgot" ? query.ask : "login"} />
       </PageShell>
     );
   }

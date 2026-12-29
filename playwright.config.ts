@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { CATCHER_ENV } from "./tests/helpers/mail-catcher";
 
 const port = Number(process.env.PORT ?? 3101);
 const baseURL = `http://127.0.0.1:${port}`;
@@ -14,5 +15,5 @@ export default defineConfig({
     { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } } },
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: { command: `next dev -p ${port}`, url: baseURL, reuseExistingServer: true, timeout: 120_000 },
+  webServer: { command: `next dev -p ${port}`, url: baseURL, reuseExistingServer: true, timeout: 120_000, env: { ...CATCHER_ENV, SITE_URL: baseURL } },
 });

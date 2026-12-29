@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Role } from "@/lib/types";
-import { db, env } from "./db";
+import { env, rpc } from "./db";
 import { assertRole, type AppUser } from "./roles";
 
 export { AuthError } from "./errors";
@@ -25,18 +25,18 @@ export async function authClient() {
   });
 }
 
-/** The role comes from the database every time, never from the token, so changes apply at once. */
-export async function loadUser(userId: string): Promise<AppUser | null> {
-  const { data, error } = await db()
-    .from("profiles").select("user_id, email, display_name, role, team_id").eq("user_id", userId).maybeSingle();
-  if (error) throw new Error(`Could not load profile: ${error.message}`);
-  if (!data) return null;
-  return { id: data.user_id, email: data.email, displayName: data.display_name, role: data.role as Role, teamId: data.team_id };
-}
+interface AccountRow { user_id: string; email: string; display_name: string; role: Role; team_id: number | null }
 
+/**
+ * The role comes from the database every time, never from the token, so changes apply at once. So does whether the session
+ * still exists: a token outlives it by up to an hour, and a new password must shut out other devices at once.
+ */
 export async function getUser(): Promise<AppUser | null> {
   const { data } = await (await authClient()).auth.getClaims();
-  return data?.claims.sub ? loadUser(data.claims.sub) : null;
+  const { sub, session_id: session } = data?.claims ?? {};
+  if (!sub || !session) return null;
+  const [row] = await rpc<AccountRow[]>("session_account", { p_user: sub, p_session: session });
+  return row ? { id: row.user_id, email: row.email, displayName: row.display_name, role: row.role, teamId: row.team_id } : null;
 }
 
 /** Throws AuthError. */

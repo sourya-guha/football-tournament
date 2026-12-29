@@ -49,7 +49,7 @@ export async function resetDb() {
     begin;
     truncate public.awards, public.gallery_photos, public.players, public.matches, public.lineups, public.match_events, public.gambles,
       public.gamble_attempts, public.tiebreak_tosses, public.audit_log, public.processed_requests,
-      public.site_visitors, public.page_counts restart identity;
+      public.site_visitors, public.page_counts, public.mail_links restart identity;
     update public.profiles set role = 'viewer', team_id = null where role <> 'viewer';
     update public.profiles set last_seen_at = null where last_seen_at is not null;
     update public.teams set colour = null, poster_hidden = false;

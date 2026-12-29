@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addSession } from "../helpers/browser-session";
 import { resetDb } from "../helpers/db";
 import { createUser, PASSWORD } from "../helpers/factories";
 
@@ -78,20 +77,21 @@ test("without WebGL the glow stays and the form works", async ({ page }) => {
   await expect(page.locator("canvas")).toHaveCount(0);
   await shot(page, "login-glow");
   await page.getByRole("button", { name: "Forgot your password?" }).click();
-  await expect(page.getByText("Ask an admin of the cup to set a new password")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mail me a link" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("choosing a new password looks the same and still explains a refusal", async ({ page, context, baseURL }) => {
-  await addSession(context, await createUser("viewer"), baseURL!);
-  await page.goto("/reset-password", FIRST_VISIT);
+test("the page a mailed link leads to looks the same, and explains a bad link", async ({ page }) => {
+  await page.goto(`/reset-password#${"x".repeat(43)}`, FIRST_VISIT);
   await expect(page.getByRole("heading", { level: 1, name: "Choose a new password" })).toBeVisible();
   await expect(rings(page)).toHaveAttribute("data-rings", /moving|still/, FIRST_VISIT);
+  await expect(page).toHaveURL(/\/reset-password$/); // the link's secret is gone from the address bar
+  await shot(page, "new-password");
   await page.getByLabel("New password").fill(PASSWORD);
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByText("That's your current password")).toBeVisible();
-  await expect(page.getByLabel("New password")).toHaveCSS("border-color", "rgb(255, 157, 149)");
+  await expect(page.getByText("That link has expired or was already used")).toBeVisible(FIRST_VISIT);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).exclude("nextjs-portal").analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
-  await shot(page, "new-password");
+  await page.getByRole("link", { name: "Ask for a new link" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Forgot your password?" })).toBeVisible(FIRST_VISIT);
 });

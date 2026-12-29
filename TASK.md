@@ -37,7 +37,7 @@ Work list for `SPEC.md` (what) and `DESIGN.md` (how). Build started 27 Dec 2026.
 - [ ] **U7** Choose the main admin, who should not be a captain, and give their email
 
 ### By 29 Dec
-- [ ] **U8** Create an email service account for password resets
+- [ ] **U8** Make a Gmail mailbox for the cup and its App Password, and put them in `.env.local` and Vercel (`DEPLOY.md`, step 4)
 - [ ] **U9** Give the login emails of the 6 captains and everyone who will run matches (they become admins)
 - [x] **U10** Give each team's shirt or bib colour
 
@@ -112,7 +112,7 @@ Never paste passwords or secret keys into the chat. They go in `.env.local` and 
   *Done when:* opening is refused outside half time and appears publicly once opened.
 - [x] **3.5 Core: Gamble scoring.** Correct, wrong, draw, unopened, never placed, walkover.
   *Done when:* every row of the scoring table in `DESIGN.md` section 13 has a passing test.
-- [ ] **3.6 Core: Password reset emails.** *Done when:* a reset works end to end. *Needs:* U5, U8
+- [ ] **3.6 Core: Sign-up and password reset mails.** *Done when:* both work end to end on the live site. Built, and tested with a mail catcher on this computer. *Needs:* U8
 
 **Gate 3**
 - [x] Automated browser test: seal, start, late change refused, early opening refused, open at half time, full time, table correct
@@ -251,7 +251,7 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 |---|---|
 | Late start | Extras are cut first; core tasks are not |
 | Domain arrives late | Launch on the `vercel.app` address |
-| Google login not ready | Admin creates email and password accounts |
+| Google login not ready | People make accounts with the mailed link |
 | Squads arrive late | Admins enter names and jersey numbers first, photos later |
 | Venue internet fails | Offline queue, then hotspot, then paper sheets |
 | `GAMBLE_KEY` is lost or changed | Sealed gambles can never be opened; don't touch it in Vercel |
@@ -273,3 +273,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 28 Dec 2026 | A saved gamble is final once the team has kicked off; opened picks go only to admins until full time; admins can add logins with an email and password; the site backs itself up after every match; turf behind the table, a formation on each team page, and polished gold trophies |
 | 28 Dec 2026 | Every gamble now locks at the tournament's first kickoff, not at each team's own; the console names all captains without one before that kickoff |
 | 29 Dec 2026 | The organizers' playing rules, on the Teams page and in the console: Golden Period, 3 penalties each, 10-minute red cards, knockout length chosen on the day. Sign-up without email, a backup download after each match, ranked award choices, every event as fast as a goal, the whole turf behind the table, smoky old-gold trophies, and our own page when the connection drops; a solid white table on the Table page, as the user approved in the design |
+| 29 Dec 2026 | Admins can no longer make accounts. New accounts and forgotten passwords go through a mailed link (Nodemailer and EJS); a new password logs out every other device at once |

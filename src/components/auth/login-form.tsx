@@ -11,13 +11,14 @@ import { LoginDoor } from "./login-door";
 type Mode = "login" | "create" | "forgot";
 const COPY: Record<Mode, { title: string; button: string; busy: string }> = {
   login: { title: "Log in", button: "Log in", busy: "Logging in" },
-  create: { title: "Create an account", button: "Create account", busy: "Creating account" },
-  forgot: { title: "Forgot your password?", button: "", busy: "" },
+  create: { title: "Create an account", button: "Mail me a link", busy: "Sending" },
+  forgot: { title: "Forgot your password?", button: "Mail me a link", busy: "Sending" },
 };
 
 function explain(code: string | undefined): string {
   switch (code) {
     case "invalid_credentials": return "That email and password don't match an account.";
+    case "email_not_confirmed": return "This email isn't confirmed yet. Choose Forgot your password? to get a link by mail.";
     case "over_request_rate_limit": return "Too many tries. Wait a few minutes and try again.";
     default: return "That didn't work. Check your connection and try again.";
   }
@@ -33,17 +34,28 @@ async function logIn(email: string, password: string): Promise<string | null> {
   return ((await response.json()) as { code: string | null }).code;
 }
 
-export function LoginForm({ next, google, linkProblem }: { next: string; google: boolean; linkProblem: boolean }) {
+/** Asks for a link by mail. Returns what went wrong, or null. */
+async function askForLink(kind: "signup" | "reset", email: string): Promise<string | null> {
+  const response = await fetch("/api/mail-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, email }) });
+  const result = (await response.json()) as ServerResult;
+  if (result.ok) return null;
+  return result.code === "invalid_input" ? "Check the email address." : result.error;
+}
+
+export function LoginForm({ next, google, linkProblem, start = "login" }: { next: string; google: boolean; linkProblem: boolean; start?: Mode }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(start);
   const [busy, setBusy] = useState<"form" | "google" | null>(null);
   const [error, setError] = useState<string | null>(linkProblem ? "That link has expired or was already used. Try again." : null);
+  /** Where the last link went, and how often one was sent there. */
+  const [sent, setSent] = useState<{ email: string; times: number } | null>(null);
   const copy = COPY[mode];
   const callback = (path: string) => `${location.origin}/auth/callback?next=${encodeURIComponent(path)}`;
 
   function change(to: Mode) {
     setMode(to);
     setError(null);
+    setSent(null);
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -56,15 +68,13 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
     setError(null);
     let entered = false;
     try {
-      const password = text("password");
-      if (mode === "create") {
-        const response = await fetch("/api/signup", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: text("name"), email, password }),
-        });
-        const made = (await response.json()) as ServerResult;
-        if (!made.ok) return setError(made.code === "invalid_input" ? "Check your name and email, and use 8 to 72 characters for the password." : made.error);
+      if (mode !== "login") {
+        const to = sent?.email ?? email;
+        const refused = await askForLink(mode === "create" ? "signup" : "reset", to);
+        if (refused) return setError(refused);
+        return setSent({ email: to, times: (sent?.times ?? 0) + 1 });
       }
-      const problem = await logIn(email, password);
+      const problem = await logIn(email, text("password"));
       if (problem) return setError(explain(problem));
       entered = true;
       router.replace(next);
@@ -90,30 +100,30 @@ export function LoginForm({ next, google, linkProblem }: { next: string; google:
   return (
     <LoginDoor title={copy.title}>
       {error && <StatusMessage tone="error" className="mb-4">{error}</StatusMessage>}
-      {mode === "forgot" ? (
-        <p>Ask an admin of the cup to set a new password for you. It takes them a few seconds, and then you can log in.{google && " If you use Google, just continue with Google."}</p>
+      {sent ? (
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <StatusMessage tone="success">
+            {sent.times > 1 && "Sent again. "}
+            {mode === "create"
+              ? <>We sent a link to <strong className="break-all">{sent.email}</strong>. Open it to choose your name and password.</>
+              : <>If <strong className="break-all">{sent.email}</strong> has an account, a link is on its way. Open it to choose a new password.</>}
+          </StatusMessage>
+          <p className="text-muted">The link works for 1 hour. If it isn&apos;t there in a few minutes, look in your spam folder.</p>
+          <Button type="submit" variant="quiet" className={DOOR_BUTTON} loading={busy === "form"}>{busy === "form" ? copy.busy : "Send it again"}</Button>
+        </form>
       ) : (
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        {mode === "create" && (
-          <Field label="Your name">{(p) => <Input {...p} className={DOOR_INPUT} name="name" autoComplete="name" required maxLength={60} />}</Field>
-        )}
-        <Field label="Email">{(p) => <Input {...p} className={DOOR_INPUT} name="email" type="email" autoComplete="email" required />}</Field>
-          <Field label="Password" hint={mode === "create" ? "At least 8 characters" : undefined}>
-            {(p) => (
-              <Input
-                {...p}
-                className={DOOR_INPUT}
-                name="password"
-                type="password"
-                autoComplete={mode === "create" ? "new-password" : "current-password"}
-                minLength={mode === "create" ? 8 : undefined}
-                maxLength={72}
-                required
-              />
-            )}
-          </Field>
-        <Button type="submit" className={DOOR_BUTTON} loading={busy === "form"}>{busy === "form" ? copy.busy : copy.button}</Button>
-      </form>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          {mode !== "login" && (
+            <p>{mode === "create" ? "We mail you a link. Open it to choose your name and password." : "We mail you a link for choosing a new one."}</p>
+          )}
+          <Field label="Email">{(p) => <Input {...p} className={DOOR_INPUT} name="email" type="email" autoComplete="email" required />}</Field>
+          {mode === "login" && (
+            <Field label="Password">
+              {(p) => <Input {...p} className={DOOR_INPUT} name="password" type="password" autoComplete="current-password" maxLength={72} required />}
+            </Field>
+          )}
+          <Button type="submit" className={DOOR_BUTTON} loading={busy === "form"}>{busy === "form" ? copy.busy : copy.button}</Button>
+        </form>
       )}
       {google && (
         <Button variant="quiet" className={cx(DOOR_BUTTON, "mt-3 border-white! bg-white! text-navy! hover:bg-pale!")} loading={busy === "google"} onClick={withGoogle}>
