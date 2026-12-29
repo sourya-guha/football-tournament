@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
-import { setPasswordAction, setRoleAction, setTeamColourAction } from "@/app/admin/actions";
+import { useState, useTransition } from "react";
+import { setRoleAction, setTeamColourAction } from "@/app/admin/actions";
 import { Button, cx, EmptyState, Field, Input, Select, TeamShirt, useToast } from "@/components/ui";
 import type { Role, Team } from "@/lib/types";
 
@@ -32,7 +32,6 @@ function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
             {changed ? "Ask them in person first: anyone could have typed this email." : "The email is not checked. A new password chosen by mail proves it."}
           </p>
         )}
-        <SetPassword person={person} name={name} />
       </div>
       <Field label="Role">
         {(p) => (
@@ -57,47 +56,6 @@ function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
         </Button>
       )}
     </li>
-  );
-}
-
-const INVALID = "Use at least 8 characters.";
-
-/** Opens under the person's name, for someone who can't get in. */
-function SetPassword({ person, name }: { person: Person; name: string }) {
-  const toast = useToast();
-  const [pending, start] = useTransition();
-  const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">
-        Set password<span className="sr-only"> for {name}</span>
-      </button>
-    );
-  }
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    if (password.length < 8) return setError(INVALID);
-    start(async () => {
-      const result = await setPasswordAction({ userId: person.id, password });
-      if (!result.ok) return setError(result.error);
-      toast(`New password saved. Tell ${name} what it is`, "success");
-      setPassword("");
-      setError(null);
-      setOpen(false);
-    });
-  };
-  return (
-    <form onSubmit={save} className="mt-2 flex flex-col gap-3">
-      <Field label={`New password for ${name}`} hint="At least 8 characters" error={error}>
-        {(p) => <Input {...p} autoFocus autoComplete="off" autoCapitalize="none" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} />}
-      </Field>
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={pending}>{pending ? "Saving" : "Save password"}</Button>
-        <Button variant="quiet" onClick={() => { setOpen(false); setError(null); setPassword(""); }}>Cancel</Button>
-      </div>
-    </form>
   );
 }
 

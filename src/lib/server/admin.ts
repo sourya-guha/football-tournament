@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Role } from "@/lib/types";
 import { db, rpc } from "./db";
-import { AppError, attempt, type ServerResult } from "./errors";
+import { attempt, type ServerResult } from "./errors";
 import { teamId, uuid } from "./inputs";
 import { assertRole, type AppUser } from "./roles";
 
@@ -64,37 +64,5 @@ export const setTeamColour = (user: User, input: z.input<typeof colourInput>): P
     if (error) throw new Error(`Could not save the colour: ${error.message}`);
     const log = await db().from("audit_log").insert({ actor: user.id, action: "set_team_colour", target: `team:${i.teamId}`, after: { colour: i.colour } });
     if (log.error) throw new Error(`Could not write the audit log: ${log.error.message}`);
-    return undefined;
-  });
-
-export const password = z.string().min(8).max(72);
-async function markPassword(userId: string) {
-  const mark = await db().from("profiles").update({ password_by_admin_at: new Date().toISOString() }).eq("user_id", userId);
-  if (mark.error) throw new Error(`Could not mark the account: ${mark.error.message}`);
-}
-
-/** The login service keeps only a scrambled form of the password, and so must every log: never write it anywhere. */
-async function notePassword(admin: AppUser, userId: string) {
-  await markPassword(userId);
-  const log = await db().from("audit_log").insert({ actor: admin.id, action: "set_password", target: `profile:${userId}` });
-  if (log.error) throw new Error(`Could not write the audit log: ${log.error.message}`);
-}
-
-const passwordInput = z.object({ userId: uuid, password });
-/** For someone who can't get in. Works for an account made with Google too. */
-export const setPassword = (user: User, input: z.input<typeof passwordInput>): Promise<ServerResult> =>
-  attempt(async () => {
-    assertRole(user, "admin");
-    const i = passwordInput.parse(input);
-    // Marked first, so there is no moment at which the new password works and the pick still shows.
-    const { data, error: missing } = await db().from("profiles").select("user_id").eq("user_id", i.userId).maybeSingle();
-    if (missing) throw new Error(`Could not load the account: ${missing.message}`);
-    if (!data) throw new AppError("user_not_found");
-    await notePassword(user, i.userId);
-    const { error } = await db().auth.admin.updateUserById(i.userId, { password: i.password, email_confirm: true });
-    if (error?.code === "weak_password") throw new AppError("weak_password");
-    if (error) throw new Error(`Could not set the password: ${error.message}`);
-    // And again, in case a mailed link was used meanwhile and cleared the first mark.
-    await markPassword(i.userId);
     return undefined;
   });

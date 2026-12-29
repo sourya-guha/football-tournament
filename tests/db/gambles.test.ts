@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConsoleState } from "@/app/console/load";
 import { loadTournament } from "@/lib/server/data";
-import { setPassword } from "@/lib/server/admin";
 import { myGamble, openGambles, saveGamble } from "@/lib/server/gambles";
 import { setWalkover, startMatch, undoMatch } from "@/lib/server/matches";
 import type { AppUser } from "@/lib/server/roles";
 import { gamblePoints } from "@/lib/tournament";
 import { pg, resetDb, sql } from "../helpers/db";
-import { createLineups, createSquads, createUser, getMatch, PASSWORD, playMatch } from "../helpers/factories";
+import { createLineups, createSquads, createUser, getMatch, playMatch } from "../helpers/factories";
 
 let admin: AppUser, captain: AppUser, rival: AppUser;
 
@@ -225,7 +224,7 @@ describe("secrecy", () => {
   });
 
   it("hides a sealed pick from an account whose password an admin set, and shows it once opened", async () => {
-    expect(await setPassword(admin, { userId: captain.id, password: PASSWORD })).toMatchObject({ ok: true });
+    await sql("update public.profiles set password_by_admin_at = now() where user_id = $1", [captain.id]); // from before admins lost this
     try {
       expect(await saveGamble(captain, onMatch1)).toMatchObject({ data: { pick: "win" } }); // just typed in
       expect(await myGamble(captain)).toMatchObject({ data: { matchId: 1, pick: null } });

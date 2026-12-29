@@ -106,23 +106,12 @@ test("the live feed is public and holds all 13 matches", async ({ request }) => 
   expect(body.standings).toHaveLength(6);
 });
 
-test("an admin sets a password, but can't make an account", async ({ page, browser, baseURL }) => {
+test("an admin can't make an account or set a password", async ({ page }) => {
   await resetDb();
-  const [admin, person] = await Promise.all([createUser("admin"), createUser("captain", 6, "Soham Test")]);
+  const [admin] = await Promise.all([createUser("admin"), createUser("captain", 6, "Soham Test")]);
   await page.goto("/login?next=/admin");
   await logIn(page, admin.email);
   await expect(page.getByRole("heading", { name: "People" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/add a login/i)).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Set password for Soham Test" }).click();
-  await page.getByLabel("New password for Soham Test").fill("comeback-12");
-  await page.getByRole("button", { name: "Save password" }).click();
-  await expect(page.getByText("New password saved. Tell Soham Test what it is")).toBeVisible();
-  const context = await browser.newContext();
-  const theirs = await context.newPage();
-  await theirs.goto(`${baseURL}/login?next=/captain`);
-  await logIn(theirs, person.email, "comeback-12");
-  await expect(theirs.getByRole("heading", { level: 1, name: "Comeback 11" })).toBeVisible({ timeout: 20_000 });
-  await context.close();
-  await sql("delete from auth.users where id = $1", [person.id]); // other tests expect the usual password
+  await expect(page.getByText("Soham Test")).toBeVisible();
+  await expect(page.getByText(/add a login|set password/i)).toHaveCount(0);
 });

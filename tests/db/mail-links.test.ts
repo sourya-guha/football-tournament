@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { listUsers, setPassword, setRole } from "@/lib/server/admin";
+import { listUsers, setRole } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { myGamble, saveGamble } from "@/lib/server/gambles";
 import { askForLink, emailProved, openLink } from "@/lib/server/mail-links";
@@ -138,13 +138,13 @@ describe("a forgotten password", () => {
 
 describe("gamble secrecy", () => {
   it("only a mailed reset clears an admin's password mark, and a pick saved before it stays hidden", async () => {
-    const id = await stranger();
+    const id = await stranger(PASSWORD);
     await sql("update public.profiles set role = 'viewer', team_id = null where team_id = 4");
     await setRole(admin, { userId: id, role: "captain", teamId: 4 });
     const captain: AppUser = { id, email, displayName: "", role: "captain", teamId: 4 };
     const marked = async () => (await sql<{ m: boolean }>("select password_by_admin_at is not null as m from public.profiles where user_id = $1", [id]))[0]!.m;
 
-    await setPassword(admin, { userId: id, password: PASSWORD });
+    await sql("update public.profiles set password_by_admin_at = now() where user_id = $1", [id]);
     await saveGamble(captain, { matchId: 1, pick: "win" });
     const { mail } = await ask("reset");
     expect(await marked()).toBe(true); // asking is not enough

@@ -2,9 +2,9 @@ import "server-only";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { isIPv6 } from "node:net";
 import { z } from "zod";
-import { password } from "./admin";
 import { db, env, rpc } from "./db";
 import { AppError, attempt, type ServerResult } from "./errors";
+import { password } from "./inputs";
 import { checkMailbox, sendLink, type MailKind } from "./mail";
 
 const LINK_WORKS_MS = 3_600_000;

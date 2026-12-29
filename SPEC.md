@@ -74,7 +74,7 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 
 There is no organizer role. **Everyone who runs a match gets an Admin account**, so two laptops can still record the same match. Every admin can also change roles, so choose them carefully. One account has one role: a captain who also runs matches needs a second account. The last admin cannot be removed.
 
-Login: Google, or email and password. Anyone can make an account with an email: the site mails a link, and the account is made when the person opens it and chooses a name and password. Admins can't make accounts. New accounts are viewers until an admin assigns a role. A forgotten password is replaced the same way, by a mailed link that works once, for an hour; every other device is then logged out. An admin can still set a password for someone who can't get their mail. Accounts from before this, whose email nobody has checked, keep working; admins see which they are, and must ask the person before giving a role.
+Login: Google, or email and password. Anyone can make an account with an email: the site mails a link, and the account is made when the person opens it and chooses a name and password. Admins can't make accounts or set anyone's password. New accounts are viewers until an admin assigns a role. A forgotten password is replaced the same way, by a mailed link that works once, for an hour; every other device is then logged out. Accounts from before this, whose email nobody has checked, keep working; admins see which they are, and must ask the person before giving a role.
 
 ## 5. Match console (admin laptop)
 
