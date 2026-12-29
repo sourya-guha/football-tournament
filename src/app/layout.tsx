@@ -17,7 +17,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: name, locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: [{ url: "/brand/icon-192.png", sizes: "192x192" }, { url: "/brand/icon-512.png", sizes: "512x512" }],
+    // The crest is a blur at tab size, so tabs get its crown, shield and ball. Home screens need a full square.
+    icon: [{ url: "/brand/tab-icon.svg", type: "image/svg+xml", sizes: "any" }, { url: "/brand/tab-icon-48.png", sizes: "48x48" }, { url: "/brand/tab-icon-192.png", sizes: "192x192" }],
     apple: "/brand/icon-192.png",
   },
 };

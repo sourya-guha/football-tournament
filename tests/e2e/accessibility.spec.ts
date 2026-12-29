@@ -12,6 +12,8 @@ async function problems(page: Page, path: string): Promise<string[]> {
   await page.goto(path, { timeout: 30_000 });
   await expect(page.locator("main, [role=main]").first()).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(400); // entrance motion
+  // The match list slides names in on scroll. The ones still waiting are cut off, but would be measured against what is beside the list.
+  await page.addStyleTag({ content: "[data-fixture-side] { animation: none !important; }" });
   // An error page would pass every check below.
   await expect(page.getByText("This page didn't load")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page })
