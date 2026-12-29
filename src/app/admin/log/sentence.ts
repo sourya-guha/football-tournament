@@ -67,6 +67,7 @@ export function logSentence({ action, target, before, after }: Pick<AuditEntry, 
     case "save_backup": return "Saved a full backup";
     case "auto_backup": return "The site saved a backup by itself";
     case "create_login": return `Made a login for ${names.people.get(id) ?? "someone"}`;
+    case "reset_password": return `${names.people.get(id) ?? "Someone"} chose a new password with a mailed link`;
     case "set_password": return `Set a new password for ${names.people.get(id) ?? "someone"}`;
 
     case "start_match": return `Started ${match(id)}`;

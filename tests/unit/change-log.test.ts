@@ -49,6 +49,8 @@ describe("the change log in plain words", () => {
     expect(say("open_gamble", "match:1", null, { team_id: 4, pick: "win" })).toBe("Opened the gamble of Inter Mommy on Match 1: a win");
     expect(say("save_player", "player:p1", null, { name: "Arjun Sen", jersey_no: 9, team_id: 4 })).toBe("Added #9 Arjun Sen to Inter Mommy");
     expect(say("set_role", "profile:u1", null, { role: "captain", team_id: 4 })).toBe("Made Dipto captain of Inter Mommy");
+    expect(say("create_login", "profile:u1")).toBe("Made a login for Dipto"); // no longer possible, but old lines stay
+    expect(say("reset_password", "profile:u1")).toBe("Dipto chose a new password with a mailed link");
     expect(say("something_new", "thing:1")).toBe("Something new");
   });
 });

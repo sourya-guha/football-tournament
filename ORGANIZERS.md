@@ -8,7 +8,7 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 - [ ] Phone hotspot tested, on a different network from the venue internet
 - [ ] Paper score sheets and a pen, in case everything fails
 - [ ] Every captain has added their squad and placed, or planned, their gamble
-- [ ] Everyone who needs a login has one (People, **Add a login**: email and password, nothing is emailed). Write passwords down: they can't be looked up, only set again
+- [ ] Everyone who needs a login has made an account (**Log in**, then **Create an account** or **Continue with Google**) and has their role under **People**. Someone who forgot their password presses **Forgot your password?**. If no mail arrives, an admin can choose **Set password** under People; a captain's saved pick then stays hidden from them until it is opened
 - [ ] You can save a full backup
 - [ ] The laptop is set never to sleep, and its screen never to turn off, while plugged in
 

@@ -52,6 +52,16 @@ npm run dev                      # http://localhost:3000
 | `SUPABASE_SECRET_KEY` | The secret key it printed |
 | `GAMBLE_KEY` | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 
+New accounts need a mail. To catch those mails on your computer instead of sending them, also set these, and read them at http://localhost:54324:
+
+```
+MAIL_USER=cup@test.local
+MAIL_APP_PASSWORD=anything
+MAIL_HOST=127.0.0.1
+MAIL_PORT=54325
+SITE_URL=http://localhost:3000
+```
+
 The other settings are optional. Never commit `.env.local`.
 
 To get an admin, create an account on the site, then run:

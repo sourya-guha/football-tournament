@@ -69,7 +69,7 @@ export function GamblePanel({ team, initial, renderSealed, onSaved }: {
           {opponentTitle(match, team, snapshot.teams)}
           {pick && <>: <strong>{PICKS[pick]}</strong></>}
         </p>
-        {!pick && <p className="max-w-prose text-muted">Your pick isn&apos;t shown again, because an admin set your password and could log in to look.</p>}
+        {!pick && <p className="max-w-prose text-muted">Your pick isn&apos;t shown, because this account&apos;s password was set by an admin or changed after you saved it. Whoever did that could look.</p>}
         {published ? <StatusMessage tone="success">Opened. Everyone can see it now.</StatusMessage>
           : match.status === "scheduled" && (locked || !gamble.canChange) ? (
             <StatusMessage>Locked. The first match has kicked off, so it can&apos;t be changed. An admin opens it at half time of Match {match.id}.</StatusMessage>

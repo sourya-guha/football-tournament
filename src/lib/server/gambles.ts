@@ -12,7 +12,7 @@ type User = AppUser | null;
 /** What a captain may see about their own gamble. */
 export interface MyGamble {
   matchId: number;
-  /** Null for a captain who did not place it, and while it is sealed for one whose password an admin set. */
+  /** Null while sealed for a captain who did not place it, whose password an admin set, or who chose a new one since. */
   pick: Pick | null;
   /** False once the tournament's first match has kicked off. */
   canChange: boolean;

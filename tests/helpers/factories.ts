@@ -33,7 +33,7 @@ export async function createUser(role: Role = "viewer", teamId: number | null = 
     if (error) throw error;
     profile = { user_id: data.user.id };
   }
-  await sql("update public.profiles set role = $2, team_id = $3 where user_id = $1", [profile.user_id, role, teamId]);
+  await sql("update public.profiles set role = $2, team_id = $3, email_unchecked = false where user_id = $1", [profile.user_id, role, teamId]);
   return { id: profile.user_id, email, displayName: label, role, teamId };
 }
 

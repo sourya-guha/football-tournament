@@ -68,45 +68,17 @@ export const setTeamColour = (user: User, input: z.input<typeof colourInput>): P
   });
 
 export const password = z.string().min(8).max(72);
-const loginInput = z.object({
-  name: z.string().trim().min(1).max(80),
-  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-  password,
-  role: roleInput.shape.role.default("viewer"),
-  teamId: teamId.nullable().default(null),
-});
-
-/** The login service keeps only a scrambled form of the password, and so must every log: never write it anywhere. */
-async function notePassword(admin: AppUser, userId: string, action: "create_login" | "set_password") {
+async function markPassword(userId: string) {
   const mark = await db().from("profiles").update({ password_by_admin_at: new Date().toISOString() }).eq("user_id", userId);
   if (mark.error) throw new Error(`Could not mark the account: ${mark.error.message}`);
-  const log = await db().from("audit_log").insert({ actor: admin.id, action, target: `profile:${userId}` });
-  if (log.error) throw new Error(`Could not write the audit log: ${log.error.message}`);
 }
 
-/** Makes an account that can log in at once, without any email being sent or confirmed. */
-export const createLogin = (user: User, input: z.input<typeof loginInput>): Promise<ServerResult<AppUser>> =>
-  attempt(async () => {
-    assertRole(user, "admin");
-    const i = loginInput.parse(input);
-    if (i.role === "captain" && i.teamId === null) throw new AppError("captain_needs_team");
-    const { data, error } = await db().auth.admin.createUser({
-      email: i.email, password: i.password, email_confirm: true, user_metadata: { full_name: i.name },
-    });
-    if (error?.code === "email_exists") throw new AppError("email_taken");
-    if (error?.code === "weak_password") throw new AppError("weak_password");
-    if (error) throw new Error(`Could not make the account: ${error.message}`);
-    const { id } = data.user;
-    try {
-      await notePassword(user, id, "create_login");
-      if (i.role === "viewer") return { id, email: i.email, displayName: i.name, role: i.role, teamId: null };
-      return toUser(await rpc("set_role", { p_target: id, p_role: i.role, p_team: i.role === "captain" ? i.teamId : null, p_actor: user.id }));
-    } catch (e) {
-      // Nothing half made: the admin corrects the form and tries again with the same email.
-      await db().auth.admin.deleteUser(id);
-      throw e;
-    }
-  });
+/** The login service keeps only a scrambled form of the password, and so must every log: never write it anywhere. */
+async function notePassword(admin: AppUser, userId: string) {
+  await markPassword(userId);
+  const log = await db().from("audit_log").insert({ actor: admin.id, action: "set_password", target: `profile:${userId}` });
+  if (log.error) throw new Error(`Could not write the audit log: ${log.error.message}`);
+}
 
 const passwordInput = z.object({ userId: uuid, password });
 /** For someone who can't get in. Works for an account made with Google too. */
@@ -118,9 +90,11 @@ export const setPassword = (user: User, input: z.input<typeof passwordInput>): P
     const { data, error: missing } = await db().from("profiles").select("user_id").eq("user_id", i.userId).maybeSingle();
     if (missing) throw new Error(`Could not load the account: ${missing.message}`);
     if (!data) throw new AppError("user_not_found");
-    await notePassword(user, i.userId, "set_password");
+    await notePassword(user, i.userId);
     const { error } = await db().auth.admin.updateUserById(i.userId, { password: i.password, email_confirm: true });
     if (error?.code === "weak_password") throw new AppError("weak_password");
     if (error) throw new Error(`Could not set the password: ${error.message}`);
+    // And again, in case a mailed link was used meanwhile and cleared the first mark.
+    await markPassword(i.userId);
     return undefined;
   });

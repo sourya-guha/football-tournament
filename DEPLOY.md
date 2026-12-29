@@ -16,7 +16,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    ```
 
 4. **Authentication, URL configuration:** Site URL `https://your-domain`. Redirect URLs: `https://your-domain/**`, and the `vercel.app` address in the same form while testing.
-5. **Authentication, Email:** keep "Confirm email" **on**, minimum password length 8. The site's own sign-up (`/api/signup`) needs no email and marks the account instead; this setting closes the way round it.
+5. **Authentication, Email:** keep "Confirm email" **on**, minimum password length 8. The site makes accounts by its own mails (step 4); this setting closes the way round it.
 
 ## 2. Vercel
 
@@ -32,6 +32,7 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
    | `LIVE_STREAM` | Optional. `off` makes scores update every 5 seconds instead of at once. See "Free limits". |
    | `NEXT_PUBLIC_SENTRY_DSN` | From Sentry. Optional. |
    | `NEXT_PUBLIC_GOOGLE_LOGIN` | `on`, after step 3 |
+   | `MAIL_USER`, `MAIL_APP_PASSWORD`, `SITE_URL` | See step 4 |
 
 3. Deploy, then add your domain under Domains. Changing a variable needs a new deployment.
 
@@ -42,11 +43,30 @@ About an hour, mostly waiting. Do it by 30 December. **Never paste keys or passw
 3. **Publish** the Google consent screen. In testing mode, only listed people can log in.
 4. Set `NEXT_PUBLIC_GOOGLE_LOGIN` to `on` in Vercel and redeploy.
 
-## 4. Emails
+## 4. Mails
 
-Supabase's own email service sends only a couple of messages an hour, and only to members of the Supabase project, so confirmations and password resets need another sender. Create an account with an email service such as Resend, verify your domain, and enter its SMTP details in Supabase under Authentication, Emails. Then raise the email limit under Rate Limits.
+The site sends its own mails for new accounts and forgotten passwords, from a Gmail mailbox. Until this is done, both show a message instead, and people can only get in with Google or an account they already have.
 
-Until this works, ask captains and admins to use Google.
+**Choose the mailbox with care.** Every reset link is kept in its Sent folder, so whoever can read it can get into any account, admins' included. Make a new one just for the cup, and let nobody else in.
+
+1. Log in to that Google account and switch on **2-Step Verification** under Security. App Passwords need it.
+2. Open **myaccount.google.com/apppasswords**, type a name such as "Cup website", and press **Create**. Google shows 16 letters, once. This is the App Password.
+3. In `.env.local`, for this computer, and in Vercel under Settings, Environment Variables, for Production:
+
+   | Name | Value |
+   |---|---|
+   | `MAIL_USER` | The mailbox's address |
+   | `MAIL_APP_PASSWORD` | The 16 letters. The spaces don't matter. Mark it sensitive. |
+   | `SITE_URL` | `https://your-domain`. The links in the mails lead there. On this computer: `http://127.0.0.1:3101` |
+   | `MAIL_FROM_NAME` | Optional. The sender's name, normally "Boots & Brotherhood Cup" |
+   | `MAIL_HOST`, `MAIL_PORT` | Leave out for Gmail |
+
+   Without `SITE_URL`, links use the project's own production address on Vercel.
+4. Deploy again. Then create an account with your own second address, and look in the spam folder too.
+
+Gmail sends about 500 mails a day. The site stops at 400. To stop all mails at once, delete the App Password in the Google account.
+
+Nothing needs setting in Supabase: its own mails are not used. Leave "Confirm email" on.
 
 ## 5. First admin and roles
 
@@ -62,7 +82,7 @@ Until this works, ask captains and admins to use Google.
 ## 6. Check it
 
 - [ ] Home page opens on a phone using mobile data
-- [ ] Google login, and a password reset email
+- [ ] Google login, a new account by mail, and a password reset by mail
 - [ ] A captain can add a player with a photo
 - [ ] `node scripts/load-test.mjs https://your-domain` reports 0 failed
 - [ ] Vercel's usage page shows plenty of allowance left

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { createLoginAction, setPasswordAction, setRoleAction, setTeamColourAction } from "@/app/admin/actions";
-import { Button, cx, EmptyState, Field, Input, Select, StatusMessage, TeamShirt, useToast } from "@/components/ui";
+import { setPasswordAction, setRoleAction, setTeamColourAction } from "@/app/admin/actions";
+import { Button, cx, EmptyState, Field, Input, Select, TeamShirt, useToast } from "@/components/ui";
 import type { Role, Team } from "@/lib/types";
 
-export interface Person { id: string; email: string; displayName: string; role: Role; teamId: number | null; /** They made the account themselves, and nobody checked that the email is theirs. */ emailUnchecked?: boolean }
+export interface Person { id: string; email: string; displayName: string; role: Role; teamId: number | null; /** Nobody has proved that the email is theirs. */ emailUnchecked?: boolean }
 const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", captain: "Captain", admin: "Admin" };
 
 function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
@@ -29,7 +29,7 @@ function PersonRow({ person, teams }: { person: Person; teams: Team[] }) {
         {person.displayName && <p className="truncate text-sm text-muted">{person.email}</p>}
         {person.emailUnchecked && (
           <p className={cx("text-sm", changed && "font-bold text-danger")}>
-            {changed ? "Ask them in person first: anyone could have typed this email." : "Made this account themselves. The email is not checked."}
+            {changed ? "Ask them in person first: anyone could have typed this email." : "The email is not checked. A new password chosen by mail proves it."}
           </p>
         )}
         <SetPassword person={person} name={name} />
@@ -101,80 +101,17 @@ function SetPassword({ person, name }: { person: Person; name: string }) {
   );
 }
 
-const EMPTY = { name: "", email: "", password: "", role: "viewer" as Role, teamId: null as number | null };
-
-/** An email and a password are enough: no code and no email is sent. */
-function AddLogin({ teams }: { teams: Team[] }) {
-  const [pending, start] = useTransition();
-  const [form, setForm] = useState(EMPTY);
-  const [error, setError] = useState<string | null>(null);
-  /** Shown once, so the admin can pass it on. It can't be looked up later. */
-  const [made, setMade] = useState<{ email: string; password: string } | null>(null);
-  const change = (part: Partial<typeof EMPTY>) => setForm((f) => ({ ...f, ...part }));
-
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    setMade(null);
-    if (form.password.length < 8) return setError(`Password: ${INVALID.charAt(0).toLowerCase()}${INVALID.slice(1)}`);
-    setError(null);
-    start(async () => {
-      const result = await createLoginAction({ ...form, teamId: form.role === "captain" ? form.teamId : null });
-      if (!result.ok) return setError(result.error);
-      setMade({ email: result.data.email, password: form.password });
-      setForm(EMPTY);
-    });
-  };
-  return (
-    <section aria-labelledby="add-login" className="mb-10 rounded-card bg-surface px-4 py-4 md:px-6">
-      <h2 id="add-login" className="headline text-2xl">Add a login</h2>
-      <p className="mt-1 mb-4 max-w-prose text-muted">They can log in at once with this email and password. No code or email is sent.</p>
-      {error && <StatusMessage tone="error" className="mb-4">{error}</StatusMessage>}
-      {made && (
-        <StatusMessage tone="success" className="mb-4">
-          Login ready. Email: <strong className="break-all">{made.email}</strong>, password: <strong className="break-all">{made.password}</strong>. Pass it on now, because it isn&apos;t shown again.
-        </StatusMessage>
-      )}
-      <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-3">
-        <Field label="Name">{(p) => <Input {...p} required maxLength={80} autoComplete="off" value={form.name} onChange={(e) => change({ name: e.target.value })} />}</Field>
-        <Field label="Email">{(p) => <Input {...p} required type="email" autoComplete="off" value={form.email} onChange={(e) => change({ email: e.target.value })} />}</Field>
-        <Field label="Password (8 or more characters)">
-          {(p) => <Input {...p} required maxLength={72} autoComplete="off" autoCapitalize="none" spellCheck={false} value={form.password} onChange={(e) => change({ password: e.target.value })} />}
-        </Field>
-        <Field label="Role for this login">
-          {(p) => (
-            <Select {...p} value={form.role} onChange={(e) => change({ role: e.target.value as Role })}>
-              {Object.entries(ROLE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </Select>
-          )}
-        </Field>
-        {form.role === "captain" && (
-          <Field label="Captain of">
-            {(p) => (
-              <Select {...p} required value={form.teamId ?? ""} onChange={(e) => change({ teamId: e.target.value ? Number(e.target.value) : null })}>
-                <option value="">Choose a team</option>
-                {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </Select>
-            )}
-          </Field>
-        )}
-        <Button type="submit" className="self-end" loading={pending}>{pending ? "Adding" : "Add login"}</Button>
-      </form>
-    </section>
-  );
-}
-
 export function PeoplePanel({ people, teams }: { people: Person[]; teams: Team[] }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const shown = people.filter((p) => `${p.displayName} ${p.email}`.toLowerCase().includes(q));
   return (
     <>
-      <AddLogin teams={teams} />
       <Field label="Find a person" className="mb-4 max-w-md">
         {(p) => <Input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />}
       </Field>
       {shown.length === 0
-        ? <p className="text-muted">Nobody matches. People appear here once they log in, or when you add a login for them.</p>
+        ? <p className="text-muted">Nobody matches. People appear here once they have made an account.</p>
         : <ul>{shown.map((p) => <PersonRow key={`${p.id}-${p.role}-${p.teamId}`} person={p} teams={teams} />)}</ul>}
     </>
   );

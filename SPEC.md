@@ -72,7 +72,7 @@ One compulsory gamble per captain, win or loss, on one of their three group matc
 
 There is no organizer role. **Everyone who runs a match gets an Admin account**, so two laptops can still record the same match. Every admin can also change roles, so choose them carefully. One account has one role: a captain who also runs matches needs a second account. The last admin cannot be removed.
 
-Login: Google, or email and password. Anyone can make an account with an email and a password. No email is sent, and it works at once. New accounts are viewers until an admin assigns a role. Admins see which emails nobody has checked, and must ask the person before giving a role. A forgotten password is replaced by an admin.
+Login: Google, or email and password. Anyone can make an account with an email: the site mails a link, and the account is made when the person opens it and chooses a name and password. Admins can't make accounts. New accounts are viewers until an admin assigns a role. A forgotten password is replaced the same way, by a mailed link that works once, for an hour; every other device is then logged out. An admin can still set a password for someone who can't get their mail. Accounts from before this, whose email nobody has checked, keep working; admins see which they are, and must ask the person before giving a role.
 
 ## 5. Match console (admin laptop)
 
@@ -132,7 +132,7 @@ An admin picks every winner by hand. The list is ranked by the usual standard fo
 | Validation and offline queue | Zod, idb |
 | Tests | Vitest, Playwright |
 | Errors | Sentry |
-| Password and confirmation emails (not used at present) | Custom SMTP (such as Resend) on the user's domain |
+| Sign-up and password mails | Nodemailer through a Gmail mailbox with an App Password (500 mails a day), EJS templates in `src/mail/` |
 
 **Instant scores use server-sent events, with cached polling behind them.**
 - `GET /api/live/stream` stays open and says only "something changed". The phone then fetches the cached `GET /api/live`. A goal should show in about 1 to 2 seconds, instead of 5 to 7.
@@ -145,7 +145,8 @@ An admin picks every winner by hand. The list is ranked by the usual standard fo
 
 **Security**
 - Row-level security on every table. No client can read `gambles`; the server returns a gamble only to its captain, or publicly once opened.
-- All writes go through server code that verifies the session with `getClaims()`, then checks the role in the database.
+- All writes go through server code that verifies the session with `getClaims()`, then checks in the database that the session still exists and which role it has.
+- Mail limits, counted in the database: 4 an hour and 8 a day to one inbox, 40 an hour from one network, and 250 sign-up and 150 password mails a day in all.
 - The Supabase secret key stays on the server. Reveal attempts and logins are rate limited. Photo uploads are limited by type and size. Each gallery picture is stored small (about 40 KB, for the grid) and large (about 250 KB, loaded only when opened), because free storage and downloads are limited.
 
 **Critical files (to be created)**

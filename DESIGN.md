@@ -116,7 +116,8 @@ The table keeps its place directly below in every state.
   - The 3D code for all eight is about 160 KB, loaded once and only on these pages. It draws only while in view. On a slow device it uses fewer pixels, then stops turning by itself. If a device can't show 3D, the picture stays.
 - **Gallery:** pictures at their own shape, never cropped. Opening one shows it large, with arrows, swipe and Escape.
 
-- **Log in:** a navy box in the middle, with rings of light moving outward behind it, from royal through sky to white. The light shows left and right of the box on laptops, and above and below it on phones. Email, password, **Log in**, then **Continue with Google** below.
+- **Log in:** a navy box in the middle, with rings of light moving outward behind it, from royal through sky to white. The light shows left and right of the box on laptops, and above and below it on phones. Email, password, **Log in**, then **Continue with Google** below. **Create an account** and **Forgot your password?** ask only for the email and then say where the link went, with **Send it again**. The pages the links lead to, "Finish your account" and "Choose a new password", use the same box.
+- **Mails:** a navy card on pale blue, one lime button, the link written out below it, and a plain-text version. No pictures, because mail apps block them.
 
 ### Captain (phone)
 One page answering "what do I need to do now?", with squad progress and the gamble.
@@ -139,7 +140,7 @@ White panels on pale blue, readable in daylight. The layout does not change: hom
 - No decorative animation.
 
 ### Admin
-**People**, **Team colours** and **Change log** are pages in the top menu. Awards are chosen on the Awards page and pictures added on the Gallery page, where admins see extra controls. The account button opens "Your account" for every role.
+**People**, **Team colours** and **Change log** are pages in the top menu. People gives roles and sets passwords; it can't make accounts. Awards are chosen on the Awards page and pictures added on the Gallery page, where admins see extra controls. The account button opens "Your account" for every role.
 
 ## 7. Motion
 
@@ -235,6 +236,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 - Shootout kicks are `match_events` and never count towards goals or top scorer.
 - Knockout teams are filled in when an admin confirms the final table, so later corrections cannot silently change the bracket.
 - The audit log never records, before opening, that a gamble was placed: its time could hint at the match.
+- `mail_links` has one row for each mail asked for in the last day: `kind`, `asked_at`, scrambled address and network for the limits, and, only while a link is open, `email` and the hash of its token.
 - `site_visitors` and `page_counts` hold visit counts for the admin page. A visitor is a random number from their browser, never a name, account or address.
 
 ## 12. Match states
@@ -267,7 +269,7 @@ Each change sends the match `version` it expects. If another laptop acted first,
 
 **Open, on the server:** at half time an admin's button calls `openGambles`. From the second half on, `openDueGambles` opens any that are left whenever the tournament or a console is loaded, so no timer is needed. The database refuses anything earlier.
 
-**Who sees a pick before that:** only the account that placed it (`placed_by`), so an admin cannot make themselves captain to look.
+**Who sees a pick before that:** only the account that placed it (`placed_by`), so an admin cannot make themselves captain to look. Not even that account sees it if an admin set its password, or if its password was changed by a mailed link after the pick was sealed.
 
 **Score**
 

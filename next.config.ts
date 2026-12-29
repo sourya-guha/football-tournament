@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   logging: { serverFunctions: false },
   // Sends the title with the page. Streamed after it, the title goes missing for 0.3 s when a page refreshes itself.
   htmlLimitedBots: /.*/,
+  // The mail templates are read from disk, which the build can't see by itself.
+  outputFileTracingIncludes: { "/api/mail-link": ["./src/mail/*.ejs"] },
   poweredByHeader: false,
   // Photos come by our own address, because Indian phone networks have blocked Supabase's before. Public buckets only.
   rewrites: async () => [
