@@ -15,11 +15,14 @@ export interface GambleResult {
   matchId: number | null;
 }
 
-/** A team's group matches in play order. */
+/** When a match was decided for gambling: its kickoff, or when the walkover was declared. */
+const playedAt = (m: Match) => Date.parse((m.walkoverWinnerId === null ? m.h1StartedAt : m.finishedAt) ?? m.plannedAt);
+
+/** A team's group matches in the order they were played, which may not be the order of their numbers. */
 function groupMatchesOf(teamId: number, matches: Match[]): Match[] {
   return matches
     .filter((m) => m.stage === "group" && (m.homeTeamId === teamId || m.awayTeamId === teamId))
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => playedAt(a) - playedAt(b) || a.id - b.id);
 }
 
 export function gamblePoints(

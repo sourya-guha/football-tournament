@@ -39,6 +39,12 @@ describe("gamblePoints", () => {
     // Voided in match 4 and never replaced, though 6 and 9 were played.
     expect(score({ 6: [1, 0], 9: [1, 0] }, null, 4, walkover(4))).toMatchObject({ points: -1, status: "missed" });
   });
+  it("goes by the order played, not the match numbers", () => {
+    const at = (time: string) => new Date(`2027-01-01T${time}:00+05:30`).toISOString();
+    // Match 4 is left until last, and is then a walkover: there was no match left to gamble on again.
+    const lateWalkover = (m: Match) => (m.id === 4 ? { ...walkover(4)(m), h1StartedAt: null, finishedAt: at("18:00") } : m);
+    expect(score({ 6: [1, 0], 9: [1, 0] }, null, 4, lateWalkover)).toEqual({ points: 0, status: "void", matchId: 4 });
+  });
   it("forgives a missing gamble when the last match was a walkover", () => {
     expect(score({ 4: [1, 0], 6: [1, 0] }, undefined, 4, walkover(9))).toEqual({ points: 0, status: "void", matchId: null });
     expect(score({ 4: [1, 0], 6: [1, 0] }, null, 9, walkover(9))).toEqual({ points: 0, status: "void", matchId: 9 });

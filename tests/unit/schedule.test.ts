@@ -10,6 +10,8 @@ const ist = (iso: string) => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOSt
 const times = (matches: Match[], now: string) => computeSchedule(matches, ms(now)).map((e) => ist(e.expectedAt));
 const plan = (changes: Record<number, Partial<Match>> = {}) => dayPlan().map((m) => ({ ...m, ...changes[m.id] }));
 const done = (start: string, end: string): Partial<Match> => ({ status: "finished", h1StartedAt: at(start), finishedAt: at(end) });
+/** Matches 1 to 6, played on time. */
+const MORNING = Object.fromEntries(PLAN.slice(0, 6).map((start, i) => [i + 1, done(start, PLAN[i + 1]!)]));
 
 describe("computeSchedule", () => {
   it("has 35-minute slots, and 49-minute ones for knockouts", () => {
@@ -42,9 +44,9 @@ describe("computeSchedule", () => {
   });
   it("keeps breaks at full length when late, unless shortened", () => {
     const late = done("13:15", "13:45");
-    expect(times(plan({ 7: late }), "13:46").slice(7, 9)).toEqual(["14:35", "15:10"]);
-    expect(times(plan({ 7: late, 8: { breakBeforeMin: 35 } }), "13:46").slice(7, 9)).toEqual(["14:25", "15:00"]);
-    expect(times(plan({ 7: late, 8: { breakBeforeMin: 20 } }), "13:46").slice(7, 9)).toEqual(["14:20", "14:55"]);
+    expect(times(plan({ ...MORNING, 7: late }), "13:46").slice(7, 9)).toEqual(["14:35", "15:10"]);
+    expect(times(plan({ ...MORNING, 7: late, 8: { breakBeforeMin: 35 } }), "13:46").slice(7, 9)).toEqual(["14:25", "15:00"]);
+    expect(times(plan({ ...MORNING, 7: late, 8: { breakBeforeMin: 20 } }), "13:46").slice(7, 9)).toEqual(["14:20", "14:55"]);
     // A break also recovers time lost through the delay button.
     expect(times(plan({ 1: { delayMin: 20 }, 8: { breakBeforeMin: 25 } }), "08:00").slice(6, 9)).toEqual(["13:20", "14:20", "14:55"]);
   });
@@ -70,8 +72,18 @@ describe("computeSchedule", () => {
     const walkover: Partial<Match> = { status: "finished", walkoverWinnerId: 3, finishedAt: at("09:00") };
     const late = done("13:50", "14:20");
     // Match 7 ends 50 minutes late; 45 minutes of lunch still come before match 9.
-    expect(times(plan({ 7: late, 8: walkover }), "14:21").slice(8, 10)).toEqual(["15:10", "16:05"]);
+    expect(times(plan({ ...MORNING, 7: late, 8: walkover }), "14:21").slice(8, 10)).toEqual(["15:10", "16:05"]);
     expect(times(plan({ 1: walkover }), "09:10")).toEqual(PLAN);
+  });
+  it("follows the real order when a later group match goes first", () => {
+    const fifthFirst = plan({ 5: done("09:30", "10:00") });
+    expect(times(fifthFirst, "10:01").slice(0, 7)).toEqual(["10:05", "10:40", "11:15", "11:50", "09:30", "12:25", "13:00"]);
+    const live = plan({ 5: { status: "first_half", h1StartedAt: at("09:30") } });
+    expect(times(live, "09:40").slice(0, 6)).toEqual(["10:05", "10:40", "11:15", "11:50", "09:30", "12:25"]);
+  });
+  it("does not add lunch again for a walkover the day has moved past", () => {
+    const day = plan({ ...MORNING, 7: done("13:00", "13:30"), 8: { status: "finished", walkoverWinnerId: 3, finishedAt: at("09:00") }, 9: done("14:55", "15:25") });
+    expect(times(day, "15:26")[9]).toBe("15:50");
   });
   it("accepts matches in any order", () => {
     expect(times(plan().reverse(), "08:00")).toEqual(PLAN);

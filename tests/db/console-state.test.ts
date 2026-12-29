@@ -39,6 +39,13 @@ it("offers each team's last line-up and names the live match", async () => {
   expect((await loadConsoleState(admin, 10)).teams).toEqual([]);
 });
 
+it("lets a later group match go first, and offers its line-up to an earlier one", async () => {
+  await playMatch(3, "finished", admin); // Inter Mommy (4) v Comeback 11 (6)
+  const state = await loadConsoleState(admin, 1);
+  expect(new Set(state.previousLineups.map((l) => `${l.matchId}:${l.teamId}`))).toEqual(new Set(["3:4"]));
+  expect((await loadConsoleState(admin, 3)).nextMatchId).toBe(1);
+});
+
 it("is for admins", async () => {
   for (const user of [null, await createUser("viewer"), await createUser("captain", 4)]) {
     await expect(loadConsoleState(user, 1)).rejects.toThrow(/not_signed_in|not_allowed/);

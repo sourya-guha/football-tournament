@@ -26,7 +26,7 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
   const [teams, players, lineups, events, gambles] = await Promise.all([
     rows("teams", db().from("teams").select("*").order("id")),
     rows("players", db().from("players").select("*").in("team_id", teamIds).order("jersey_no").order("id")),
-    rows("line-ups", db().from("lineups").select("*").in("team_id", teamIds).lte("match_id", matchId).order("player_id")),
+    rows("line-ups", db().from("lineups").select("*").in("team_id", teamIds).order("player_id")),
     rows("events", db().from("match_events").select("*").eq("match_id", matchId).order("half").order("clock_ms").order("created_at").order("id")),
     rows("gambles", db().from("gambles").select("id, match_id, team_id, locked_at, opened_at, opened_pick, voided_at")
       .eq("match_id", matchId).is("voided_at", null)),
@@ -37,10 +37,15 @@ export async function loadConsoleState(user: AppUser | null, matchId: number): P
   const opened = current.filter((g) => g.opened_at);
 
   const entries = lineups.map(toLineupEntry);
+  // Any group match may be played first, so the last one is the latest to kick off, and only then the number before.
+  const earlier = [
+    ...matches.filter((m) => m.h1StartedAt !== null).sort((a, b) => Date.parse(b.h1StartedAt!) - Date.parse(a.h1StartedAt!)),
+    ...matches.filter((m) => m.h1StartedAt === null && m.id < matchId).reverse(),
+  ].filter((m) => m.id !== matchId);
   const previousLineups = match.status !== "scheduled" ? [] : teamIds.flatMap((teamId): LineupEntry[] => {
-    const earlier = entries.filter((l) => l.teamId === teamId && l.matchId < matchId);
-    const last = Math.max(...earlier.map((l) => l.matchId));
-    return earlier.filter((l) => l.matchId === last);
+    const own = entries.filter((l) => l.teamId === teamId);
+    const last = earlier.find((m) => own.some((l) => l.matchId === m.id));
+    return own.filter((l) => l.matchId === last?.id);
   });
   const live = matches.find((m) => m.status !== "scheduled" && m.status !== "finished");
 

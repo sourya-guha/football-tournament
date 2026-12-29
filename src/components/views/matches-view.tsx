@@ -39,7 +39,7 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
       <div className="page-bleed page-top bg-pale pt-6 pb-10 md:pt-10 md:pb-16">
         {stale && <StaleNotice time={time} what="schedule" className="mb-4" />}
         <h1 className={TITLE}>Matches</h1>
-        <p className="mt-2 text-muted">{formatDay(first.plannedAt)}. The order is fixed; times are estimates.</p>
+        <p className="mt-2 text-muted">{formatDay(first.plannedAt)}. This is the planned order. Times are estimates.</p>
         <p className="mb-3 flex flex-wrap gap-x-6">
           {jump && <a href={`#match-${jump.id}`} className={jumpLink}>{live ? "Live" : "Next"}: {matchLabel(jump)}</a>}
           <a href="#knockouts" className={jumpLink}>Road to the Final</a>

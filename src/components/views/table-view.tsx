@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import type { LiveSnapshot } from "@/lib/types";
+import type { LiveSnapshot, Match } from "@/lib/types";
 import { GambleList } from "../gamble/gamble-list";
 import { Stadium } from "../shell/stadium";
 import { AnimatedStandings } from "../motion";
@@ -24,7 +24,8 @@ function useSameContent<T>(value: T): T {
 
 /** Each team's finished group matches, oldest first. */
 function formOf({ teams, matches, scores }: TableData): Record<number, FormResult[]> {
-  const group = inOrder(matches).filter((m) => m.stage === "group");
+  const playedAt = (m: Match) => Date.parse(m.h1StartedAt ?? m.finishedAt ?? m.plannedAt);
+  const group = inOrder(matches).filter((m) => m.stage === "group").sort((a, b) => playedAt(a) - playedAt(b));
   return Object.fromEntries(teams.map((t) => [
     t.id,
     group.filter((m) => m.homeTeamId === t.id || m.awayTeamId === t.id).flatMap((m) => outcomeFor(t.id, m, scores[m.id]) ?? []),

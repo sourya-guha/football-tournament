@@ -31,16 +31,26 @@ function matchEndMs(match: Match, kickoffMs: number, nowMs: number): number {
   return live ? Math.max(end, nowMs) : end;
 }
 
+const kickedOff = (m: Match) => m.status !== "scheduled" && m.h1StartedAt !== null;
+
+/** Matches that have kicked off, in the order they did, then the rest by number. In an emergency any group match may go first. */
+function pitchOrder(matches: Match[]): Match[] {
+  const byId = [...matches].sort((a, b) => a.id - b.id);
+  const started = byId.filter(kickedOff).sort((a, b) => Date.parse(a.h1StartedAt!) - Date.parse(b.h1StartedAt!));
+  return [...started, ...byId.filter((m) => !kickedOff(m))];
+}
+
 /**
- * Expected kickoffs in play order. Nothing is expected earlier than planned. Lateness carries forward,
+ * Expected kickoffs, by match number. Nothing is expected earlier than planned. Lateness carries forward,
  * and shortening a break wins some of it back.
  */
 export function computeSchedule(matches: Match[], nowMs: number): ScheduleEntry[] {
   /** When the pitch is ready for the next match, before any break. */
   let readyMs = -Infinity;
 
-  return [...matches]
-    .sort((a, b) => a.id - b.id)
+  const lastStartedId = Math.max(...matches.filter(kickedOff).map((m) => m.id));
+
+  return pitchOrder(matches)
     .map((match) => {
       const plannedMs = Date.parse(match.plannedAt);
       const afterBreakMs = readyMs + match.breakBeforeMin * MINUTE;
@@ -50,8 +60,9 @@ export function computeSchedule(matches: Match[], nowMs: number): ScheduleEntry[
         plannedAt: match.plannedAt,
       });
 
-      const started = match.status !== "scheduled" && match.h1StartedAt !== null;
+      const started = kickedOff(match);
       if (!started && match.status === "finished") {
+        if (match.id < lastStartedId) return entry(plannedMs); // the day has moved past its slot and its break
         // A walkover without a kickoff uses no pitch time, and may be declared long before its slot.
         const declaredMs = match.finishedAt !== null ? Date.parse(match.finishedAt) + CHANGEOVER_MIN * MINUTE : -Infinity;
         readyMs = Math.max(afterBreakMs, declaredMs);
@@ -64,5 +75,6 @@ export function computeSchedule(matches: Match[], nowMs: number): ScheduleEntry[
           : Math.max(Math.max(plannedMs, afterBreakMs) + match.delayMin * MINUTE, nowMs);
       readyMs = matchEndMs(match, kickoffMs, nowMs) + CHANGEOVER_MIN * MINUTE;
       return entry(kickoffMs);
-    });
+    })
+    .sort((a, b) => a.matchId - b.matchId);
 }

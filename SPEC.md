@@ -6,7 +6,7 @@
 
 ## 1. Rules
 
-- 6 teams, 2 groups of 3, 9 group-stage matches in the fixed order below, one at a time. One combined table.
+- 6 teams, 2 groups of 3, 9 group-stage matches in the order below, one at a time (in an emergency any group match may be started at any time). One combined table.
 - Win 4, draw 2, loss 0, plus gamble points. Totals may go negative.
 - Group match: 13 + 2 break + 13 minutes. Qualifier 1, Eliminator and Qualifier 2: **15 to 17 minutes a half**. Final: **17 to 20**. An admin sets the length before kickoff, by the time left; it starts at the shortest. All have a 2-minute break and referee stoppage in each half.
 - Exactly 6 on the pitch at kickoff, unlimited rolling subs, no squad size limit. A red card is **10 minutes of playing time off**, with the team a player short. Then that player or another may come on.
@@ -42,7 +42,7 @@ With three or more tied, skip step 1 for the whole group of tied teams.
 | 5:18 | Qualifier 2 |
 | 6:07 | Final (ends about 6:45, plus a Golden Period and penalties) |
 
-Order is fixed; times are estimates. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 39, or 43 for the Final (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
+This is the planned order; times are estimates. In an emergency an admin may start any group match first, and the matches left keep their order after it. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 39, or 43 for the Final (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
 
 ## 3. Gamble
 

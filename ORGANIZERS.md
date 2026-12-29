@@ -54,6 +54,7 @@ A goal already counts as a shot on target, so do not record both. For an own goa
 | Red card | The player is off for 10 minutes of play, and the console counts down. Then press **10 minutes over: bring a player on**. |
 | Laptop dies | Open the match on the other laptop. The clock is still right. Events that laptop had not sent stay on it until it is switched on again. |
 | Running late | **+5** on the match list. Later times move too. Lunch and breaks can be shortened. |
+| A match can't be played in its turn | Open any other group match in the list, set its line-ups and press **Start match**. The matches left follow after it. The first match started, whichever it is, locks every gamble. |
 | Team does not turn up | **More**, then Walkover. The score is 3-0 and gambles on that match do not count. |
 
 ## Knockouts
