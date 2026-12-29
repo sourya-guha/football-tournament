@@ -5,6 +5,7 @@
 /.claude
 /media
 /tests
+/playwright.config.ts
 /test-results
 /playwright-report
 /supabase
