@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Choose a new password", robots: { in
 
 export default function ResetPasswordPage() {
   return (
-    <PageShell className={DOOR_PAGE}>
+    <PageShell className={DOOR_PAGE} phoneFooter={false}>
       <NewPasswordForm />
     </PageShell>
   );

@@ -95,3 +95,13 @@ test("the page a mailed link leads to looks the same, and explains a bad link", 
   await page.getByRole("link", { name: "Ask for a new link" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Forgot your password?" })).toBeVisible(FIRST_VISIT);
 });
+
+test("on a phone the login pages end with the form, not the footer", async ({ page }) => {
+  for (const path of ["/login", "/finish-sign-up", "/reset-password"]) {
+    await page.goto(path, FIRST_VISIT);
+    await expect(page.locator("main").getByRole("heading").first()).toBeVisible(FIRST_VISIT);
+    await expect(page.locator("footer")).toBeVisible({ visible: test.info().project.name !== "phone" });
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await shot(page, `door${path.replace("/", "-")}`);
+  }
+});

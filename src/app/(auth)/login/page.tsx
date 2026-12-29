@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   if (!user) {
     return (
-      <PageShell className={DOOR_PAGE}>
+      <PageShell className={DOOR_PAGE} phoneFooter={false}>
         <LoginForm next={next} google={process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on"} linkProblem={query.problem === "link"} start={query.ask === "create" || query.ask === "forgot" ? query.ask : "login"} />
       </PageShell>
     );

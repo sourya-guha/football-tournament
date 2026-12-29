@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Finish your account", robots: { inde
 
 export default function FinishSignUpPage() {
   return (
-    <PageShell className={DOOR_PAGE}>
+    <PageShell className={DOOR_PAGE} phoneFooter={false}>
       <NewPasswordForm newAccount />
     </PageShell>
   );
