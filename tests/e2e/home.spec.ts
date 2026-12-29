@@ -59,6 +59,10 @@ test("the score is the first thing seen in every state, with the table under it"
   await expect(page.getByTestId("countdown")).toBeInViewport();
   await expect(page.getByTestId("cup-title")).toHaveText("RKMVNDP MB-22 Batch presentsBoots & Brotherhood CupSeason 1, 2027–2028");
   await expect(page.getByTestId("cup-title")).toBeInViewport({ ratio: 1 });
+  const map = page.locator("main").getByRole("link", { name: "Bright Arena Football and Cricket Turf" });
+  await expect(map).toBeInViewport({ ratio: 1 });
+  await expect(map).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Bright%20Arena/);
+  await expect(page.getByRole("contentinfo")).toContainText("817 Fartabad Road, Garia");
   await shot(page, "state-before");
 
   await playMatch(1, "first_half", admin, { home: 1 });

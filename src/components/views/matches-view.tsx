@@ -2,6 +2,7 @@
 
 import type { LiveSnapshot } from "@/lib/types";
 import { PhotoStage } from "../shell/photo-stage";
+import { VenueLink } from "../shell/venue";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
 import { formatKickoff, matchLabel } from "../ui/labels";
@@ -44,6 +45,7 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
           {stale && <StaleNotice time={time} what="schedule" className="my-2" />}
           <div className="flex flex-wrap items-center justify-between gap-x-6">
             <p className="py-1.5"><strong>{formatDay(first.plannedAt)}.</strong> <span className="text-muted">This is the planned order. Times are estimates.</span></p>
+            <VenueLink />
             <p className="flex flex-wrap gap-x-6">
               {jump && <a href={`#match-${jump.id}`} className={jumpLink}>{live ? "Live" : "Next"}: {matchLabel(jump)}</a>}
               <a href="#knockouts" className={jumpLink}>Road to the Final</a>

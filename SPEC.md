@@ -24,6 +24,8 @@ With three or more tied, skip step 1 for the whole group of tied teams.
 
 ## 2. Schedule
 
+Venue: Bright Arena Football and Cricket Turf, 817 Fartabad Road, Garia, Rajpur Sonarpur, Kolkata 700084. Shown on Home before the first match, on Matches and in the footer, with a link to the map.
+
 | Time | Match |
 |---|---|
 | 9:30 | 1. Inter Mommy v Gooners FC |

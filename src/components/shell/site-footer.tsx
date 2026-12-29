@@ -1,5 +1,6 @@
 import { CREDIT } from "./credit";
 import { Crest } from "./crest";
+import { VENUE_ADDRESS, VenueLink } from "./venue";
 
 export function SiteFooter() {
   return (
@@ -7,6 +8,10 @@ export function SiteFooter() {
       <Crest size={96} />
       <p className="font-headline text-[clamp(1.4375rem,3.6vw,2.375rem)] leading-tight font-extrabold">{CREDIT}</p>
       <p className="text-muted">Boots &amp; Brotherhood Cup, Season 1. 1 January 2027.</p>
+      <div>
+        <VenueLink />
+        <p className="text-muted">{VENUE_ADDRESS}</p>
+      </div>
     </footer>
   );
 }
