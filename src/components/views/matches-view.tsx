@@ -1,6 +1,7 @@
 "use client";
 
 import type { LiveSnapshot } from "@/lib/types";
+import { PhotoStage } from "../shell/photo-stage";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
 import { formatKickoff, matchLabel } from "../ui/labels";
@@ -36,18 +37,23 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
   const jumpLink = "inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4";
   return (
     <>
-      <div className="page-bleed page-top bg-pale pt-6 pb-10 md:pt-10 md:pb-16">
-        {stale && <StaleNotice time={time} what="schedule" className="mb-4" />}
-        <h1 className={TITLE}>Matches</h1>
-        <p className="mt-2 text-muted">{formatDay(first.plannedAt)}. This is the planned order. Times are estimates.</p>
-        <p className="mb-3 flex flex-wrap gap-x-6">
-          {jump && <a href={`#match-${jump.id}`} className={jumpLink}>{live ? "Live" : "Next"}: {matchLabel(jump)}</a>}
-          <a href="#knockouts" className={jumpLink}>Road to the Final</a>
-        </p>
-        <ol className="mx-auto flex max-w-[53.75rem] flex-col gap-2.5">
+      <PhotoStage title="Matches" photo="rooftop">
+        {/* One solid board, so no strips of the photo show between the rows. On a laptop it leaves the goal in view. */}
+        <div className={cx(styles.board, "-mx-[7px] rounded-[12px] border-3 border-white bg-white lg:mx-0 lg:max-w-[47rem]")}>
+        <div className="bg-navy px-4 py-1.5">
+          {stale && <StaleNotice time={time} what="schedule" className="my-2" />}
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <p className="py-1.5"><strong>{formatDay(first.plannedAt)}.</strong> <span className="text-muted">This is the planned order. Times are estimates.</span></p>
+            <p className="flex flex-wrap gap-x-6">
+              {jump && <a href={`#match-${jump.id}`} className={jumpLink}>{live ? "Live" : "Next"}: {matchLabel(jump)}</a>}
+              <a href="#knockouts" className={jumpLink}>Road to the Final</a>
+            </p>
+          </div>
+        </div>
+        <ol>
           {dayItems(matches, snapshot.schedule).map((item) =>
             item.kind === "break" ? (
-              <li key={item.label} className="flex flex-wrap items-baseline justify-center gap-x-3 py-2.5">
+              <li key={item.label} className="flex flex-wrap items-baseline justify-center gap-x-3 bg-navy py-2.5">
                 <span className="font-bold">{item.label}</span>
                 <span className="figures text-lg">{formatKickoff(item.startsAt)}</span>
                 <span className="text-muted">{item.minutes} minutes</span>
@@ -59,7 +65,8 @@ export function MatchesView({ snapshot, offsetMs, stale = false, epoch }: { snap
             ),
           )}
         </ol>
-      </div>
+        </div>
+      </PhotoStage>
       <section id="knockouts" aria-labelledby="knockouts-title" className="night page-bleed -scroll-mt-7 pt-10 pb-4 md:pt-16 md:pb-10 lg:-scroll-mt-4">
         <h2 id="knockouts-title" className="headline text-section">Road to the Final</h2>
         <p className="mt-2 max-w-prose text-muted">

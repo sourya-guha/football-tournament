@@ -1,3 +1,14 @@
+/* `clip` and not `hidden`, which would make the board the thing that the rows' scroll animation follows. */
+.board {
+  overflow: clip;
+}
+.board .row > a {
+  border-width: 0 0 1px;
+}
+.board .row:last-child > a {
+  border: 0;
+}
+
 /* In each row the two teams come in from opposite sides and meet at the time, following the scroll. It is all here in
    CSS, so without scroll-driven animation, or with reduced motion, the teams simply stand in their places. */
 @media (prefers-reduced-motion: no-preference) {

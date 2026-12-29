@@ -101,9 +101,9 @@ The table keeps its place directly below in every state.
 - **Team page formation:** the whole squad on striped turf by position, with C and VC marks. It is not a line-up, and the caption says so.
 - **Trophies:** polished gold (silver for the runner-up) and black lacquer, lit like a photo studio.
 - **Points table:** position on the team's colour, team, P, GD and points on phones; W, D, L, form and gamble as well on laptops. Tapping a row on a phone shows the rest. A blue line marks the top 4, and a note explains any tie-break used.
-- **Matches:** the day's list with lunch and breaks, then **Road to the Final**: a connected bracket on laptops, and the four matches in order on phones.
+- **Matches:** the day's list with lunch and breaks, as one solid white board on a photo of a rooftop pitch at night (`PhotoStage`; on phones the photo is only at the top), then **Road to the Final**: a connected bracket on laptops, and the four matches in order on phones.
 - **Match:** scoreboard, Man of the Match, events, line-ups, stats.
-- **Teams:** six cards with the top of each poster; the team page shows the whole poster, squad, results and form. **Rules of the cup** follows, in sections that open.
+- **Teams:** six cards with the top of each poster, on a photo of a stadium at sunset, placed the same way; the team page shows the whole poster, squad, results and form. **Rules of the cup** follows, in sections that open.
 - **Awards:** the two cups large, then five trophies, then Man of the Match for every match.
   - Every card is a picture marked "Open in 3D" (just "3D" on the small cards). Six are the real photos; the Winner and the Runner-up are stills of their 3D models, in the same mood. Pictures tilt under a mouse or a sideways drag. The Awards page loads no 3D.
   - Man of the Match keeps its list, with one link to its trophy in 3D.

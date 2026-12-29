@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Teams", description: "The 6 teams, t
 export default async function TeamsPage() {
   const [account, { teams, standings }] = await Promise.all([headerAccount(), getSnapshot()]);
   return (
-    <PageShell title="Teams" account={account}>
+    <PageShell account={account}>
       <RefreshOnChange />
       <TeamsView teams={teams} standings={standings} />
       <PlayingRules />

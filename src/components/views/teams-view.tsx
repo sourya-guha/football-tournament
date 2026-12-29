@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { LiveSnapshot, StandingRow, Team } from "@/lib/types";
+import { PhotoStage } from "../shell/photo-stage";
 import { posterOf } from "../teams/posters";
 import styles from "../teams/teams.module.css";
 import { cx } from "../ui/cx";
@@ -9,19 +10,28 @@ import { teamPaint } from "../ui/team-colours";
 import { TeamShirt } from "../ui/team-name";
 import { ordinal, plural } from "./helpers";
 
-/** A card for each team. Goes in a PageShell with the title "Teams". Draw it on the server: see `posterOf`. */
+/** A card for each team, on the photo. Goes in a PageShell without a title. Draw it on the server: see `posterOf`. */
 export function TeamsView({ teams, standings }: Pick<LiveSnapshot, "teams" | "standings">) {
-  if (teams.length === 0) return <EmptyState title="No teams yet">They will be listed here soon.</EmptyState>;
+  if (teams.length === 0) {
+    return (
+      <>
+        <h1 className="mt-2 mb-4 headline text-title md:mb-6">Teams</h1>
+        <EmptyState title="No teams yet">They will be listed here soon.</EmptyState>
+      </>
+    );
+  }
   return (
-    <>
-      <p className="-mt-2 mb-6 text-muted">Six teams, two groups. Tap a team for its squad and results.</p>
+    <PhotoStage title="Teams" photo="sunset">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[...teams].sort((a, b) => a.group.localeCompare(b.group) || a.id - b.id).map((team, i) => (
           <li key={team.id}><TeamCard team={team} row={standings.find((s) => s.teamId === team.id)} first={i === 0} /></li>
         ))}
       </ul>
-      <p className="mt-6"><Link href="/leaders" className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Top scorers, assists and saves</Link></p>
-    </>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 lg:rounded-[8px] lg:bg-navy lg:px-4 lg:py-1">
+        <p>Six teams, two groups. Tap a team for its squad and results.</p>
+        <Link href="/leaders" className="inline-flex min-h-tap items-center font-bold text-accent underline underline-offset-4">Top scorers, assists and saves</Link>
+      </div>
+    </PhotoStage>
   );
 }
 
