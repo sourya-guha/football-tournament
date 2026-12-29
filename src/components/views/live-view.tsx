@@ -220,10 +220,10 @@ function Before({ state, snapshot, time }: StateProps<"before">) {
   const { next, nextAt } = state;
   return (
     <>
-      <p className="text-center font-bold md:text-lg">{formatDay(nextAt)}, first kickoff {formatKickoff(nextAt)}</p>
-      <p className="mb-1 text-center"><VenueLink /></p>
       <Countdown to={nextAt} time={time} />
       <div className="mt-4"><Board match={next} snapshot={snapshot} time={time} /></div>
+      <p className="mt-4 text-center font-bold md:text-lg">{formatDay(nextAt)}, first kickoff {formatKickoff(nextAt)}</p>
+      <p className="text-center md:text-lg"><VenueLink /></p>
     </>
   );
 }
