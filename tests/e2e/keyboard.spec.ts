@@ -42,7 +42,11 @@ async function walk(page: Page, path: string): Promise<string[]> {
   for (let i = 0; i < 200; i++) {
     await page.keyboard.press("Tab");
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 60)))); // it appears and scrolls a moment later
-    const now = await page.evaluate(focused);
+    let now = await page.evaluate(focused);
+    if (now?.wrong.length) { // the first page of a visit can be slower to draw: only what is still wrong counts
+      await page.waitForTimeout(300);
+      now = await page.evaluate(focused);
+    }
     if (!now) break; // the end of the page
     if (now.key === last) {
       found.push(`${path}: focus is stuck on ${now.name}`);
