@@ -2,7 +2,7 @@
 
 For the people who run the matches. Each needs an **Admin** account, and shouldn't be a captain. Print this. Log in on a laptop and open **/console**.
 
-## Before 9:30
+## Before 9:20
 
 - [ ] Both laptops charged, chargers packed, site open and logged in on both
 - [ ] Phone hotspot tested, on a different network from the venue internet

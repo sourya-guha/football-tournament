@@ -29,21 +29,21 @@ it("says that a gamble is on the match only from half time, and never sends the 
 
 it("offers each team's last line-up and names the live match", async () => {
   await playMatch(1, "finished", admin);
-  await playMatch(2, "first_half", admin);
-  const state = await loadConsoleState(admin, 3); // Inter Mommy (4) v Comeback 11 (6)
+  await playMatch(3, "first_half", admin); // other teams
+  const state = await loadConsoleState(admin, 5); // Inter Mommy (4) v Comeback 11 (6)
   expect(state.teams.map((t) => t.id)).toEqual([4, 6]);
   expect(state.lineups).toEqual([]);
   expect(new Set(state.previousLineups.map((l) => `${l.matchId}:${l.teamId}`))).toEqual(new Set(["1:4"]));
   expect(state.previousLineups.filter((l) => l.isStarter)).toHaveLength(6);
-  expect(state).toMatchObject({ otherLiveMatchId: 2, nextMatchId: 4 });
+  expect(state).toMatchObject({ otherLiveMatchId: 3, nextMatchId: 2 });
   expect((await loadConsoleState(admin, 10)).teams).toEqual([]);
 });
 
 it("lets a later group match go first, and offers its line-up to an earlier one", async () => {
-  await playMatch(3, "finished", admin); // Inter Mommy (4) v Comeback 11 (6)
+  await playMatch(5, "finished", admin); // Inter Mommy (4) v Comeback 11 (6)
   const state = await loadConsoleState(admin, 1);
-  expect(new Set(state.previousLineups.map((l) => `${l.matchId}:${l.teamId}`))).toEqual(new Set(["3:4"]));
-  expect((await loadConsoleState(admin, 3)).nextMatchId).toBe(1);
+  expect(new Set(state.previousLineups.map((l) => `${l.matchId}:${l.teamId}`))).toEqual(new Set(["5:4"]));
+  expect((await loadConsoleState(admin, 5)).nextMatchId).toBe(1);
 });
 
 it("is for admins", async () => {

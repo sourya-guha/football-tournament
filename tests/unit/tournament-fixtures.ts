@@ -18,7 +18,7 @@ export function makeMatch(over: Partial<Match> = {}): Match {
   };
 }
 
-/** The day exactly as in SPEC.md section 2. */
+/** A made-up day: the order and lengths the tests were written for, not today's fixture. */
 export function dayPlan(): Match[] {
   const row = (id: number, time: string, homeTeamId: number | null, awayTeamId: number | null, over: Partial<Match> = {}) =>
     makeMatch({ id, plannedAt: at(time), homeTeamId, awayTeamId, ...over });

@@ -11,7 +11,7 @@ import { assertRole, type AppUser } from "./roles";
 type User = AppUser | null;
 
 const WATCHING_MS = 2 * 60_000; // an open page reports every minute
-const PAGE = /^\/(table|matches|teams|leaders|gallery|awards|awards\/(winner|runner-up|mvp|golden-boot|golden-glove|playmaker|defender|motm)|matches\/([1-9]|1[0-3])|teams\/[1-6]|players\/[0-9a-f-]{36})?$/;
+const PAGE = /^\/(table|matches|teams|leaders|gallery|organizers|awards|awards\/(winner|runner-up|mvp|golden-boot|golden-glove|playmaker|defender|motm)|matches\/([1-9]|1[0-3])|teams\/[1-6]|players\/[0-9a-f-]{36})?$/;
 
 const visitInput = z.strictObject({ visitor: uuid, phone: z.boolean(), path: z.string().regex(PAGE).nullable() });
 export const recordVisit = (input: unknown): Promise<ServerResult> =>

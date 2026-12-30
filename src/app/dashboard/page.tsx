@@ -13,7 +13,7 @@ const shortTime = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", d
 
 const written = (at: string | null | undefined) => (at ? shortTime.format(new Date(at)) : null);
 
-const PAGES: Record<string, string> = { "/": "Live", "/table": "Table", "/matches": "Matches", "/teams": "Teams", "/leaders": "Top scorers", "/awards": "Awards", "/gallery": "Gallery" };
+const PAGES: Record<string, string> = { "/": "Live", "/table": "Table", "/matches": "Matches", "/teams": "Teams", "/leaders": "Top scorers", "/awards": "Awards", "/gallery": "Gallery", "/organizers": "Organizers" };
 
 function pageName(path: string, { teams, matches, players, removedPlayers }: TournamentData): string {
   const [, kind, id] = path.split("/");

@@ -8,14 +8,14 @@ import type { Pick } from "@/lib/types";
 import { resetDb, sql } from "../helpers/db";
 import { createSquads, createUser, playMatch } from "../helpers/factories";
 
-// Home goals, away goals. Fixtures: 4v5, 2v3, 4v6, 1v3, 6v5, 1v4, 2v5, 3v6, 1v2.
-const SCORES: [number, number][] = [[2, 1], [0, 0], [1, 1], [3, 0], [2, 0], [1, 2], [1, 0], [2, 2], [2, 1]];
+// Home goals, away goals. Fixtures: 4v5, 3v6, 2v5, 1v3, 4v6, 1v2, 5v6, 2v3, 1v4.
+const SCORES: [number, number][] = [[2, 1], [2, 2], [1, 0], [3, 0], [1, 1], [2, 1], [0, 2], [0, 0], [1, 2]];
 const GAMBLES: { matchId: number; teamId: number; pick: Pick }[] = [
-  { matchId: 6, teamId: 1, pick: "win" }, // lost: -1
-  { matchId: 7, teamId: 2, pick: "win" }, // won: +1
+  { matchId: 9, teamId: 1, pick: "win" }, // lost: -1
+  { matchId: 3, teamId: 2, pick: "win" }, // won: +1
   { matchId: 4, teamId: 3, pick: "loss" }, // lost, as predicted: +1
-  { matchId: 3, teamId: 4, pick: "win" }, // drew: -1
-  { matchId: 5, teamId: 6, pick: "loss" }, // won: -1
+  { matchId: 5, teamId: 4, pick: "win" }, // drew: -1
+  { matchId: 7, teamId: 6, pick: "loss" }, // won: -1
   // Team 5 never gambles: -1
 ];
 

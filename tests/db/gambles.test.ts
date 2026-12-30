@@ -27,35 +27,35 @@ beforeEach(async () => {
 describe("saving", () => {
   it("can be changed, also to another match, until the first kickoff", async () => {
     expect(await myGamble(captain)).toEqual({ ok: true, data: null });
-    expect(await saveGamble(captain, { matchId: 3, pick: "loss" })).toEqual({ ok: true, data: { matchId: 3, pick: "loss", canChange: true } });
+    expect(await saveGamble(captain, { matchId: 5, pick: "loss" })).toEqual({ ok: true, data: { matchId: 5, pick: "loss", canChange: true } });
     expect(await saveGamble(captain, onMatch1)).toEqual({ ok: true, data: { ...onMatch1, canChange: true } });
     expect(await sql("select match_id from public.gambles")).toEqual([{ match_id: 1 }]);
     await playMatch(1, "first_half", admin);
     expect(await saveGamble(captain, onMatch1)).toMatchObject({ code: "gamble_final" });
-    expect(await saveGamble(captain, { matchId: 3, pick: "win" })).toMatchObject({ code: "gamble_final" });
+    expect(await saveGamble(captain, { matchId: 5, pick: "win" })).toMatchObject({ code: "gamble_final" });
     expect(await myGamble(captain)).toEqual({ ok: true, data: { ...onMatch1, canChange: false } });
     expect(await myGamble(rival)).toEqual({ ok: true, data: null });
   });
 
   it("is locked for every team at the first kickoff, even teams that are not playing", async () => {
     const [other, idle] = [await createUser("captain", 6), await createUser("captain", 1)];
-    await saveGamble(captain, { matchId: 3, pick: "win" });
-    await saveGamble(other, { matchId: 5, pick: "win" });
+    await saveGamble(captain, { matchId: 5, pick: "win" });
+    await saveGamble(other, { matchId: 7, pick: "win" });
     await playMatch(1, "first_half", admin); // 4 v 5
-    for (const change of [{ matchId: 3, pick: "loss" }, { matchId: 6, pick: "win" }] as const) {
+    for (const change of [{ matchId: 5, pick: "loss" }, { matchId: 9, pick: "win" }] as const) {
       expect(await saveGamble(captain, change)).toMatchObject({ code: "gamble_final" });
     }
-    expect(await saveGamble(other, { matchId: 5, pick: "loss" })).toMatchObject({ code: "gamble_final" });
+    expect(await saveGamble(other, { matchId: 7, pick: "loss" })).toMatchObject({ code: "gamble_final" });
     expect(await saveGamble(idle, { matchId: 4, pick: "win" })).toMatchObject({ code: "gamble_final" }); // never placed one
-    expect(await myGamble(captain)).toEqual({ ok: true, data: { matchId: 3, pick: "win", canChange: false } });
-    expect(await myGamble(other)).toEqual({ ok: true, data: { matchId: 5, pick: "win", canChange: false } });
+    expect(await myGamble(captain)).toEqual({ ok: true, data: { matchId: 5, pick: "win", canChange: false } });
+    expect(await myGamble(other)).toEqual({ ok: true, data: { matchId: 7, pick: "win", canChange: false } });
   });
 
   it("can be changed again if the first kickoff was a mistake and is undone", async () => {
-    await saveGamble(captain, { matchId: 3, pick: "win" });
+    await saveGamble(captain, { matchId: 5, pick: "win" });
     await playMatch(1, "first_half", admin);
     await undoMatch(admin, await at(1));
-    expect(await saveGamble(captain, { matchId: 3, pick: "loss" })).toMatchObject({ ok: true, data: { pick: "loss", canChange: true } });
+    expect(await saveGamble(captain, { matchId: 5, pick: "loss" })).toMatchObject({ ok: true, data: { pick: "loss", canChange: true } });
   });
 
   it("can't slip through while the first match is starting, even from a team that isn't in it", async () => {
@@ -83,7 +83,7 @@ describe("saving", () => {
   });
 
   it("two saves at once leave one gamble", async () => {
-    const results = await Promise.all([1, 3, 6].map((matchId) => saveGamble(captain, { matchId, pick: "win" })));
+    const results = await Promise.all([1, 5, 9].map((matchId) => saveGamble(captain, { matchId, pick: "win" })));
     expect(results.every((r) => r.ok)).toBe(true);
     expect(await sql("select 1 from public.gambles")).toHaveLength(1);
   });
@@ -157,10 +157,10 @@ describe("opening", () => {
   });
 
   it("leaves a gamble on another match sealed", async () => {
-    await saveGamble(captain, { matchId: 3, pick: "win" });
+    await saveGamble(captain, { matchId: 5, pick: "win" });
     await playMatch(1, "finished", admin);
     expect(await opened()).toEqual([]);
-    const state = await loadConsoleState(admin, 3);
+    const state = await loadConsoleState(admin, 5);
     expect([state.sealedTeamIds, state.openedGambles]).toEqual([null, []]);
     expect(JSON.stringify(state)).not.toContain('"win"');
   });
@@ -255,14 +255,14 @@ describe("undo, walkover and the last group match", () => {
     expect(await myGamble(captain)).toMatchObject({ ok: true, data: onMatch1 });
 
     await setWalkover(admin, { ...(await at(1)), winnerTeamId: 5 });
-    expect(await saveGamble(captain, { matchId: 3, pick: "win" })).toMatchObject({ ok: true });
-    expect(await saveGamble(captain, { matchId: 3, pick: "loss" })).toMatchObject({ code: "gamble_final" }); // only once
+    expect(await saveGamble(captain, { matchId: 5, pick: "win" })).toMatchObject({ ok: true });
+    expect(await saveGamble(captain, { matchId: 5, pick: "loss" })).toMatchObject({ code: "gamble_final" }); // only once
     await undoMatch(admin, await at(1));
-    expect(await myGamble(captain)).toMatchObject({ ok: true, data: { matchId: 3 } }); // the newer one stands
+    expect(await myGamble(captain)).toMatchObject({ ok: true, data: { matchId: 5 } }); // the newer one stands
   });
 
   it("warns at the first kickoff about every team without a gamble, and never again", async () => {
-    await saveGamble(captain, { matchId: 6, pick: "win" });
+    await saveGamble(captain, { matchId: 9, pick: "win" });
     await createLineups(1);
     expect(await startMatch(admin, await at(1))).toMatchObject({ code: "gamble_missing", teamIds: [1, 2, 3, 5, 6] });
     expect((await getMatch(1)).status).toBe("scheduled");
@@ -270,16 +270,16 @@ describe("undo, walkover and the last group match", () => {
     expect(await startMatch(admin, { ...(await at(1)), acceptMissingGamble: true })).toMatchObject({ ok: true });
     await sql("update public.matches set status = 'finished', finished_at = now() where id = 1");
     await createLineups(2);
-    expect(await startMatch(admin, await at(2))).toMatchObject({ ok: true }); // 2 v 3, too late to place one
+    expect(await startMatch(admin, await at(2))).toMatchObject({ ok: true }); // 3 v 6, too late to place one
   });
 
   it("warns before the last match of a team whose gamble a walkover cancelled", async () => {
-    await saveGamble(captain, { matchId: 3, pick: "win" });
+    await saveGamble(captain, { matchId: 5, pick: "win" });
     await playMatch(1, "finished", admin);
-    await setWalkover(admin, { ...(await at(3)), winnerTeamId: 6 });
-    await createLineups(6);
-    expect(await startMatch(admin, await at(6))).toMatchObject({ code: "gamble_missing", teamIds: [4] });
-    expect(await saveGamble(captain, { matchId: 6, pick: "win" })).toMatchObject({ ok: true });
-    expect(await startMatch(admin, await at(6))).toMatchObject({ ok: true });
+    await setWalkover(admin, { ...(await at(5)), winnerTeamId: 6 });
+    await createLineups(9);
+    expect(await startMatch(admin, await at(9))).toMatchObject({ code: "gamble_missing", teamIds: [4] });
+    expect(await saveGamble(captain, { matchId: 9, pick: "win" })).toMatchObject({ ok: true });
+    expect(await startMatch(admin, await at(9))).toMatchObject({ ok: true });
   });
 });

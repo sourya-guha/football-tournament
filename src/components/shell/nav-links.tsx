@@ -17,7 +17,7 @@ const ITEMS: (Item & { icon: IconName })[] = [
   { href: "/matches", label: "Matches", icon: "matches" },
   { href: "/teams", label: "Teams", icon: "teams" },
 ];
-const EXTRA: Item[] = [{ href: "/awards", label: "Awards" }, { href: "/gallery", label: "Gallery" }];
+const EXTRA: Item[] = [{ href: "/awards", label: "Awards" }, { href: "/gallery", label: "Gallery" }, { href: "/organizers", label: "Organizers" }];
 /** Each role's own pages come after the public ones. The pages check the role themselves. */
 const ROLE_ITEMS: Record<Role, Item[]> = {
   viewer: [],

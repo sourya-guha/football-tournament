@@ -1,6 +1,8 @@
 import { cx } from "../ui/cx";
 
 const VENUE = "Bright Arena Football and Cricket Turf";
+/** When the teams must be at the ground. The first kickoff comes from the schedule. */
+export const REPORTING_TIME = "9:00";
 export const VENUE_ADDRESS = "817 Fartabad Road, Garia, Rajpur Sonarpur, Kolkata 700084";
 // Opens the Maps app on a phone, at the ground itself.
 const VENUE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${VENUE} Rajpur Sonarpur`)}`;

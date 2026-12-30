@@ -50,7 +50,7 @@ test("the day's list and line-ups lead to kickoff", async ({ context, baseURL })
   await button(page, "Add 5 minutes").click();
   await expect(page.getByTestId("delay")).toContainText("+5 min");
   await button(page, /Shorten .* before Match 8/).click();
-  await expect(page.getByText(/40 min/)).toBeVisible();
+  await expect(page.getByText(/Lunch, 10 min/)).toBeVisible();
   await shot(page, "list");
   // Every team name keeps to one line on a narrow phone.
   const size = page.viewportSize()!;
@@ -305,7 +305,7 @@ test("corrections: edit, add, undo a state, copy a line-up, walkover", async ({ 
   await hold(button(page, "Full time"));
   await synced(page);
 
-  await page.goto("/console/3"); // Inter Mommy again, against Comeback 11
+  await page.goto("/console/5"); // Inter Mommy again, against Comeback 11
   await button(page, "Copy from Match 1").click();
   await expect(page.getByText("Ready to start.")).toHaveCount(1);
   await button(page, "More").click();
@@ -314,7 +314,7 @@ test("corrections: edit, add, undo a state, copy a line-up, walkover", async ({ 
   await button(page, "Award it to Comeback 11").click();
   await expect(page.getByTestId("phase")).toHaveText("Walkover");
   await score(page, "Inter Mommy 0, Comeback 11 3");
-  expect(await getMatch(3)).toMatchObject({ status: "finished", walkover_winner_id: 6 });
+  expect(await getMatch(5)).toMatchObject({ status: "finished", walkover_winner_id: 6 });
 });
 
 test("a missing gamble is explained before kickoff", async ({ context, baseURL }) => {

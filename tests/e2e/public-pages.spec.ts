@@ -66,9 +66,9 @@ test("a late day shows expected times, with lunch and the break in their places"
   await sql("update public.matches set delay_min = 10 where id = 2");
   await settle(page);
   await page.goto("/matches", FIRST_VISIT);
-  await expect(page.locator("#match-1")).toContainText("9:30");
-  await expect(page.locator("#match-2")).toContainText("About10:15");
-  await expect(page.locator("#match-2")).toContainText("was 10:05");
+  await expect(page.locator("#match-1")).toContainText("9:20");
+  await expect(page.locator("#match-2")).toContainText("About10:05");
+  await expect(page.locator("#match-2")).toContainText("was 9:55");
   const day = await page.locator("ol").first().locator("> li").allInnerTexts();
   expect(day).toHaveLength(15);
   expect(day[7]).toMatch(/^Lunch/);
@@ -221,4 +221,18 @@ test("match, player and leaders pages fit the screen, and a goal keeps the open 
   await page.waitForTimeout(2500); // the goal's own moment
   await expect(page.getByRole("tab", { selected: true })).toHaveText("Line-ups");
   expect(Math.abs((await bench.boundingBox())!.y - before)).toBeLessThan(3);
+});
+
+test("the organizers page shows everyone with a photo, whoever is looking", async ({ page }) => {
+  await page.goto("/organizers", FIRST_VISIT);
+  await expect(page.getByRole("heading", { level: 1, name: "Organizers" })).toBeVisible();
+  await expect(page.locator("main h2")).toHaveText(["Head Organizer", "Co-Organizers", "Ground Volunteers", "Tech Coordinator"]);
+  const people = page.locator("main li");
+  await expect(people).toHaveText(["Deepro Sarkar", "Pathikrit Patra", "Arkaprabha Mandal", "Avinaba Mitra", "Arkadeep Nandi", "Gourav Nath", "Joydeep Mondal"]);
+  for (const person of await people.all()) {
+    await person.scrollIntoViewIfNeeded();
+    await expect.poll(() => person.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(600);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/organizers-${test.info().project.name}.png`, fullPage: true });
 });

@@ -31,11 +31,11 @@ test("every page meets WCAG AA for every role", async ({ browser, baseURL }, inf
   await playMatch(2, "finished", admin, { home: 2, away: 1 });
   await playMatch(1, "first_half", admin, { home: 1 });
   await sql("update public.match_events set player_id = $1 where match_id = 1", [squads[4].playerIds[3]]);
-  await createLineups(3);
+  await createLineups(5);
 
   const visits: [AppUser | null, string[]][] = [
     [null, ["/", "/table", "/matches", "/matches/1", "/matches/1?tab=stats", "/matches/1?tab=events", "/matches/2?tab=lineups", "/matches/13",
-      "/teams", "/teams/4", `/players/${squads[4].playerIds[3]}`, "/leaders", "/awards", "/gallery", "/login", "/nothing-here"]],
+      "/teams", "/teams/4", `/players/${squads[4].playerIds[3]}`, "/leaders", "/organizers", "/awards", "/gallery", "/login", "/nothing-here"]],
     [captain, ["/captain"]],
     [admin, ["/admin", "/admin/colours", "/admin/log", "/login", "/dashboard", "/console/knockouts"]],
     [admin, ["/console", "/console/1", "/console/3"]],

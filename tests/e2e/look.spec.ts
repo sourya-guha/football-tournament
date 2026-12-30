@@ -87,7 +87,7 @@ test("a goal and a table change each play once, and never for old news", async (
   expect(await played(page)).toEqual({ goals: [expect.stringContaining("Player 4-4")], climbs: [] });
   await expect(page.locator("[data-side=home]")).toHaveText("2");
 
-  // Full time: Inter Mommy join Khela Hobe on 4 points. The home page changes state under the moving rows.
+  // Full time: Inter Mommy join Revengers on 4 points. The home page changes state under the moving rows.
   const order = () => page.locator("tr[data-team-id]").evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.teamId!));
   const before = await order();
   for (const fn of ["end_first_half", "start_second_half", "end_second_half"]) await step(fn, 1, admin.id);
@@ -144,7 +144,7 @@ test("tapping a row on a phone shows the rest, and More leads everywhere else", 
   await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "More" }).click();
   const more = page.getByRole("dialog", { name: "More" });
-  await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Rules", "Log in"]);
+  await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Organizers", "Rules", "Log in"]);
   await expect(more.getByRole("link", { name: "Rules" })).toHaveAttribute("href", "/teams#rules");
   await shot(page, "more");
   await more.getByRole("link", { name: "Awards" }).click();

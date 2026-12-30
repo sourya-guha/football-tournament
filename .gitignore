@@ -28,3 +28,6 @@ client_secret*.json
 
 # Private chat screenshots
 suggestions/
+
+# Original photos of the organizers, and a chat screenshot
+/organizers and schedule change/

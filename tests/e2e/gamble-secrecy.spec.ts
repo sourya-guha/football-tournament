@@ -6,8 +6,8 @@ import { createSquads, createUser, placeGamble, playMatch } from "../helpers/fac
 
 test.describe.configure({ timeout: 180_000 });
 
-const PAGES = ["/console", "/console/1", "/console/3", "/dashboard", "/console/knockouts", "/admin", "/admin/log", "/teams/4", "/matches/1", "/matches/3"];
-const STATES = ["/console/state", "/console/state?match=1", "/console/state?match=3", "/api/live"];
+const PAGES = ["/console", "/console/1", "/console/5", "/dashboard", "/console/knockouts", "/admin", "/admin/log", "/teams/4", "/matches/1", "/matches/5"];
+const STATES = ["/console/state", "/console/state?match=1", "/console/state?match=5", "/api/live"];
 
 /** The same data with every list in one fixed order. */
 function settled(value: unknown): unknown {
@@ -50,7 +50,7 @@ test("before half time an admin can't tell which match or pick a captain chose",
     await page.close();
     return { words, answers };
   };
-  const [a, b] = [await seen(1, "win"), await seen(3, "loss")];
+  const [a, b] = [await seen(1, "win"), await seen(5, "loss")];
   expect(JSON.stringify(a.answers)).toContain('"status":"sealed"'); // that a gamble exists is public
   expect(b).toEqual(a);
 });

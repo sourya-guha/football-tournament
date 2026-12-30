@@ -11,7 +11,7 @@ import { MatchRail } from "../rail/match-rail";
 import { Crest } from "../shell/crest";
 import { CREDIT } from "../shell/credit";
 import { StadiumBackdrop } from "../shell/stadium";
-import { VenueLink } from "../shell/venue";
+import { REPORTING_TIME, VenueLink } from "../shell/venue";
 import { cx } from "../ui/cx";
 import { EmptyState } from "../ui/empty-state";
 import { formatKickoff, matchLabel } from "../ui/labels";
@@ -223,6 +223,7 @@ function Before({ state, snapshot, time }: StateProps<"before">) {
       <Countdown to={nextAt} time={time} />
       <div className="mt-4"><Board match={next} snapshot={snapshot} time={time} /></div>
       <p className="mt-4 text-center font-bold md:text-lg">{formatDay(nextAt)}, first kickoff {formatKickoff(nextAt)}</p>
+      <p className="text-center md:text-lg">Teams report at {REPORTING_TIME}</p>
       <p className="text-center md:text-lg"><VenueLink /></p>
     </>
   );

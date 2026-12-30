@@ -77,10 +77,10 @@ test("the menu leads each role to its own page", async ({ browser, baseURL }, in
     const more = page.getByRole("dialog", { name: "More" });
     const openMore = () => (phone ? menu.getByRole("button", { name: "More" }).click() : Promise.resolve());
     const main = ["Home", "Table", "Matches", "Teams"];
-    await expect(menu.getByRole("link")).toHaveText(phone ? main : [...main, "Awards", "Gallery", ...own[i]!]);
+    await expect(menu.getByRole("link")).toHaveText(phone ? main : [...main, "Awards", "Gallery", "Organizers", ...own[i]!]);
     if (phone) {
       await openMore();
-      await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Rules", ...own[i]!, /^Your account/]);
+      await expect(more.getByRole("link")).toHaveText(["Awards", "Gallery", "Organizers", "Rules", ...own[i]!, /^Your account/]);
       await page.keyboard.press("Escape");
       await expect(more).toBeHidden();
     }

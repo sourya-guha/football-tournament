@@ -43,7 +43,7 @@ export async function sql<T = Record<string, unknown>>(text: string, values: unk
 
 /** Empties the tournament and puts teams and the schedule back. Accounts stay, as viewers. */
 export async function resetDb() {
-  const seed = ["20261227000003_teams_and_matches", "20261228000009_knockouts_and_colours", "20261229000019_knockout_lengths"]
+  const seed = ["20261227000003_teams_and_matches", "20261228000009_knockouts_and_colours", "20261229000019_knockout_lengths", "20261230000021_new_fixture"]
     .map((f) => readFileSync(path.resolve(`supabase/migrations/${f}.sql`), "utf8")).join("\n");
   await pg().query(`
     begin;

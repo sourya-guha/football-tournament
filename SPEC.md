@@ -28,23 +28,24 @@ Venue: Bright Arena Football and Cricket Turf, 817 Fartabad Road, Garia, Rajpur 
 
 | Time | Match |
 |---|---|
-| 9:30 | 1. Inter Mommy v Gooners FC |
-| 10:05 | 2. Khela Hobe Syndicate v Revengers FC |
-| 10:40 | 3. Inter Mommy v Comeback 11 |
-| 11:15 | 4. NP Oh Yeah FC v Revengers FC |
-| 11:50 | 5. Comeback 11 v Gooners FC |
-| 12:25 | 6. NP Oh Yeah FC v Inter Mommy |
-| 1:00 | 7. Khela Hobe Syndicate v Gooners FC |
-| 1:35 | Lunch |
-| 2:20 | 8. Revengers FC v Comeback 11 |
-| 2:55 | 9. NP Oh Yeah FC v Khela Hobe Syndicate |
-| 3:30 | Break |
-| 3:50 | Qualifier 1 |
-| 4:29 | Eliminator |
-| 5:18 | Qualifier 2 |
-| 6:07 | Final (ends about 6:45, plus a Golden Period and penalties) |
+| 9:00 | Teams report |
+| 9:20 | 1. Inter Mommy v Gooners FC |
+| 9:55 | 2. Revengers FC v Comeback 11 |
+| 10:30 | 3. Khela Hobe Syndicate v Gooners FC |
+| 11:05 | 4. NP Oh Yeah FC v Revengers FC |
+| 11:40 | 5. Inter Mommy v Comeback 11 |
+| 12:15 | 6. NP Oh Yeah FC v Khela Hobe Syndicate |
+| 12:50 | 7. Gooners FC v Comeback 11 |
+| 1:25 | Lunch, 15 minutes |
+| 1:40 | 8. Khela Hobe Syndicate v Revengers FC |
+| 2:15 | 9. NP Oh Yeah FC v Inter Mommy |
+| 2:50 | Break |
+| 3:10 | Qualifier 1 |
+| 3:49 | Eliminator |
+| 4:38 | Qualifier 2 |
+| 5:27 | Final (ends about 6:05, plus a Golden Period and penalties) |
 
-This is the planned order; times are estimates. In an emergency an admin may start any group match first, and the matches left keep their order after it. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 39, or 43 for the Final (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for Qualifier 2 and the Final.** Lunch and breaks can be shortened. All times are IST.
+This is the planned order; times are estimates. In an emergency an admin may start any group match first, and the matches left keep their order after it. Later start times are recalculated from actual kickoffs and finishes plus an admin "Delay +5" button. A group match fills a 35-minute slot and a knockout 39, or 43 for the Final (play, 2 break, 2 stoppage, 5 changeover). **It is dark from about 5:30 pm, so the ground needs lights for the Final.** Lunch and breaks can be shortened. All times are IST.
 
 ## 3. Gamble
 

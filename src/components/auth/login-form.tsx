@@ -108,13 +108,16 @@ export function LoginForm({ next, google, linkProblem, start = "login" }: { next
               ? <>We sent a link to <strong className="break-all">{sent.email}</strong>. Open it to choose your name and password.</>
               : <>If <strong className="break-all">{sent.email}</strong> has an account, a link is on its way. Open it to choose a new password.</>}
           </StatusMessage>
-          <p className="text-muted">The link works for 1 hour. If it isn&apos;t there in a few minutes, look in your spam folder.</p>
+          <p><strong>Check your spam folder too.</strong> The mail often lands there. The link works for 1 hour.</p>
           <Button type="submit" variant="quiet" className={DOOR_BUTTON} loading={busy === "form"}>{busy === "form" ? copy.busy : "Send it again"}</Button>
         </form>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           {mode !== "login" && (
-            <p>{mode === "create" ? "We mail you a link. Open it to choose your name and password." : "We mail you a link for choosing a new one."}</p>
+            <p>
+              {mode === "create" ? "We mail you a link. Open it to choose your name and password." : "We mail you a link for choosing a new one."}
+              {" "}<strong>If you don&apos;t see it, check your spam folder.</strong>
+            </p>
           )}
           <Field label="Email">{(p) => <Input {...p} className={DOOR_INPUT} name="email" type="email" autoComplete="email" required />}</Field>
           {mode === "login" && (

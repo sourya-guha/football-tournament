@@ -29,9 +29,9 @@ describe("seed data", () => {
     const name = (id: number | null) => teams.find((t) => t.id === id)?.shortName ?? "?";
     const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
     expect(matches.map((m) => `${time(m.plannedAt)} ${name(m.homeTeamId)}-${name(m.awayTeamId)} ${m.stage} ${m.breakBeforeMin}`)).toEqual([
-      "09:30 INT-GOO group 0", "10:05 KHS-REV group 0", "10:40 INT-CB11 group 0", "11:15 NPO-REV group 0", "11:50 CB11-GOO group 0",
-      "12:25 NPO-INT group 0", "13:00 KHS-GOO group 0", "14:20 REV-CB11 group 45", "14:55 NPO-KHS group 0",
-      "15:50 ?-? q1 20", "16:29 ?-? eliminator 0", "17:18 ?-? q2 10", "18:07 ?-? final 10"]);
+      "09:20 INT-GOO group 0", "09:55 REV-CB11 group 0", "10:30 KHS-GOO group 0", "11:05 NPO-REV group 0", "11:40 INT-CB11 group 0",
+      "12:15 NPO-KHS group 0", "12:50 GOO-CB11 group 0", "13:40 KHS-REV group 15", "14:15 NPO-INT group 0",
+      "15:10 ?-? q1 20", "15:49 ?-? eliminator 0", "16:38 ?-? q2 10", "17:27 ?-? final 10"]);
     expect(matches.every((m) => m.plannedAt.startsWith("2027-01-01") && m.halfLengthS === (m.id === 13 ? 1020 : m.id >= 10 ? 900 : 780))).toBe(true);
   });
 });
