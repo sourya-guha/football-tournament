@@ -1,47 +1,115 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { CREDIT, PageShell } from "@/components/shell";
+import { PageShell } from "@/components/shell";
 import { cx } from "@/components/ui/cx";
 import { headerAccount } from "@/lib/server/account";
+import s from "./organizers.module.css";
 
-export const metadata: Metadata = { title: "Organizers", description: "The people who run the Boots & Brotherhood Cup." };
+export const metadata: Metadata = { title: "Organizers", description: "Who runs the Boots & Brotherhood Cup, and who to go to when you need help." };
 
-interface Group { role: string; /** On a laptop the cards share one row of six. */ span?: string; /** Photos are in public/organizers, 600 x 750. */ people: [name: string, photo: string][] }
-const HEAD: Group = { role: "Head Organizer", people: [["Deepro Sarkar", "deepro-sarkar"]] };
-const REST: Group[] = [
-  { role: "Co-Organizers", span: "lg:col-span-2", people: [["Pathikrit Patra", "pathikrit-patra"], ["Arkaprabha Mandal", "arkaprabha-mandal"]] },
-  { role: "Ground Volunteers", span: "lg:col-span-3", people: [["Avinaba Mitra", "avinaba-mitra"], ["Arkadeep Nandi", "arkadeep-nandi"], ["Gourav Nath", "gourav-nath"]] },
-  { role: "Tech Coordinator", people: [["Joydeep Mondal", "joydeep-mondal"]] },
-];
+/** Photos are public/organizers/<photo>-portrait.webp, 600 x 800, or 900 x 1000 for the head organizer. */
+interface Person { first: string; last: string; photo: string }
+interface Role { title: string; does: string; goTo: string; when: string[]; people: [Person, ...Person[]] }
 
-function People({ group, first = false }: { group: Group; first?: boolean }) {
+const HEAD: Role = {
+  title: "Head Organizer",
+  does: "Runs the whole day and has the last word when something has to be decided.",
+  goTo: "Deepro",
+  when: ["The referee and captains cannot settle a dispute", "The fixture or a kickoff time has to change", "Nobody else can answer your question"],
+  people: [{ first: "Deepro", last: "Sarkar", photo: "deepro-sarkar" }],
+};
+const CO: Role = {
+  title: "Co-Organizers",
+  does: "Work alongside the head organizer and keep the six teams and the schedule on time.",
+  goTo: "them",
+  when: ["Your team is running late or a player is missing", "You have a question about your squad or the rules", "You want to know when and who you play next"],
+  people: [{ first: "Pathikrit", last: "Patra", photo: "pathikrit-patra" }, { first: "Arkaprabha", last: "Mandal", photo: "arkaprabha-mandal" }],
+};
+const GROUND: Role = {
+  title: "Ground Volunteers",
+  does: "At the pitch side all day, looking after the players and everyone who comes to watch.",
+  goTo: "them",
+  when: ["Someone is hurt or feeling unwell", "You need a ball, bibs or drinking water", "You have lost something or cannot find your way"],
+  people: [{ first: "Avinaba", last: "Mitra", photo: "avinaba-mitra" }, { first: "Arkadeep", last: "Nandi", photo: "arkadeep-nandi" }, { first: "Gourav", last: "Nath", photo: "gourav-nath" }],
+};
+const TECH: Role = {
+  title: "Tech Coordinator",
+  does: "Looks after this website, the live scores and everyone’s accounts.",
+  goTo: "Joydeep",
+  when: ["You cannot log in, or the mail has not come", "A score, scorer or name is wrong on the site", "A captain cannot save the team’s gamble"],
+  people: [{ first: "Joydeep", last: "Mondal", photo: "joydeep-mondal" }],
+};
+
+function About({ role }: { role: Role }) {
   return (
-    <section className={group.span}>
-      <h2 className={cx("headline text-center text-2xl whitespace-nowrap text-lime md:text-3xl", !first && "lg:text-[1.625rem]")}>{group.role}</h2>
-      <ul className="mt-4 flex flex-wrap justify-center lg:flex-nowrap gap-4 lg:gap-4">
-        {group.people.map(([name, photo]) => (
-          <li key={photo} className={cx("overflow-hidden rounded-card bg-surface", first ? "w-64 md:w-72" : "w-[calc(50%-0.5rem)] max-w-56 lg:max-w-none lg:flex-1")}>
-            <Image src={`/organizers/${photo}.webp`} alt="" width={600} height={750} unoptimized loading={first ? "eager" : "lazy"} className="aspect-4/5 w-full object-cover" />
-            <p className={cx("headline px-3 py-3 text-center text-balance", first ? "text-2xl md:text-3xl" : "text-xl")}>{name}</p>
-          </li>
-        ))}
+    <div className={s.about}>
+      <h2 className={s.role}>{role.title}</h2>
+      <p className={s.does}>{role.does}</p>
+      <h3 className="headline mt-6 mb-2 text-xl text-accent">Go to {role.goTo} when</h3>
+      <ul className={s.when}>
+        {role.when.map((w) => <li key={w}>{w}</li>)}
       </ul>
-    </section>
+    </div>
   );
 }
 
+/** A photo in a frame drawn by hand. The name is always beside it, so the picture needs no words of its own. */
+function Portrait({ photo, first = false }: { photo: string; first?: boolean }) {
+  return (
+    <div className={s.portrait}>
+      <svg aria-hidden="true" viewBox="0 0 300 400" preserveAspectRatio="none" className={s.frame}>
+        <path vectorEffect="non-scaling-stroke" d="M4 9C90 2 210 6 297 3C294 120 300 270 296 397C200 393 90 400 3 395C7 270 0 130 5 1" />
+      </svg>
+      <Image src={`/organizers/${photo}-portrait.webp`} alt="" width={first ? 900 : 600} height={first ? 1000 : 800} unoptimized loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} />
+    </div>
+  );
+}
+
+/** One person with a section of their own, the name running over the photo. */
+function Star({ role, flip = false }: { role: Role; flip?: boolean }) {
+  const [{ first, last, photo }] = role.people;
+  return (
+    <div className={cx(s.star, flip && s.flip)}>
+      <Portrait photo={photo} first={role === HEAD} />
+      <p className={s.starName}>{first} <span>{last}</span></p>
+      <About role={role} />
+    </div>
+  );
+}
+
+function Crowd({ role }: { role: Role }) {
+  return (
+    <ul className={cx(s.crowd, role.people.length === 3 && s.three)}>
+      {role.people.map(({ first, last, photo }) => (
+        <li key={photo}>
+          <Portrait photo={photo} />
+          <p className={s.name}>{first} <span>{last}</span></p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The page is a coach's tactics board: chalk pitch lines behind the people, and a run of play from role to role. */
 export default async function OrganizersPage() {
   return (
     <PageShell account={await headerAccount()} className="pb-0!">
-      <div className="night page-bleed page-top pt-6 pb-12 md:pt-12 md:pb-16">
-        <header className="mb-8 text-center md:mb-10">
-          <h1 className="headline text-title">Organizers</h1>
-          <p className="mt-1 text-muted">{CREDIT}.</p>
-        </header>
-        <People group={HEAD} first />
-        <div className="mt-12 grid gap-12 lg:grid-cols-6 lg:gap-4">
-          {REST.map((g) => <People key={g.role} group={g} />)}
-        </div>
+      <div className="night page-top">
+        <section className={cx("page-bleed", s.section, s.head)}>
+          <h1 className="headline mb-8 text-2xl lg:mb-10 lg:text-[2.5rem]">Organizers</h1>
+          <Star role={HEAD} />
+        </section>
+        <section className={cx("page-bleed", s.section, s.co)}>
+          <About role={CO} />
+          <Crowd role={CO} />
+        </section>
+        <section className={cx("page-bleed", s.section, s.ground)}>
+          <About role={GROUND} />
+          <Crowd role={GROUND} />
+        </section>
+        <section className={cx("page-bleed", s.section, s.tech)}>
+          <Star role={TECH} flip />
+        </section>
       </div>
     </PageShell>
   );

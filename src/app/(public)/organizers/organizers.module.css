@@ -1,0 +1,121 @@
+/* The chalk is drawn by scripts/draw-chalk.py. It stays a picture: an SVG filter here makes phones slow to scroll. */
+.section {
+  position: relative;
+  overflow: clip;
+  padding-block: 60px;
+  background: var(--color-navy) var(--chalk) 50% 0 / cover no-repeat;
+  text-shadow: 0 2px 16px #02081a;
+}
+.head {
+  --chalk: url("/organizers/chalk-head-phone.svg");
+  padding-top: 24px;
+  background:
+    var(--chalk) 50% 0 / cover no-repeat,
+    linear-gradient(#06163a1a 20%, #06163a 72%),
+    var(--color-navy) url("/scene/stadium.webp") 50% 0 / cover no-repeat;
+}
+.co { --chalk: url("/organizers/chalk-co-phone.svg"); background-color: var(--color-navy-2); }
+.ground { --chalk: url("/organizers/chalk-ground-phone.svg"); }
+.tech { --chalk: url("/organizers/chalk-tech-phone.svg"); background-color: var(--color-navy-2); }
+
+.role,
+.name,
+.starName {
+  font-family: var(--font-headline);
+  font-weight: 900;
+}
+.role { font-size: clamp(2.75rem, 13.6vw, 3.375rem); line-height: 0.98; }
+.does { margin-top: 16px; max-width: 460px; font-size: 1.1875rem; line-height: 1.4; }
+.when { display: flex; max-width: 460px; flex-direction: column; gap: 8px; font-size: 1.125rem; line-height: 1.45; }
+.when li { position: relative; padding-left: 30px; }
+.when li::before {
+  position: absolute;
+  top: 0.42em;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-sky);
+  border-radius: 50%;
+  content: "";
+}
+
+.portrait { position: relative; transform: rotate(var(--tilt, 1.2deg)); }
+.portrait img { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; }
+.frame {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.name { position: relative; margin-top: 26px; font-size: clamp(3rem, 16vw, 4rem); line-height: 1.02; }
+.name span,
+.starName span { display: block; }
+.starName {
+  position: relative;
+  margin: -78px 0 28px;
+  font-size: clamp(5rem, 28vw, 7.5rem);
+  line-height: 0.95;
+  text-shadow: 0 4px 24px #02081a;
+}
+
+.crowd { display: grid; gap: 44px 40px; margin-top: 48px; }
+.crowd li:nth-child(odd) { --tilt: -1.2deg; }
+
+/* Phones on their side and tablets: people side by side, so no photo is taller than the screen needs. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .section.section { --chalk: linear-gradient(transparent, transparent); }
+  .crowd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .three .name { font-size: 2.5rem; }
+  .star .portrait { max-width: 420px; }
+}
+
+@media (min-width: 64rem) {
+  /* As tall as the section and no wider, so on a big screen the lines stay clear of the words. */
+  .section { padding-block: 110px; background-position: 50% 50%; background-size: auto 100%; }
+  .head {
+    --chalk: url("/organizers/chalk-head.svg");
+    padding-block: 44px 90px;
+    background:
+      var(--chalk) 50% 50% / auto 100% no-repeat,
+      linear-gradient(#06163a59, #06163a73 55%, #06163a),
+      var(--color-navy) url("/scene/stadium.webp") 50% 0 / cover no-repeat;
+  }
+  .co { --chalk: url("/organizers/chalk-co.svg"); display: flex; align-items: center; gap: 72px; }
+  .ground { --chalk: url("/organizers/chalk-ground.svg"); }
+  .tech { --chalk: url("/organizers/chalk-tech.svg"); }
+
+  .role { font-size: clamp(3.75rem, 6.6vw, 5.625rem); }
+  .does { font-size: 1.375rem; }
+
+  .star { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); column-gap: 64px; }
+  .star > * { grid-row: 1; }
+  .star .about { grid-column: 1; align-self: center; padding-bottom: 150px; }
+  .star .portrait { grid-column: 2; }
+  .star .portrait img { aspect-ratio: 9 / 10; }
+  .star .starName { grid-row: 2; grid-column: 1 / -1; margin: -118px 0 0; font-size: clamp(8.75rem, 14.4vw, 12.5rem); white-space: nowrap; }
+  .starName span { display: inline; }
+  .flip { --tilt: -1.2deg; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); }
+  .flip .portrait { grid-column: 1; }
+  .flip .about { grid-column: 2; }
+  .flip .starName { text-align: right; }
+
+  .co .role { font-size: clamp(3.5rem, 5.6vw, 4.875rem); white-space: nowrap; }
+  .co .about { flex: 1 1 0; }
+  .co .crowd { flex: 1.6 1 0; margin-top: 0; }
+  .crowd { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+  .crowd li:nth-child(2) { padding-top: 96px; }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; }
+  .three li:nth-child(1) { padding-top: 60px; }
+  .three li:nth-child(2) { padding-top: 0; }
+  .three li:nth-child(3) { padding-top: 120px; }
+  .crowd .portrait img { aspect-ratio: 3 / 4; }
+  .name { font-size: clamp(2.75rem, 4.2vw, 3.625rem); }
+}
