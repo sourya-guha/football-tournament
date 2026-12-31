@@ -17,6 +17,7 @@
 .co { --chalk: url("/organizers/chalk-co-phone.svg"); background-color: var(--color-navy-2); }
 .ground { --chalk: url("/organizers/chalk-ground-phone.svg"); }
 .tech { --chalk: url("/organizers/chalk-tech-phone.svg"); background-color: var(--color-navy-2); }
+.patron { --chalk: url("/organizers/chalk-patron-phone.svg"); }
 
 .role,
 .name,
@@ -64,6 +65,8 @@
   line-height: 0.95;
   text-shadow: 0 4px 24px #02081a;
 }
+/* A longer name than the others. */
+.patron .starName { margin-top: -56px; font-size: clamp(3.75rem, 20vw, 7.5rem); }
 
 .crowd { display: grid; gap: 44px 40px; margin-top: 48px; }
 .crowd li:nth-child(odd) { --tilt: -1.2deg; }
@@ -91,6 +94,7 @@
   .co { --chalk: url("/organizers/chalk-co.svg"); display: flex; align-items: center; gap: 72px; }
   .ground { --chalk: url("/organizers/chalk-ground.svg"); }
   .tech { --chalk: url("/organizers/chalk-tech.svg"); }
+  .patron { --chalk: url("/organizers/chalk-patron.svg"); }
 
   .role { font-size: clamp(3.75rem, 6.6vw, 5.625rem); }
   .does { font-size: 1.375rem; }
@@ -101,6 +105,7 @@
   .star .portrait { grid-column: 2; }
   .star .portrait img { aspect-ratio: 9 / 10; }
   .star .starName { grid-row: 2; grid-column: 1 / -1; margin: -118px 0 0; font-size: clamp(8.75rem, 14.4vw, 12.5rem); white-space: nowrap; }
+  .patron .starName { margin-top: -100px; font-size: clamp(7rem, 12vw, 10.5rem); }
   .starName span { display: inline; }
   .flip { --tilt: -1.2deg; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); }
   .flip .portrait { grid-column: 1; }

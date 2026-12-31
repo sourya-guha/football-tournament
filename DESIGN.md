@@ -119,7 +119,7 @@ The table keeps its place directly below in every state.
 - **Log in:** a navy box in the middle, with rings of light moving outward behind it, from royal through sky to white. The light shows left and right of the box on laptops, and above and below it on phones. Email, password, **Log in**, then **Continue with Google** below. **Create an account** and **Forgot your password?** ask only for the email and then say where the link went, with **Send it again**. The pages the links lead to, "Finish your account" and "Choose a new password", use the same box.
 - **Mails:** a navy card on pale blue, one lime button, the link written out below it, and a plain-text version. No pictures, because mail apps block them.
 
-**Organizers.** A coach's tactics board: chalk pitch lines on navy, tilted photos in hand-drawn frames, and on laptops a dashed run of play from role to role. Each role says what it does and when to go to them. The head organizer and tech coordinator have a section each, with the name running over the photo. The chalk comes from `scripts/draw-chalk.py`.
+**Organizers.** A coach's tactics board: chalk pitch lines on navy, tilted photos in hand-drawn frames, and on laptops a dashed run of play from role to role. Each role says what it does and when to go to them. The head organizer and tech coordinator have a section each, with the name running over the photo. The patron closes the page the same way, without a "go to" list. The chalk comes from `scripts/draw-chalk.py`.
 
 ### Captain (phone)
 One page answering "what do I need to do now?", with squad progress and the gamble.

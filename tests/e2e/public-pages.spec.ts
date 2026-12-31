@@ -226,14 +226,14 @@ test("match, player and leaders pages fit the screen, and a goal keeps the open 
 test("the organizers page shows everyone with a photo, whoever is looking", async ({ page }) => {
   await page.goto("/organizers", FIRST_VISIT);
   await expect(page.getByRole("heading", { level: 1, name: "Organizers" })).toBeVisible();
-  await expect(page.locator("main h2")).toHaveText(["Head Organizer", "Co-Organizers", "Ground Volunteers", "Tech Coordinator"]);
+  await expect(page.locator("main h2")).toHaveText(["Head Organizer", "Co-Organizers", "Ground Volunteers", "Tech Coordinator", "Patron"]);
   for (const goTo of ["Go to Deepro when", "Go to Joydeep when"]) await expect(page.getByRole("heading", { level: 3, name: goTo })).toBeVisible();
   await expect(page.getByText("Someone is hurt or feeling unwell")).toBeVisible();
-  for (const name of ["Deepro Sarkar", "Pathikrit Patra", "Arkaprabha Mandal", "Avinaba Mitra", "Arkadeep Nandi", "Gourav Nath", "Joydeep Mondal"]) {
+  for (const name of ["Deepro Sarkar", "Pathikrit Patra", "Arkaprabha Mandal", "Avinaba Mitra", "Arkadeep Nandi", "Gourav Nath", "Joydeep Mondal", "Chandrajit Ghosh"]) {
     await expect(page.locator("main p", { hasText: new RegExp(`^${name}$`) })).toBeVisible();
   }
   const photos = page.locator("main img");
-  await expect(photos).toHaveCount(7);
+  await expect(photos).toHaveCount(8);
   for (const photo of await photos.all()) {
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThanOrEqual(600);
