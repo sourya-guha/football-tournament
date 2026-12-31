@@ -9,7 +9,7 @@ import { assertRole, type AppUser } from "./roles";
 
 const TYPES = [
   "goal", "penalty_goal", "penalty_miss", "own_goal", "shot", "shot_on_target", "save", "foul", "yellow", "red",
-  "corner", "offside", "sub", "possession", "shootout_scored", "shootout_missed",
+  "corner", "offside", "sub", "keeper", "possession", "shootout_scored", "shootout_missed",
 ] as const satisfies readonly EventType[];
 
 const details = z.object({

@@ -125,6 +125,7 @@ function Marks({ player, events, match }: { player: Player; events: RailEvent[];
     }
     if (e.playerId !== player.id) return [];
     if (e.type === "goal" || e.type === "penalty_goal") return [{ icon: "goal", text: `Goal ${at}` }];
+    if (e.type === "keeper") return [{ icon: "keeper", text: `In goal from ${at}` }];
     if (e.type === "yellow" || e.type === "red") return [{ icon: e.type, text: `${e.type === "red" ? "Red" : "Yellow"} card ${at}` }];
     return [];
   });

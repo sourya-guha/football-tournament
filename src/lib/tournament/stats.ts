@@ -152,6 +152,43 @@ export function replayPitch(
   return onPitchTeam;
 }
 
+/**
+ * Replays who is in goal, by team. A sub for the goalkeeper goes in goal, unless a "keeper" event then says otherwise.
+ * After the goalkeeper's red card nobody is, until someone takes that place or a "keeper" event names a player.
+ */
+export function replayKeepers(
+  match: Match,
+  lineups: LineupEntry[],
+  events: MatchEvent[],
+  onChange?: (teamId: number, playerId: string | null, event: MatchEvent | null) => void,
+) {
+  const keepers = new Map<number, string>();
+  /** The goalkeeper who was sent off, and so whose place in goal the next one takes. */
+  const emptied = new Map<number, string>();
+  const put = (teamId: number, playerId: string | null, event: MatchEvent | null) => {
+    if ((keepers.get(teamId) ?? null) === playerId) return;
+    if (playerId === null) keepers.delete(teamId);
+    else keepers.set(teamId, playerId);
+    onChange?.(teamId, playerId, event);
+  };
+
+  for (const l of lineups) if (l.matchId === match.id && l.isStarter && l.isKeeper) put(l.teamId, l.playerId, null);
+  for (const e of inOrder(countedEvents(match, events))) {
+    if (e.playerId === null) continue;
+    if (e.type === "keeper") {
+      emptied.delete(e.teamId);
+      put(e.teamId, e.playerId, e);
+    } else if (e.type === "red" && keepers.get(e.teamId) === e.playerId) {
+      emptied.set(e.teamId, e.playerId);
+      put(e.teamId, null, e);
+    } else if (e.type === "sub" && (keepers.get(e.teamId) === e.playerId || emptied.get(e.teamId) === e.playerId)) {
+      emptied.delete(e.teamId);
+      put(e.teamId, e.relatedPlayerId, e);
+    }
+  }
+  return keepers;
+}
+
 export interface Suspension {
   playerId: string;
   /** Playing time left before the team may have that place back. 0 once it may. */

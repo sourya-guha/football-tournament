@@ -77,6 +77,13 @@ const ICONS = {
     </>
   ),
   sub: <path d="M7.5 20V4.5m0 0L4 8m3.5-3.5L11 8m5.5-4v15.5m0 0L13 16m3.5 3.5L20 16" />,
+  keeper: (
+    <>
+      <path d="M3 19.5V5h18v14.5" />
+      <circle cx="12" cy="10" r="1.7" fill="currentColor" />
+      <path d="M7 9.5 9.5 13h5L17 9.5M12 13v3.5m0 0-2 3m2-3 2 3" />
+    </>
+  ),
   possession: (
     <>
       <circle cx="12" cy="12" r="3" fill="currentColor" />

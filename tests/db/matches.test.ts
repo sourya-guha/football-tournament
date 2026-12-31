@@ -224,6 +224,9 @@ describe("events", () => {
     expect(await code(event(1, "goal"))).toBe("team_not_in_match");
     expect(await code(event(5, "goal", { playerId: p }))).toBe("player_not_in_team");
     expect(await code(event(4, "sub", { playerId: p }))).toBe("invalid_event");
+    expect(await code(event(4, "keeper"))).toBe("invalid_event");
+    expect(await code(event(4, "keeper", { playerId: p, relatedPlayerId: q }))).toBe("invalid_event");
+    expect(await code(event(4, "keeper", { playerId: p }))).toBe("ok");
     expect(await code(event(4, "goal", { playerId: p, relatedPlayerId: p }))).toBe("invalid_event");
     expect(await code(event(4, "foul", { playerId: p, relatedPlayerId: q }))).toBe("invalid_event");
     expect(await code(event(4, "goal", { half: 2 }))).toBe("match_not_started");

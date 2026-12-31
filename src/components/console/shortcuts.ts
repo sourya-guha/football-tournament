@@ -4,11 +4,11 @@ export interface PadEvent {
   type: EventType;
   key: string;
   label: string;
-  /** Cards and substitutions mean nothing without a name. */
+  /** Cards, substitutions and a new goalkeeper mean nothing without a name. */
   needsPlayer?: boolean;
 }
 
-/** In the order they appear on the pad, four to a row. */
+/** In the order they appear on the pad, four to a row. A change of goalkeeper has its button beside each bench instead. */
 export const PAD_EVENTS: PadEvent[] = [
   { type: "goal", key: "G", label: "Goal" },
   { type: "penalty_goal", key: "P", label: "Penalty scored" },
@@ -23,6 +23,7 @@ export const PAD_EVENTS: PadEvent[] = [
   { type: "red", key: "R", label: "Red card", needsPlayer: true },
   { type: "offside", key: "O", label: "Offside" },
   { type: "sub", key: "X", label: "Substitution", needsPlayer: true },
+  { type: "keeper", key: "K", label: "Change goalkeeper", needsPlayer: true },
 ];
 export const needsPlayer = (type: EventType) => PAD_EVENTS.some((e) => e.type === type && e.needsPlayer);
 

@@ -97,7 +97,7 @@ function Form({ view, recorder, event, onClose }: { view: MatchView; recorder: R
         )}
       </Field>
       {fields.type !== "corner" &&
-        playerSelect(fields.type === "sub" ? "Going off" : "Player", fields.playerId, (playerId) => change({ playerId }), needsPlayer(fields.type) ? "Choose a player" : "Not known")}
+        playerSelect(fields.type === "sub" ? "Going off" : fields.type === "keeper" ? "Now in goal" : "Player", fields.playerId, (playerId) => change({ playerId }), needsPlayer(fields.type) ? "Choose a player" : "Not known")}
       {hasRelated &&
         playerSelect(fields.type === "sub" ? "Coming on" : "Assist", fields.relatedPlayerId, (relatedPlayerId) => change({ relatedPlayerId }), fields.type === "sub" ? "Choose a player" : "No assist")}
       {!kick && (

@@ -190,6 +190,35 @@ test("long names and big squads fit a small laptop window", async ({ context, ba
   await expect(page.getByRole("group", { name: "Inter Mommy on the pitch" })).toContainText("Substitute Number 33");
 });
 
+test("two players swap, one of them going in goal", async ({ context, baseURL }) => {
+  await playMatch(1, "first_half", admin);
+  const page = await open(context, admin, baseURL!, "/console/1");
+  await synced(page);
+  const home = page.getByRole("region", { name: "Inter Mommy" });
+  const inGoal = home.getByRole("button").filter({ has: page.getByLabel("In goal") });
+  await expect(inGoal).toContainText("Player 4-1");
+  await home.getByRole("button", { name: "Change goalkeeper" }).click();
+  await expect(page.getByTestId("prompt")).toContainText("Who goes in goal for Inter Mommy?");
+  await shot(page, "change-goalkeeper");
+  await player(page, "Player 4-4").click();
+  await expect(log(page).first()).toContainText("New goalkeeper, #4 Player 4-4");
+  await expect(inGoal).toContainText("Player 4-4");
+  // Someone on the bench has to come on first.
+  await page.keyboard.press("k");
+  await player(page, "Player 4-7").click();
+  await expect(page.getByTestId("prompt")).toContainText("Record the substitution first");
+  await expect(log(page)).toHaveCount(1);
+  // By keyboard: the player, then K.
+  await page.keyboard.press("9");
+  await page.keyboard.press("k");
+  await expect(log(page).first()).toContainText("New goalkeeper, #3 Player 5-3");
+  await page.keyboard.press("Control+z");
+  await synced(page);
+  expect((await events()).map((e) => `${e.type}${e.voided ? " undone" : ""}`).sort()).toEqual(["keeper", "keeper undone"]);
+  await page.reload();
+  await expect(inGoal).toContainText("Player 4-4");
+});
+
 test("nothing is lost or doubled offline", async ({ context, baseURL }) => {
   await playMatch(1, "first_half", admin);
   const page = await open(context, admin, baseURL!, "/console/1");

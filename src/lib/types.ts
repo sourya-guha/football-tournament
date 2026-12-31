@@ -15,7 +15,7 @@ export type Pick = "win" | "loss";
  */
 export type EventType =
   | "goal" | "penalty_goal" | "penalty_miss" | "own_goal" | "shot" | "shot_on_target" | "save" | "foul"
-  | "yellow" | "red" | "corner" | "offside" | "sub" | "possession" | "shootout_scored" | "shootout_missed";
+  | "yellow" | "red" | "corner" | "offside" | "sub" | "keeper" | "possession" | "shootout_scored" | "shootout_missed";
 
 export interface Team {
   id: number;

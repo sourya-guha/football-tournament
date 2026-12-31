@@ -1,6 +1,6 @@
 import type { AwardKind, LineupEntry, Match, MatchEvent, Position } from "../types";
 import { countedEvents } from "./score";
-import { inOrder, playerStats, playingTime, replayPitch, type PlayerStats } from "./stats";
+import { inOrder, playerStats, playingTime, replayKeepers, replayPitch, type PlayerStats } from "./stats";
 
 /*
  * An order of merit for each player's award, to help the admin choose. It is advice and decides nothing.
@@ -15,11 +15,17 @@ export type PlayerAward = Exclude<AwardKind, "winner" | "runner-up">;
 
 export interface AwardFigures extends PlayerStats {
   position: Position;
-  /** Matches with at least half the playing time on the pitch, and no goal let in during it. */
+  /**
+   * Matches in which the team let in no goal at all, for whoever was on for at least half of the playing time.
+   * A goalkeeper (by position) who kept goal gets it only as the one who was in goal longest.
+   */
   cleanSheets: number;
   /** Goals let in while on the pitch. */
   conceded: number;
-  /** The same two for time spent in goal. Null for a player who never kept goal. */
+  /**
+   * For time spent in goal. A clean sheet goes to one goalkeeper a match, the one in goal longest, and only if the team
+   * let in no goal at all. Null for a player who never kept goal.
+   */
   inGoal: { minutes: number; cleanSheets: number; letIn: number } | null;
   /** Fantasy Premier League points. */
   rating: number;
@@ -33,27 +39,32 @@ function defending(match: Match, lineups: LineupEntry[], events: MatchEvent[], n
   const pitch = new Map<string, Spell>();
   const goal = new Map<string, Spell>();
   const on = new Map<string, { teamId: number; from: number }>();
+  /** Who is in goal, and since when. */
   const keepers = new Map<number, { playerId: string; from: number }>();
+  /** Everyone who kept goal, by team, the starter first. */
+  const kept = new Map<number, Set<string>>();
+  const beatenTeams = new Set<number>();
   const add = (to: Map<string, Spell>, id: string, ms: number, letIn: number) => {
     const spell = to.get(id) ?? { ms: 0, letIn: 0 };
     to.set(id, { ms: spell.ms + Math.max(0, ms), letIn: spell.letIn + letIn });
   };
-  const keeps = (teamId: number, playerId: string, from: number) => {
-    keepers.set(teamId, { playerId, from });
+  const inGoal = (teamId: number, playerId: string | null, at: number) => {
+    const old = keepers.get(teamId);
+    if (old) add(goal, old.playerId, at - old.from, 0);
+    keepers.delete(teamId);
+    if (playerId === null) return;
+    keepers.set(teamId, { playerId, from: at });
+    kept.set(teamId, (kept.get(teamId) ?? new Set()).add(playerId));
     add(goal, playerId, 0, 0);
   };
-  const leavesGoal = (teamId: number, at: number) => {
-    const keeper = keepers.get(teamId);
-    if (keeper) add(goal, keeper.playerId, at - keeper.from, 0);
-    keepers.delete(teamId);
-  };
 
-  const starters = lineups.filter((l) => l.matchId === match.id && l.isStarter);
-  for (const l of starters) if (l.isKeeper) keeps(l.teamId, l.playerId, 0);
   // Who came on and went off, by event, so that goals can be laid beside it below.
   const changes = new Map<MatchEvent | null, { playerId: string; teamId: number; on: boolean }[]>();
   replayPitch(match, lineups, events, (playerId, teamId, isOn, event) =>
     changes.set(event, [...(changes.get(event) ?? []), { playerId, teamId, on: isOn }]));
+  const keeperChanges = new Map<MatchEvent | null, { teamId: number; playerId: string | null }[]>();
+  replayKeepers(match, lineups, events, (teamId, playerId, event) =>
+    keeperChanges.set(event, [...(keeperChanges.get(event) ?? []), { teamId, playerId }]));
   const apply = (event: MatchEvent | null, at: number) => {
     for (const c of changes.get(event) ?? []) {
       if (c.on) on.set(c.playerId, { teamId: c.teamId, from: at });
@@ -62,31 +73,37 @@ function defending(match: Match, lineups: LineupEntry[], events: MatchEvent[], n
         on.delete(c.playerId);
       }
     }
+    for (const k of keeperChanges.get(event) ?? []) inGoal(k.teamId, k.playerId, at);
   };
   apply(null, 0);
-  /** The keeper who was sent off, and so whose place in goal the next one takes. */
-  const emptied = new Map<number, string>();
   for (const e of inOrder(countedEvents(match, events))) {
-    const at = time.at(e);
-    apply(e, at);
-    if ((e.type === "sub" || e.type === "red") && keepers.get(e.teamId)?.playerId === e.playerId) {
-      leavesGoal(e.teamId, at);
-      if (e.type === "red" && e.playerId) emptied.set(e.teamId, e.playerId);
-      else if (e.relatedPlayerId) keeps(e.teamId, e.relatedPlayerId, at);
-    } else if (e.type === "sub" && e.playerId !== null && emptied.get(e.teamId) === e.playerId && e.relatedPlayerId) {
-      emptied.delete(e.teamId);
-      keeps(e.teamId, e.relatedPlayerId, at);
-    }
+    apply(e, time.at(e));
     const other = e.teamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId;
     const beaten = e.type === "own_goal" ? e.teamId : e.type === "goal" || e.type === "penalty_goal" ? other : null;
     if (beaten === null) continue;
+    beatenTeams.add(beaten);
     for (const [playerId, p] of on) if (p.teamId === beaten) add(pitch, playerId, 0, 1);
     const keeper = keepers.get(beaten);
     if (keeper) add(goal, keeper.playerId, 0, 1);
   }
   for (const [playerId, p] of on) add(pitch, playerId, time.total - p.from, 0);
-  for (const teamId of [...keepers.keys()]) leavesGoal(teamId, time.total);
-  return { pitch, goal, isClean: (s: Spell) => s.letIn === 0 && s.ms > 0 && s.ms * 2 >= time.total };
+  for (const teamId of [...keepers.keys()]) inGoal(teamId, null, time.total);
+
+  /** Of each team that let nothing in, the player in goal longest. Level on time, the one who was there first. */
+  const cleanKeepers = new Set<string>();
+  for (const [teamId, players] of kept) {
+    if (beatenTeams.has(teamId)) continue;
+    const longest = [...players].reduce((a, b) => (goal.get(b)!.ms > goal.get(a)!.ms ? b : a));
+    if (goal.get(longest)!.ms > 0) cleanKeepers.add(longest);
+  }
+  const teams = new Map(lineups.filter((l) => l.matchId === match.id).map((l) => [l.playerId, l.teamId]));
+  for (const c of [...changes.values()].flat()) teams.set(c.playerId, c.teamId);
+  /** On for at least half of a match in which the team let nothing in. */
+  const cleanOnPitch = (playerId: string) => {
+    const { ms } = pitch.get(playerId)!;
+    return !beatenTeams.has(teams.get(playerId)!) && ms > 0 && ms * 2 >= time.total;
+  };
+  return { pitch, goal, cleanKeepers, cleanOnPitch };
 }
 
 /** Fantasy Premier League points, without the ones it gives for playing time by the clock of an 11-a-side match. */
@@ -112,20 +129,21 @@ export function awardFigures(
   const goalMs = new Map<string, number>();
   for (const match of matches) {
     if (match.status === "scheduled" || match.walkoverWinnerId !== null) continue;
-    const { pitch, goal, isClean } = defending(match, inThese, events, nowMs);
+    const { pitch, goal, cleanKeepers, cleanOnPitch } = defending(match, inThese, events, nowMs);
     const over = match.status === "finished";
     for (const [playerId, spell] of pitch) {
       const f = totals.get(playerId);
       if (!f) continue;
       f.conceded += spell.letIn;
-      if (over && isClean(spell)) f.cleanSheets++;
+      const asKeeper = f.position === "GK" && goal.has(playerId);
+      if (over && (cleanKeepers.has(playerId) || (!asKeeper && cleanOnPitch(playerId)))) f.cleanSheets++;
     }
     for (const [playerId, spell] of goal) {
       const f = totals.get(playerId);
       if (!f) continue;
       f.inGoal ??= { minutes: 0, cleanSheets: 0, letIn: 0 };
       f.inGoal.letIn += spell.letIn;
-      if (over && isClean(spell)) f.inGoal.cleanSheets++;
+      if (over && cleanKeepers.has(playerId)) f.inGoal.cleanSheets++;
       goalMs.set(playerId, (goalMs.get(playerId) ?? 0) + spell.ms);
       f.inGoal.minutes = Math.floor(goalMs.get(playerId)! / 60_000);
     }

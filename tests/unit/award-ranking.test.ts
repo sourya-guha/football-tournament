@@ -27,11 +27,62 @@ describe("awardFigures", () => {
     expect(f.get("4-8")).toMatchObject({ cleanSheets: 0, appearances: 0 });
   });
 
-  it("counts only goals let in while on, and needs half the match for a clean sheet", () => {
+  it("counts only goals let in while on, and gives no clean sheet once the team lets one in", () => {
     // Keeper 1 is off after 5 minutes with nothing let in. Keeper 7 plays 21 and lets one in.
     const f = figures([e("sub", 4, 1, 5, { relatedPlayerId: "4-7" }), e("goal", 5, 5, 8)]);
     expect(f.get("4-1")).toMatchObject({ cleanSheets: 0, conceded: 0, inGoal: { minutes: 5, cleanSheets: 0, letIn: 0 } });
     expect(f.get("4-7")!.inGoal).toEqual({ minutes: 21, cleanSheets: 0, letIn: 1 });
+  });
+
+  const sheets = (events: MatchEvent[], ...ids: string[]) => {
+    const f = figures(events);
+    return ids.map((id) => f.get(id)?.inGoal?.cleanSheets ?? 0);
+  };
+  const change = (n: number, minute: number, over: Partial<MatchEvent> = {}) => e("keeper", 4, n, minute, over);
+
+  it("gives the clean sheet to the goalkeeper who was in goal longest", () => {
+    expect(sheets([e("sub", 4, 1, 5, { relatedPlayerId: "4-7" })], "4-1", "4-7")).toEqual([0, 1]);
+    expect(sheets([e("sub", 4, 1, 5, { half: 2, relatedPlayerId: "4-7" })], "4-1", "4-7")).toEqual([1, 0]);
+    // Level at half time each: the starter.
+    expect(sheets([e("sub", 4, 1, 0, { half: 2, relatedPlayerId: "4-7" })], "4-1", "4-7")).toEqual([1, 0]);
+    // Several spells add up: 1 has 5 + 6 minutes, 7 has 15.
+    expect(sheets([e("sub", 4, 1, 5, { relatedPlayerId: "4-7" }), e("sub", 4, 7, 7, { half: 2, relatedPlayerId: "4-1" })], "4-1", "4-7")).toEqual([0, 1]);
+  });
+
+  it("gives nobody a clean sheet if the team let one in, before or after the change", () => {
+    for (const minute of [2, 12]) {
+      const f = figures([e("sub", 4, 1, 8, { relatedPlayerId: "4-7" }), e("goal", 5, 5, minute)]);
+      for (const id of ["4-1", "4-7"]) expect(f.get(id)).toMatchObject({ cleanSheets: 0, inGoal: { cleanSheets: 0 } });
+      expect(f.get("4-2")!.cleanSheets).toBe(0);
+      expect(f.get("5-1")!.cleanSheets).toBe(1);
+    }
+    expect(sheets([e("own_goal", 4, 2, 3)], "4-1")).toEqual([0]);
+    expect(sheets([e("goal", 5, 5, 3, { voided: true })], "4-1")).toEqual([1]);
+  });
+
+  it("follows a swap between two players on the pitch", () => {
+    // 4 goes in goal after 5 minutes, and 1 plays on outfield.
+    const f = figures([change(4, 5), e("goal", 5, 5, 8), e("save", 4, 4, 9)]);
+    expect(f.get("4-1")).toMatchObject({ minutesPlayed: 26, conceded: 1, inGoal: { minutes: 5, letIn: 0 } });
+    expect(f.get("4-4")).toMatchObject({ minutesPlayed: 26, inGoal: { minutes: 21, letIn: 1 } });
+    const clean = figures([change(4, 5)]);
+    expect(clean.get("4-4")).toMatchObject({ cleanSheets: 1, inGoal: { cleanSheets: 1 } });
+    expect(clean.get("4-1")).toMatchObject({ cleanSheets: 0, inGoal: { cleanSheets: 0 } });
+    // A defender who only helped out keeps the one for defending.
+    expect(figures([change(2, 5), change(1, 8)]).get("4-2")).toMatchObject({ cleanSheets: 1, inGoal: { minutes: 3, cleanSheets: 0 } });
+    expect(sheets([{ ...change(4, 5), voided: true }], "4-1", "4-4")).toEqual([1, 0]);
+  });
+
+  it("puts someone else in goal than the sub who came on for the goalkeeper", () => {
+    const f = figures([e("sub", 4, 1, 5, { relatedPlayerId: "4-8" }), change(4, 5, { occurredAt: at("09:59") }), e("goal", 5, 5, 8)]);
+    expect(f.get("4-8")!.inGoal).toMatchObject({ minutes: 0, letIn: 0 });
+    expect(f.get("4-4")!.inGoal).toMatchObject({ minutes: 21, letIn: 1 });
+  });
+
+  it("lets an outfield player go in goal after the keeper's red card, and stay there", () => {
+    const f = figures([e("red", 4, 1, 2), change(4, 3), e("sub", 4, 1, 0, { half: 2, relatedPlayerId: "4-7" })]);
+    expect(f.get("4-4")!.inGoal).toMatchObject({ minutes: 23, cleanSheets: 1 });
+    expect(f.get("4-7")!.inGoal).toBeNull();
   });
 
   it("puts nobody in goal after the keeper's red card until someone takes the place", () => {

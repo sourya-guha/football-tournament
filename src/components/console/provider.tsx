@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { QueueSnapshot } from "@/lib/offline/queue";
 import { queueStatusText, useQueue, useQueueStatus } from "@/lib/offline/use-queue";
-import { onPitch } from "@/lib/tournament";
+import { onPitch, replayKeepers } from "@/lib/tournament";
 import type { Player, Team } from "@/lib/types";
 import { useToast } from "@/components/ui";
 import { applyQueue, type Merged } from "./merge";
@@ -83,6 +83,8 @@ export interface MatchView extends Merged {
   player: (id: string | null) => Player | null;
   /** On the pitch now, by jersey number. */
   pitch: (teamId: number) => Player[];
+  /** Who is in goal now, or null after a red card until someone takes the place. */
+  keeper: (teamId: number) => string | null;
   /** Everyone else who may still come on. Players who arrive late count too, line-up or not. */
   bench: (teamId: number) => Player[];
   /** Places lost to a red card and still empty, and how much longer they must stay so. */
@@ -95,6 +97,7 @@ export function buildView(state: ConsoleState, merged: Merged, nowMs: number): M
   const { match, events } = merged;
   const everyone = new Map([...state.removedPlayers, ...state.players].map((p) => [p.id, p]));
   const pitch = onPitch(match, state.lineups, events, nowMs);
+  const keepers = replayKeepers(match, state.lineups, events);
   const on = new Set([...pitch.home.playerIds, ...pitch.away.playerIds]);
   const suspended = [...pitch.home.suspended, ...pitch.away.suspended];
   const off = new Set(suspended.map((s) => s.playerId));
@@ -108,6 +111,7 @@ export function buildView(state: ConsoleState, merged: Merged, nowMs: number): M
     away: state.teams.find((t) => t.id === match.awayTeamId) ?? null,
     player: (id) => (id === null ? null : (everyone.get(id) ?? null)),
     pitch: (teamId) => pick(on, teamId),
+    keeper: (teamId) => keepers.get(teamId) ?? null,
     bench: (teamId) => pick(benched, teamId),
     suspended: (teamId) => suspended.flatMap(({ playerId, leftMs }) => {
       const player = everyone.get(playerId);

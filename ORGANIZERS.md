@@ -37,10 +37,15 @@ For the people who run the matches. Each needs an **Admin** account, and shouldn
 | T | Shot on target | C | Corner |
 | S | Shot off target | X | Substitution |
 | V | Save | B | Ball changes side |
+| K | Change goalkeeper | | |
 
 Left team players: **1 to 6**. Right team players: **7 8 9 0 - =**. Whole team: **Q** left, **E** right. **Ctrl+Z** undoes the last event.
 
 A goal already counts as a shot on target, so do not record both. For an own goal, choose the player who put it in their own net.
+
+**Goalkeeper.** Whoever comes on for the goalkeeper goes in goal by itself. If two players on the pitch swap instead, press **Change goalkeeper** above that team's bench (or **K**), then the player who goes in goal. Never record a swap as a substitution. If the sub for the goalkeeper plays outfield, record the substitution first, then **Change goalkeeper**. The goalkeeper's tile has a small goal on it.
+
+A clean sheet means the team let in no goal in the whole match. It goes to the goalkeeper who was in goal longest.
 
 ## When something goes wrong
 

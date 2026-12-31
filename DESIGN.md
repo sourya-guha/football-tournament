@@ -234,6 +234,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 
 - One active gamble per team, enforced by the database.
 - `related_player_id` is the assister on a goal, or the player coming on in a substitution.
+- A `keeper` event says `player_id` goes in goal, for a swap between players already on the pitch. Without one, the sub for a goalkeeper takes their place.
 - Own goals are stored against the player's own team and scored for the opponent.
 - Shootout kicks are `match_events` and never count towards goals or top scorer.
 - Knockout teams are filled in when an admin confirms the final table, so later corrections cannot silently change the bracket.

@@ -186,7 +186,7 @@ function figures(kind: AwardKind, s: AwardFigures | null): string {
 /** What the order goes by. */
 const STANDARD: Partial<Record<AwardKind, string>> = {
   "golden-boot": "Ranked as at the World Cup: most goals, then assists, then fewer minutes played.",
-  "golden-glove": "Goalkeepers ranked by clean sheets, then goals let in per match, then the share of shots saved.",
+  "golden-glove": "Goalkeepers ranked by clean sheets (no goal let in all match, for whoever was in goal longest), then goals let in per match, then the share of shots saved.",
   playmaker: "Ranked as in the Premier League: most assists, then fewer minutes played.",
   defender: "Defenders ranked by clean sheets, then goals let in while on the pitch, then goals and assists.",
   mvp: "Ranked by points, as in Fantasy Premier League: goals, assists, clean sheets and saves add, cards and goals let in take away.",

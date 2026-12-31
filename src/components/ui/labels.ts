@@ -15,6 +15,7 @@ export const EVENT_LABELS: Record<EventType, string> = {
   corner: "Corner",
   offside: "Offside",
   sub: "Substitution",
+  keeper: "New goalkeeper",
   possession: "Possession",
   shootout_scored: "Shootout penalty scored",
   shootout_missed: "Shootout penalty missed",

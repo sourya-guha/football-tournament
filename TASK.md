@@ -276,3 +276,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 29 Dec 2026 | Admins can no longer make accounts. New accounts and forgotten passwords go through a mailed link (Nodemailer and EJS); a new password logs out every other device at once |
 | 30 Dec 2026 | The Organizers page redrawn as a coach's tactics board, as the user approved in the design: big photos, chalk pitch lines, and for each role what it does and when to go to them |
 | 31 Dec 2026 | The patron, Chandrajit Ghosh, added at the end of the Organizers page |
+| 31 Dec 2026 | A "Change goalkeeper" button in the console, and the clean sheet rule the user chose: none if the team lets in any goal, otherwise the goalkeeper who was in goal longest |

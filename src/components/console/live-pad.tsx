@@ -19,6 +19,8 @@ type Mode =
   | { kind: "event"; type: EventType; at: Stamp }
   | { kind: "assist"; eventId: string; teamId: number; scorerId: string; at: Stamp }
   | { kind: "sub"; teamId: number; offId: string | null; onId: string | null; at: Stamp }
+  /** Who goes in goal, of the players already on. */
+  | { kind: "keeper"; teamId: number; at: Stamp }
   /** Filling the place of someone sent off, once their 10 minutes are over. */
   | { kind: "return"; teamId: number; offId: string; at: Stamp };
 
@@ -55,6 +57,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
     mode.kind === "assist" ? view.pitch(mode.teamId).filter((p) => p.id !== mode.scorerId)
     : mode.kind === "return" ? [...view.suspended(mode.teamId).filter((s) => s.player.id === mode.offId).map((s) => s.player), ...view.bench(mode.teamId)]
     : mode.kind === "sub" ? (mode.offId ? view.bench(mode.teamId) : view.pitch(mode.teamId))
+    : mode.kind === "keeper" ? view.pitch(mode.teamId).filter((p) => p.id !== view.keeper(mode.teamId))
     : null;
 
   function keyOf(p: Player): string | undefined {
@@ -78,8 +81,16 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
     else setMode({ kind: "sub", teamId, at, offId: isOn(p) ? p.id : null, onId: isOn(p) ? null : p.id });
   }
 
+  function putInGoal(p: Player, at: Stamp) {
+    if (isOn(p) && view.keeper(p.teamId) !== p.id) return save("keeper", p.teamId, p.id, at);
+    setLast(isOn(p) ? `${playerText(p)} is already in goal.` : `${playerText(p)} is on the bench. Record the substitution first.`);
+    setMode(IDLE);
+  }
+
   function pressEvent(type: EventType) {
     const at = recorder.stamp();
+    if (type === "keeper" && mode.kind === "team") return setMode({ kind: "keeper", teamId: mode.teamId, at });
+    if (type === "keeper" && mode.kind === "player") return putInGoal(player(mode.playerId)!, at);
     if (type === "sub") return substitute(mode.kind === "player" ? mode.teamId : 0, mode.kind === "player" ? player(mode.playerId) : null, at);
     if (mode.kind === "player") return save(type, mode.teamId, mode.playerId, at);
     if (mode.kind === "team" && !needsPlayer(type)) return save(type, mode.teamId, null, at);
@@ -96,9 +107,11 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
         setLast(`${eventClock(mode.at, match)} ${eventText({ type: "goal", playerId: mode.scorerId, relatedPlayerId: p.id }, player)}.`);
         return setMode(IDLE);
       }
+      if (mode.kind === "keeper") return putInGoal(p, mode.at);
       if (mode.kind === "return") return save("sub", mode.teamId, mode.offId, mode.at, p.id);
       if (mode.kind === "sub") return save("sub", mode.teamId, mode.offId ?? p.id, mode.at, mode.offId ? p.id : mode.onId);
     }
+    if (mode.kind === "event" && mode.type === "keeper") return putInGoal(p, mode.at);
     if (mode.kind === "event") return mode.type === "sub" ? substitute(p.teamId, p, mode.at) : save(mode.type, p.teamId, p.id, mode.at);
     setMode(mode.kind === "player" && mode.playerId === p.id ? IDLE : { kind: "player", teamId: p.teamId, playerId: p.id });
   }
@@ -106,6 +119,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
   function pressTeam(teamId: number) {
     if (centre) onNeedPad?.();
     if (mode.kind === "event" && !needsPlayer(mode.type)) return save(mode.type, teamId, null, mode.at);
+    if (mode.kind === "event" && mode.type === "keeper") return setMode({ kind: "keeper", teamId, at: mode.at });
     setMode(mode.kind === "team" && mode.teamId === teamId ? IDLE : { kind: "team", teamId });
   }
 
@@ -145,9 +159,10 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
       case "team": return { text: `${mode.teamId === home.id ? home.name : away.name}, no player named: what happened?`, cancel: "Clear" };
       case "event": {
         const label = PAD_EVENTS.find((e) => e.type === mode.type)?.label ?? "";
-        return { text: mode.type === "sub" ? "Substitution: who goes off?" : needsPlayer(mode.type) ? `${label}: who?` : `${label}: which player or team?`, cancel: "Cancel" };
+        return { text: mode.type === "sub" ? "Substitution: who goes off?" : mode.type === "keeper" ? "Who goes in goal?" : needsPlayer(mode.type) ? `${label}: who?` : `${label}: which player or team?`, cancel: "Cancel" };
       }
       case "assist": return { text: `Goal saved. Who assisted ${playerText(player(mode.scorerId))}?`, cancel: "No assist" };
+      case "keeper": return { text: `Who goes in goal for ${mode.teamId === home.id ? home.name : away.name}?`, cancel: "Cancel" };
       case "return": return { text: `Who comes on? ${playerText(player(mode.offId))} may return too.`, cancel: "Cancel" };
       case "sub": return {
         text: mode.offId ? `Who comes on for ${playerText(player(mode.offId))}?` : `Who goes off for ${playerText(player(mode.onId))}?`,
@@ -169,6 +184,11 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
       onTeam={() => pressTeam(team.id)}
       onPlayer={pressPlayer}
       onReturn={(offId) => { if (centre) onNeedPad?.(); setMode({ kind: "return", teamId: team.id, offId, at: recorder.stamp() }); }}
+      changingKeeper={mode.kind === "keeper" && mode.teamId === team.id}
+      onKeeper={() => {
+        if (centre) onNeedPad?.();
+        setMode(mode.kind === "keeper" && mode.teamId === team.id ? IDLE : { kind: "keeper", teamId: team.id, at: recorder.stamp() });
+      }}
     />
   );
 
@@ -186,7 +206,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
               )}
             </div>
             <div role="group" aria-label="Events" className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4">
-              {PAD_EVENTS.map((e) => {
+              {PAD_EVENTS.filter((e) => e.type !== "keeper").map((e) => {
                 const armed = mode.kind === "event" && mode.type === e.type;
                 return (
                   <button
@@ -237,7 +257,7 @@ export function LivePad({ view, home, away, recorder, top, centre, onNeedPad, lo
 
 const halfOf = (status: string) => (status === "first_half" || status === "half_time" ? 1 : 2);
 
-function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyOf, onTeam, onPlayer, onReturn }: {
+function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyOf, onTeam, onPlayer, onReturn, changingKeeper, onKeeper }: {
   view: MatchView;
   team: Team;
   teamKey: string;
@@ -248,10 +268,13 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
   onTeam: () => void;
   onPlayer: (p: Player) => void;
   onReturn: (offId: string) => void;
+  changingKeeper: boolean;
+  onKeeper: () => void;
 }) {
   const pitch = view.pitch(team.id);
   const bench = view.bench(team.id);
   const suspended = view.suspended(team.id);
+  const keeper = view.keeper(team.id);
   /** Asked who fills the place, the player who was sent off is an answer too. */
   const returning = suspended.filter((s) => choices?.some((c) => c.id === s.player.id));
   const booked = new Set(view.events.filter((e) => !e.voided && e.type === "yellow").map((e) => e.playerId));
@@ -274,6 +297,7 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
       >
         <span className="figures w-6 shrink-0 text-right text-lg">{p.jerseyNo}</span>
         <span className="line-clamp-2 min-w-0 flex-1 leading-5 break-words">{p.name}</span>
+        {p.id === keeper && <Icon name="keeper" title="In goal" size={20} />}
         {booked.has(p.id) && <Icon name="yellow" title="Booked" size={18} />}
         {key && <Kbd>{key}</Kbd>}
       </button>
@@ -301,8 +325,10 @@ function TeamColumn({ view, team, teamKey, teamSelected, selected, choices, keyO
         <Kbd>{teamKey}</Kbd>
       </button>
       <div role="group" aria-label={`${team.name} on the pitch`} className="grid shrink-0 grid-cols-2 gap-2">{pitch.map(tile)}</div>
-      <div className="flex shrink-0 items-center justify-between text-sm text-muted">
-        <h2>Bench</h2>
+      <div className="flex shrink-0 items-center gap-2 text-sm text-muted">
+        <h2 className="flex-1">Bench</h2>
+        <Button size="console" variant="quiet" aria-pressed={changingKeeper} onClick={onKeeper}
+          className={cx("text-sm", changingKeeper && "border-action! bg-action! text-on-action!")}>Change goalkeeper</Button>
         <AddPlayer matchId={view.match.id} team={team} />
       </div>
       <div role="group" aria-label={`${team.name} bench`} className="grid min-h-0 auto-rows-max grid-cols-2 gap-2 overflow-y-auto">

@@ -16,6 +16,7 @@ it("gives every key one meaning", () => {
 it("reads shortcuts", () => {
   expect(press("g")).toEqual({ kind: "event", type: "goal" });
   expect(press("X")).toEqual({ kind: "event", type: "sub" });
+  expect(press("k")).toEqual({ kind: "event", type: "keeper" });
   expect(press("=")).toEqual({ kind: "player", index: 11 });
   expect(press("q")).toEqual({ kind: "team", side: "home" });
   expect(press("Escape")).toEqual({ kind: "cancel" });
