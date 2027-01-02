@@ -7,7 +7,7 @@ import { useLive } from "../live/live-provider";
 const SHOWN = 4;
 /** By team id, in the order they are shown. */
 const POSTERS: [teamId: number, file: string][] = [
-  [2, "khela-hobe"], [5, "gooners"], [4, "inter-mommy"], [3, "revengers"], [6, "comeback-11"], [1, "np-oh-yeah"],
+  [2, "khela-hobe"], [5, "gooners"], [4, "inter-mommy"], [3, "revengers"], [6, "comeback-11-champions"], [1, "np-oh-yeah"],
 ];
 
 export type StripPicture = Pick<GalleryPhoto, "id" | "smallUrl" | "caption">;

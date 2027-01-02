@@ -25,4 +25,7 @@ export const TROPHIES = [
 ];
 export const MOTM = info("motm", "Man of the Match", 1068, "");
 
+/** The awards two players may share. The database checks this too. */
+export const canShare = (kind: AwardKind) => kind === "golden-boot" || kind === "defender";
+
 export const awardInfo = (kind: AwardKind): AwardInfo => [...CUPS, ...TROPHIES, MOTM].find((a) => a.kind === kind)!;

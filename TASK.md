@@ -277,3 +277,4 @@ If time runs short, cut 7.15b (the pictures stay), then 7.15, then the gallery's
 | 30 Dec 2026 | The Organizers page redrawn as a coach's tactics board, as the user approved in the design: big photos, chalk pitch lines, and for each role what it does and when to go to them |
 | 31 Dec 2026 | The patron, Chandrajit Ghosh, added at the end of the Organizers page |
 | 31 Dec 2026 | A "Change goalkeeper" button in the console, and the clean sheet rule the user chose: none if the team lets in any goal, otherwise the goalkeeper who was in goal longest |
+| 2 Jan 2027 | Golden Boot and Best Defender can be shared by two players; the champions' own photo is now the Comeback 11 poster |

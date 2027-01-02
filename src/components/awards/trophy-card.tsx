@@ -10,6 +10,7 @@ import { cx } from "../ui/cx";
 import styles from "./awards.module.css";
 import type { AwardInfo } from "./kinds";
 import type { ShownAward } from "./types";
+import { WinnerNames } from "./winner-names";
 
 /** Moved further than this, in px, it was a drag and not a click. */
 const DRAG_PX = 8;
@@ -35,8 +36,7 @@ export function TrophyCard({ info, award, fresh, big = false, heading: Heading =
           <Heading className={cx("font-headline leading-[1.02] font-extrabold", big ? "text-[clamp(2.375rem,6vw,4rem)]" : "text-[clamp(1.3125rem,2.6vw,1.6875rem)]")}>{info.name}</Heading>
           {award ? (
             <div key={award.id} className={cx(styles.name, "leading-tight", big && "text-lg")}>
-              <p className="font-bold text-trophy">{award.winner}</p>
-              {award.detail && <p>{award.detail}</p>}
+              <WinnerNames award={award} />
             </div>
           ) : (
             <p className={cx("leading-tight", big && "text-lg")}>To be announced</p>

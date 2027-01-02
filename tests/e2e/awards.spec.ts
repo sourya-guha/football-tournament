@@ -42,10 +42,10 @@ test("an admin chooses, announces, corrects and withdraws, and viewers see only 
   const dialog = page.getByRole("dialog");
   await award(page, "golden-boot").getByRole("button", { name: "Choose Golden Boot" }).click();
   await expect(dialog).toContainText("Nobody chosen yet.");
-  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "Announce", exact: true })).toBeDisabled();
   await dialog.getByLabel("Find a player").fill("secret");
-  await dialog.getByRole("radio", { name: /Secret Winner/ }).check();
+  await dialog.getByRole("checkbox", { name: /Secret Winner/ }).check();
   await dialog.getByLabel("Line under the name").fill("6 goals");
   await shot(page, "awards-choose");
   await dialog.getByRole("button", { name: "Save, announce later" }).click();
@@ -74,8 +74,9 @@ test("an admin chooses, announces, corrects and withdraws, and viewers see only 
   await expect(visitor.locator("[data-fresh]")).toHaveCount(0); // old news
 
   await award(page, "golden-boot").getByRole("button", { name: "Change Golden Boot" }).click();
+  await dialog.getByRole("checkbox", { name: /Secret Winner/ }).uncheck();
   await dialog.getByLabel("Find a player").fill("Player 5-2");
-  await dialog.getByRole("radio", { name: /Player 5-2/ }).check();
+  await dialog.getByRole("checkbox", { name: /Player 5-2/ }).check();
   await dialog.getByRole("button", { name: "Save correction" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(award(page, "golden-boot")).toContainText("Player 5-2");
@@ -92,6 +93,35 @@ test("an admin chooses, announces, corrects and withdraws, and viewers see only 
 
   const actions = await sql<{ action: string; actor: string }>("select action, actor from public.audit_log where action like '%_award' order by id");
   expect(actions).toEqual(["choose_award", "announce_award", "correct_award", "withdraw_award"].map((action) => ({ action, actor: admin.id })));
+});
+
+test("two players share the Golden Boot, and both names show everywhere", async ({ browser, context, baseURL }, info) => {
+  await addSession(context, admin, baseURL!);
+  const page = await context.newPage();
+  await page.goto("/awards");
+  await award(page, "golden-boot").getByRole("button", { name: "Choose Golden Boot" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox", { name: /Secret Winner/ }).check();
+  await dialog.getByRole("checkbox", { name: /Player 5-2/ }).check();
+  await expect(dialog).toContainText("Secret Winner and Player 5-2 share it.");
+  await expect(dialog.getByRole("checkbox", { name: /Player 5-3/ })).toBeDisabled();
+  await dialog.getByLabel("Line under the name").fill("6 goals each");
+  await shot(page, "awards-share");
+  await dialog.getByRole("button", { name: "Announce Secret Winner and Player 5-2" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const visitor = await (await browser.newContext({ ...info.project.use, baseURL })).newPage();
+  for (const path of ["/awards", "/awards/golden-boot", "/"]) {
+    await visitor.goto(path);
+    const place = path === "/awards/golden-boot" ? visitor.getByRole("main") : award(visitor, "golden-boot");
+    for (const text of ["Secret Winner", "Inter Mommy", "Player 5-2", "Gooners FC", "6 goals each"]) await expect(place).toContainText(text);
+    expect(await visitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await shot(visitor, `awards-shared-${path.replaceAll("/", "") || "home"}`);
+  }
+
+  // The other awards still go to one player.
+  await award(page, "mvp").getByRole("button", { name: "Choose MVP" }).click();
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
 });
 
 test("a captain gets no controls and no private choices", async ({ context, baseURL }) => {

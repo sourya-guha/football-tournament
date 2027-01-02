@@ -6,7 +6,7 @@ import type { ServerResult } from "@/lib/server/errors";
 import { savePct, type AwardFigures } from "@/lib/tournament";
 import type { AwardKind } from "@/lib/types";
 import { Button, Field, Input, Sheet, StatusMessage, useToast } from "../ui";
-import { awardInfo } from "./kinds";
+import { awardInfo, canShare } from "./kinds";
 import type { AwardChoice } from "./types";
 
 type Answer<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -35,7 +35,8 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
 }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<AwardChoice | null>(null);
-  const [winnerId, setWinnerId] = useState<string | null>(null);
+  /** One, or two for an award that can be shared. */
+  const [winnerIds, setWinnerIds] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
   const toast = useToast();
   const { name, noteHint } = awardInfo(kind);
   const team = kind === "winner" || kind === "runner-up";
+  const shares = canShare(kind);
   const title = about ? `${name}, ${about}` : name;
 
   async function load() {
@@ -56,7 +58,7 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
     if (mine !== opening.current) return;
     if (!result.ok) return setError(result.error);
     setChoice(result.data);
-    setWinnerId(result.data.award?.winnerId ?? null);
+    setWinnerIds([result.data.award?.winnerId, result.data.award?.secondId].filter((id) => id != null));
     setNote(result.data.award?.note ?? "");
   }
   function show() {
@@ -92,21 +94,23 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
   }
 
   const award = choice?.award ?? null;
-  const winner = choice?.candidates.find((c) => c.id === winnerId) ?? null;
-  const save = (announce: boolean) => winner && change(
-    () => saveAwardAction({ kind, matchId, winnerId: winner.id, note, announce, seen: award?.seen ?? null }),
-    award?.announced ? `Corrected. ${title}: ${winner.name}.` : announce ? `Announced. ${title}: ${winner.name}.` : `Saved. Only admins can see it until it is announced.`,
+  const winners = (choice?.candidates ?? []).filter((c) => winnerIds.includes(c.id));
+  const [first, second] = winners;
+  const names = winners.map((w) => w.name).join(" and ");
+  const save = (announce: boolean) => first && change(
+    () => saveAwardAction({ kind, matchId, winnerId: first.id, secondId: second?.id ?? null, note, announce, seen: award?.seen ?? null }),
+    award?.announced ? `Corrected. ${title}: ${names}.` : announce ? `Announced. ${title}: ${names}.` : `Saved. Only admins can see it until it is announced.`,
   );
   const wanted = search.trim().toLowerCase();
-  const shown = (choice?.candidates ?? []).filter((c) => c.id === winnerId || `${c.name} ${c.detail}`.toLowerCase().includes(wanted));
+  const shown = (choice?.candidates ?? []).filter((c) => winnerIds.includes(c.id) || `${c.name} ${c.detail}`.toLowerCase().includes(wanted));
 
   return (
     <>
       <button type="button" className={className} disabled={disabled} onClick={show}>{children}</button>
       <Sheet open={open} onClose={close} title={title} footer={choice && (
         <>
-          <Button loading={busy} disabled={!winner} onClick={() => void save(true)}>
-            {award?.announced ? "Save correction" : winner ? `Announce ${winner.name}` : "Announce"}
+          <Button loading={busy} disabled={!first} onClick={() => void save(true)}>
+            {award?.announced ? "Save correction" : first ? `Announce ${names}` : "Announce"}
           </Button>
           {award?.announced ? (
             <Button variant={sure ? "danger" : "quiet"} disabled={busy} onBlur={() => setSure(false)}
@@ -114,7 +118,7 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
               {sure ? "Withdraw for everyone" : "Withdraw"}
             </Button>
           ) : (
-            <Button variant="quiet" disabled={!winner || busy} onClick={() => void save(false)}>Save, announce later</Button>
+            <Button variant="quiet" disabled={!first || busy} onClick={() => void save(false)}>Save, announce later</Button>
           )}
         </>
       )}>
@@ -128,11 +132,21 @@ export function AwardButton({ kind, matchId = null, about, className, disabled, 
               )}
               {STANDARD[kind] && <p className="text-sm">{STANDARD[kind]} It is only a guide: you choose.</p>}
               <fieldset>
-                <legend className="mb-2 font-semibold">{kind === "motm" ? "Players in this match, with their figures from it" : "Winner"}</legend>
+                <legend className="mb-2 font-semibold">{kind === "motm" ? "Players in this match, with their figures from it" : shares ? "Winner, or two who share it" : "Winner"}</legend>
+                {shares && (
+                  <p role="status" className="mb-2 text-sm">
+                    {second ? `${names} share it. Untick one to choose someone else.` : "Tick one player, or two if they share the award."}
+                  </p>
+                )}
                 <div className="flex flex-col">
                   {shown.map((c) => (
-                    <label key={c.id} className="flex min-h-tap-console items-center gap-3 border-b border-current/25 px-2 py-1 has-checked:outline-2 has-checked:-outline-offset-2">
-                      <input type="radio" name={`${kind}-${matchId}`} className="size-5 shrink-0" checked={c.id === winnerId} onChange={() => setWinnerId(c.id)} />
+                    <label key={c.id} className="flex min-h-tap-console items-center gap-3 border-b border-current/25 px-2 py-1 has-checked:outline-2 has-checked:-outline-offset-2 has-disabled:opacity-60">
+                      {shares ? (
+                        <input type="checkbox" className="size-5 shrink-0" checked={winnerIds.includes(c.id)} disabled={winners.length === 2 && !winnerIds.includes(c.id)}
+                          onChange={(e) => setWinnerIds(e.target.checked ? [...winnerIds, c.id] : winnerIds.filter((id) => id !== c.id))} />
+                      ) : (
+                        <input type="radio" name={`${kind}-${matchId}`} className="size-5 shrink-0" checked={winnerIds.includes(c.id)} onChange={() => setWinnerIds([c.id])} />
+                      )}
                       {!team && (
                         <span className="figures w-7 shrink-0 text-center text-xl">
                           {c.rank === null ? <span aria-hidden>{"\u2013"}</span> : <><span className="sr-only">Place </span>{c.rank}</>}

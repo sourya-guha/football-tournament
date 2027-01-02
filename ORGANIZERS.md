@@ -77,7 +77,7 @@ Group matches are 13 + 13 minutes. **Qualifier 1, Eliminator and Qualifier 2 are
 
 ## Awards and gallery
 
-- **Awards page:** press **Choose** under a trophy. Players are ranked by the usual standard for that award, with their figures, but you decide. Nobody else sees a choice until you announce it. You can correct or withdraw it later.
+- **Awards page:** press **Choose** under a trophy. Players are ranked by the usual standard for that award, with their figures, but you decide. Nobody else sees a choice until you announce it. You can correct or withdraw it later. **Golden Boot and Best Defender can have two winners:** tick both players, then announce.
 - **Gallery page:** choose pictures, add captions, then **Add to gallery**. They are public at once, so ask the people in them first.
 - **A player doesn't want to be on a poster:** open the team's page and hide the poster.
 

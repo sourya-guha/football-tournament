@@ -64,6 +64,7 @@ test("in each row the two teams come in from the sides and meet, and the page ne
 
 test("a late day shows expected times, with lunch and the break in their places", async ({ page }) => {
   await sql("update public.matches set delay_min = 10 where id = 2");
+  await sql("update public.matches set planned_at = planned_at + interval '10 years'"); // the cup is over, and this is about the morning before it
   await settle(page);
   await page.goto("/matches", FIRST_VISIT);
   await expect(page.locator("#match-1")).toContainText("9:20");

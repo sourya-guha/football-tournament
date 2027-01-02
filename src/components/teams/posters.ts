@@ -10,7 +10,7 @@ const POSTERS: Record<number, Poster> = {
   3: poster("revengers", 896, 1119),
   4: poster("inter-mommy", 900, 1350),
   5: poster("gooners", 768, 1280),
-  6: poster("comeback-11", 900, 900),
+  6: poster("comeback-11-champions", 864, 1152),
 };
 
 /**

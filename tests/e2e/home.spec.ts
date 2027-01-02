@@ -54,6 +54,7 @@ test("the score is the first thing seen in every state, with the table under it"
   await resetDb();
   const admin = await createUser("admin");
   await createSquads();
+  await sql("update public.matches set planned_at = planned_at + interval '10 years'"); // the cup is over, and this is about the morning before it
   await settle(page);
   await scoreFirst(page, "Boots & Brotherhood Cup", "[data-scoreboard='1']");
   await expect(page.getByTestId("countdown")).toBeInViewport();

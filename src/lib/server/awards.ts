@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { canShare } from "@/components/awards/kinds";
 import type { AwardChoice, Candidate, PickedAward, PublicAwards } from "@/components/awards/types";
 import { matchLabel } from "@/components/ui/labels";
 import { sidesOf } from "@/components/views/helpers";
@@ -18,11 +19,11 @@ const kind = z.enum(["winner", "runner-up", "mvp", "golden-boot", "golden-glove"
 const isTeamAward = (k: Award["kind"]) => k === "winner" || k === "runner-up";
 
 interface AwardRow {
-  id: string; kind: Award["kind"]; match_id: number | null; team_id: number | null; player_id: string | null;
+  id: string; kind: Award["kind"]; match_id: number | null; team_id: number | null; player_id: string | null; player2_id: string | null;
   note: string | null; announced_at: string | null; updated_at: string;
 }
 
-const table = () => db().from("awards").select("id, kind, match_id, team_id, player_id, note, announced_at, updated_at");
+const table = () => db().from("awards").select("id, kind, match_id, team_id, player_id, player2_id, note, announced_at, updated_at");
 async function rows(query: PromiseLike<{ data: AwardRow[] | null; error: { message: string } | null }>): Promise<AwardRow[]> {
   const { data, error } = await query;
   if (error) throw new Error(`Could not load awards: ${error.message}`);
@@ -34,9 +35,15 @@ function namer(data: TournamentData) {
   const players = new Map([...data.removedPlayers, ...data.players].map((p) => [p.id, p]));
   const teams = new Map(data.teams.map((t) => [t.id, t.name]));
   return (row: AwardRow) => {
-    const player = row.player_id ? players.get(row.player_id) : undefined;
-    const team = teams.get(row.team_id ?? player?.teamId ?? 0) ?? null;
-    return { winner: (row.player_id ? player?.name : team) ?? "Unknown", team: row.player_id ? team : null };
+    const one = (playerId: string) => {
+      const player = players.get(playerId);
+      return { name: player?.name ?? "Unknown", team: teams.get(player?.teamId ?? 0) ?? null };
+    };
+    if (!row.player_id) return { winner: teams.get(row.team_id ?? 0) ?? "Unknown", team: null };
+    const first = one(row.player_id);
+    if (!row.player2_id) return { winner: first.name, team: first.team };
+    const shared = [first, one(row.player2_id)];
+    return { winner: shared.map((p) => p.name).join(" and "), team: null, shared };
   };
 }
 
@@ -46,16 +53,16 @@ export async function publicAwards(): Promise<PublicAwards> {
   const [announced, shared] = await Promise.all([rows(table().not("announced_at", "is", null)), loadPublicTournament()]);
   // The shared copy may be a second old, and so not have a player who was added just before winning.
   const known = new Set([...shared.players, ...shared.removedPlayers].map((p) => p.id));
-  const data = announced.every((a) => a.player_id === null || known.has(a.player_id)) ? shared : await loadTournament();
+  const data = announced.flatMap((a) => [a.player_id, a.player2_id]).every((id) => id === null || known.has(id)) ? shared : await loadTournament();
   const nameOf = namer(data);
   const { matches, scores, teams } = buildSnapshot(data, madeAt.getTime());
   return {
     madeAt: madeAt.toISOString(),
     awards: announced.map((row) => {
-      const { winner, team } = nameOf(row);
+      const { winner, team, shared: both } = nameOf(row);
       return {
-        id: ["award", row.kind, row.match_id, row.team_id ?? row.player_id, row.announced_at].filter((v) => v !== null).join("/"),
-        kind: row.kind, matchId: row.match_id, winner, detail: row.note ?? team,
+        id: ["award", row.kind, row.match_id, row.team_id ?? row.player_id, row.player2_id, row.announced_at].filter((v) => v !== null).join("/"),
+        kind: row.kind, matchId: row.match_id, winner, detail: row.note ?? team, ...(both && { shared: both }),
       };
     }),
     matches: matches.map((m) => {
@@ -72,7 +79,8 @@ export async function publicAwards(): Promise<PublicAwards> {
 }
 
 const toPicked = (row: AwardRow, nameOf: ReturnType<typeof namer>): PickedAward => ({
-  id: row.id, kind: row.kind, matchId: row.match_id, winnerId: String(row.team_id ?? row.player_id), winner: nameOf(row).winner,
+  id: row.id, kind: row.kind, matchId: row.match_id, winnerId: String(row.team_id ?? row.player_id), secondId: row.player2_id,
+  winner: nameOf(row).winner,
   note: row.note, announced: row.announced_at !== null, seen: row.updated_at,
 });
 
@@ -106,7 +114,7 @@ export const awardChoice = (user: User, input: z.input<typeof choiceInput>): Pro
     const matches = i.matchId === null ? data.matches : data.matches.filter((m) => m.id === i.matchId);
     const match = i.matchId === null ? null : matches[0];
     if (match && match.status !== "finished") throw new AppError("match_not_finished");
-    const everyone = [...data.players, ...data.removedPlayers.filter((p) => p.id === award?.winnerId)];
+    const everyone = [...data.players, ...data.removedPlayers.filter((p) => p.id === award?.winnerId || p.id === award?.secondId)];
     const figures = awardFigures(everyone, matches, data.lineups, data.events, Date.now());
     const places = new Map(rankForAward(i.kind as PlayerAward, figures.values()).map((r) => [r.playerId, r.rank]));
     const teams = new Map(data.teams.map((t) => [t.id, t.name]));
@@ -122,7 +130,9 @@ export const awardChoice = (user: User, input: z.input<typeof choiceInput>): Pro
   });
 
 const seen = instant.nullable();
-const saveInput = z.object({ ...target, winnerId: z.string(), note: z.string().trim().max(120).default(""), announce: z.boolean(), seen }).refine(onlyMotmHasMatch);
+const saveInput = z.object({
+  ...target, winnerId: z.string(), secondId: uuid.nullable().default(null), note: z.string().trim().max(120).default(""), announce: z.boolean(), seen,
+}).refine(onlyMotmHasMatch).refine((i) => i.secondId === null || (canShare(i.kind) && i.secondId !== i.winnerId));
 /** Chooses, announces or corrects. Fails with `award_changed` if another admin changed it since `seen`. */
 export const saveAward = (user: User, input: z.input<typeof saveInput>): Promise<ServerResult> =>
   attempt(async () => {
@@ -132,6 +142,7 @@ export const saveAward = (user: User, input: z.input<typeof saveInput>): Promise
     await rpc("save_award", {
       p_kind: i.kind, p_match: i.matchId, p_note: i.note, p_announce: i.announce, p_seen: i.seen, p_actor: user.id,
       p_team: team ? z.coerce.number().int().min(1).max(6).parse(i.winnerId) : null, p_player: team ? null : uuid.parse(i.winnerId),
+      p_player2: i.secondId,
     });
     return undefined;
   });

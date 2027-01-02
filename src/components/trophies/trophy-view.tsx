@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { AwardInfo } from "../awards/kinds";
 import type { PublicAwards } from "../awards/types";
 import { useLatestAwards } from "../awards/use-latest-awards";
+import { WinnerNames } from "../awards/winner-names";
 import { CREDIT } from "../shell/credit";
 import { trophyHref } from "./order";
 import { TrophyStage } from "./trophy-stage";
@@ -38,10 +39,7 @@ export function TrophyView({ info, previous, next, initial }: { info: AwardInfo;
                 )}
               </>
             ) : given[0] ? (
-              <>
-                <p className="font-bold text-trophy">{given[0].winner}</p>
-                {given[0].detail && <p className="text-base">{given[0].detail}</p>}
-              </>
+              <WinnerNames award={given[0]} small="text-base" />
             ) : (
               <p>To be announced</p>
             )}

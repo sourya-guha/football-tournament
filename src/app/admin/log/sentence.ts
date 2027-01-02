@@ -41,7 +41,8 @@ export function logSentence({ action, target, before, after }: Pick<AuditEntry, 
   const award = () => {
     return kind === "match" ? `Man of the Match in ${match(id)}` : `the ${awardInfo(id as AwardKind)?.name ?? id} award`;
   };
-  const winner = (a: Row) => (a.player_id ? (player(a.player_id)?.name ?? "a player") : team(a.team_id));
+  const winner = (a: Row) =>
+    a.player_id ? [a.player_id, a.player2_id].filter(Boolean).map((p) => player(p)?.name ?? "a player").join(" and ") : team(a.team_id);
   const caption = (p: Row) => (text(p.caption) ? `"${text(p.caption)}"` : "without a caption");
   const order = (ids: unknown) => (Array.isArray(ids) ? ids.map(team).join(", ") : "");
   const squadPlayer = (p: Row) => `#${String(p.jersey_no)} ${text(p.name)}`;

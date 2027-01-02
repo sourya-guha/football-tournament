@@ -174,6 +174,8 @@ export interface Award {
   matchId: number | null;
   teamId: number | null;
   playerId: string | null;
+  /** The other winner of a shared award. Golden Boot and Best Defender only. */
+  player2Id: string | null;
   note: string | null;
   /** Null while only admins may know. Never send such an award to anyone else. */
   announcedAt: string | null;

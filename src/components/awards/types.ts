@@ -7,7 +7,10 @@ export interface ShownAward {
   id: string;
   kind: AwardKind;
   matchId: number | null;
+  /** Both names, if two share it. */
   winner: string;
+  /** Set only when two share it, to name each with their team. */
+  shared?: { name: string; team: string | null }[];
   detail: string | null;
 }
 
@@ -25,6 +28,8 @@ export interface PickedAward {
   matchId: number | null;
   /** The team's or player's id. */
   winnerId: string;
+  /** The other winner of a shared award. */
+  secondId: string | null;
   winner: string;
   note: string | null;
   announced: boolean;

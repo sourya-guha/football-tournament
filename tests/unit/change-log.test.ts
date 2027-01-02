@@ -18,6 +18,7 @@ describe("the change log in plain words", () => {
     expect(say("correct_award", boot, { player_id: "p1" }, { player_id: "p2" })).toBe("Corrected the Golden Boot award from Arjun Sen to Neel Roy");
     expect(say("correct_award", boot, { player_id: "p1", note: "5" }, { player_id: "p1", note: "6" })).toBe("Corrected the line under Arjun Sen for the Golden Boot award");
     expect(say("withdraw_award", boot, { player_id: "p1" }, { player_id: "p1" })).toBe('Withdrew the Golden Boot award from Arjun Sen. It is "To be announced" again');
+    expect(say("announce_award", boot, null, { player_id: "p1", player2_id: "p2" })).toBe("Announced the Golden Boot award: Arjun Sen and Neel Roy");
     expect(say("announce_award", "match:13", null, { player_id: "p2" })).toBe("Announced Man of the Match in the Final: Neel Roy");
   });
 

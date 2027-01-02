@@ -28,7 +28,7 @@ const STARTERS: { file: string; folder: "posters" | "trophies"; width: number; h
   { file: "winner", folder: "trophies", width: 640, height: 1000, caption: "The cup" },
   { file: "inter-mommy", folder: "posters", width: 900, height: 1350, caption: "Inter Mommy", teamId: 4 },
   { file: "medals", folder: "trophies", width: 700, height: 1244, caption: "Gold and silver medals" },
-  { file: "comeback-11", folder: "posters", width: 900, height: 900, caption: "Comeback 11", teamId: 6 },
+  { file: "comeback-11-champions", folder: "posters", width: 864, height: 1152, caption: "Comeback 11", teamId: 6 },
   { file: "np-oh-yeah", folder: "posters", width: 900, height: 963, caption: "NP Oh Yeah FC", teamId: 1 },
   { file: "mvp", folder: "trophies", width: 640, height: 883, caption: "Gold ball" },
 ];

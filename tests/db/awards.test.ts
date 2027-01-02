@@ -122,6 +122,39 @@ it("gives teams' awards to teams and players' awards to players in a squad", asy
   expect(await picked("mvp")).toMatchObject({ winner: "Player 4-2", note: "Best of all" });
 });
 
+it("lets two players share Golden Boot or Best Defender, and nothing else", async () => {
+  const [a, b] = squads[4].playerIds;
+  const c = squads[5].playerIds[0];
+  for (const kind of ["golden-boot", "defender"] as const) {
+    expect(await save({ kind, winnerId: a, secondId: c, note: "Private note" })).toMatchObject({ ok: true });
+    const before = await publicAwards();
+    expect(before.awards.some((x) => x.kind === kind)).toBe(false); // both stay private
+    expect(JSON.stringify(before)).not.toContain("Private note");
+    expect(await picked(kind)).toMatchObject({ winnerId: a, secondId: c, winner: "Player 4-1 and Player 5-1" });
+    expect(await save({ kind, winnerId: a, secondId: c, announce: true, seen: (await picked(kind)).seen })).toMatchObject({ ok: true });
+  }
+  const [boot] = (await publicAwards()).awards.filter((x) => x.kind === "golden-boot");
+  expect(boot).toMatchObject({
+    winner: "Player 4-1 and Player 5-1", detail: null,
+    shared: [{ name: "Player 4-1", team: "Inter Mommy" }, { name: "Player 5-1", team: "Gooners FC" }],
+  });
+
+  // The same one twice, a stranger, and awards that can't be shared.
+  const { seen } = await picked("golden-boot"); // announced without the note
+  expect(await code(save({ kind: "golden-boot", winnerId: a, secondId: a, announce: true, seen }))).toBe("invalid_input");
+  expect(await code(save({ kind: "golden-boot", winnerId: a, secondId: randomUUID(), announce: true, seen }))).toBe("player_not_found");
+  expect(await code(save({ kind: "mvp", winnerId: a, secondId: b }))).toBe("invalid_input");
+  await expect(sql("select public.save_award('mvp', null, null, $1, null, false, null, $2, $3)", [a, admin.id, b])).rejects.toThrow("invalid_input");
+
+  // The second may leave the squad and keep it. Then back to one winner, with no trace of the other.
+  await sql("update public.players set removed_at = now() where id = $1", [c]);
+  expect(await save({ kind: "golden-boot", winnerId: a, secondId: c, announce: true, note: "6 goals each", seen })).toMatchObject({ ok: true });
+  expect(await save({ kind: "golden-boot", winnerId: b, announce: true, seen: (await picked("golden-boot")).seen })).toMatchObject({ ok: true });
+  const after = (await publicAwards()).awards.find((x) => x.kind === "golden-boot")!;
+  expect(after).toMatchObject({ winner: "Player 4-2", detail: "Inter Mommy" });
+  expect(after.shared).toBeUndefined();
+});
+
 it("refuses a change made from an old screen", async () => {
   const [first, second] = squads[4].playerIds;
   await save({ kind: "mvp", winnerId: first });

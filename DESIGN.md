@@ -227,7 +227,7 @@ Browsers never write to the database directly. Shared pure functions in `src/lib
 | `match_events` | `id` (made by the console), `match_id`, `team_id`, `type`, `player_id`, `related_player_id`, `half`, `clock_ms`, `occurred_at`, `created_by`, `voided_at` |
 | `gambles` | `match_id`, `team_id`, `ciphertext`, `salt`, `iv`, `placed_by`, `locked_at`, `opened_at`, `opened_pick`, `voided_at` |
 | `tiebreak_tosses` | `team_ids`, `winning_order`, `recorded_by` |
-| `awards` | `kind`, `match_id` (Man of the Match only), `player_id` or `team_id`, `note`, `announced_at`. One per kind, and one Man of the Match per match |
+| `awards` | `kind`, `match_id` (Man of the Match only), `player_id` or `team_id`, `player2_id` (the second winner of a shared Golden Boot or Best Defender), `note`, `announced_at`. One per kind, and one Man of the Match per match |
 | `gallery_photos` | `small_path`, `large_path`, `width`, `height`, `caption`, `position`, `added_by`, `removed_at` |
 | `live_version` | One row, `version`. Raised by triggers on every public change |
 | `audit_log` | `actor`, `action`, `target`, `before`, `after`, `at` |
